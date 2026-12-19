@@ -178,7 +178,7 @@ model (`points-economy-entitlement-settlement-model`), and how the UI makes them
 4. **What is deliberately not shown:** chip denominations in the withdraw ladder are named, not
    counted (`50 RED`, `120 MIXED`, `200 ALL IN`); the bank's arithmetic happens for you.
 
-## Stats for nerds: "am I getting better at taking points?"
+## Stats for nerds: your numbers, night by night
 
 A screen inside the ledger, **private to the member**, answering one question with three things:
 
