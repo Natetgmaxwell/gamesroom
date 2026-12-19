@@ -81,44 +81,63 @@ or a tap, and the reader can tap "next" from their seat. Not first — one phone
 
 ### Commitment and status: the room's record, not the app's
 
-Streaks, attendance badges and "top contributor" boards pull toward the app; they make a person
-come for the app's sake. The line to hold: **a number is allowed if it is a fact about the room
-that helps two people know each other.** The game's own score is such a fact — the season's
-chip tally by name is the club's ledger and it has always been there. The new one is the
-relationship layer, and it is private:
+You allowed leaderboards and status if they serve relationship building, not engagement. That is
+the right line and it has a test: **a number is allowed when it is a fact about the room that helps
+two people know each other; it is wrong when it makes someone feel graded by the app.**
 
-- **Your nights** — on the ledger, under the score: one line per person in the room, "Alex · 6
-  nights · Alex leads 4–2". Only you see it. It is the app remembering the people you played with,
-  not a public ranking; who has played more often is not a trophy, it is why a newcomer gets the
-  first job.
-- **Who you sat with** — the same idea from the other side; the "you've sat with 4 of the 5
-  people in this room" line nudges you to the one you haven't.
-- What is *not* built: a top-attendance board, streaks, "most improved", kudos, or any public
-  count of how much someone shows up. If a number would make a member feel graded by the app, it
-  is the wrong number.
+What ships, in order of how much it does for the room:
 
-This is a working proposal, not a lock; the game-score ledger stays either way.
+- **Who you've sat with** (the ledger's second half, private to you). One **dot per night** —
+  filled when you were both there, hollow when you weren't — one row per person in the room, and at
+  the end **who is ahead on points** (`▲ 4–2`, `– 2–2`, `first night`). It replaces last draft's
+  sentence rows ("Alex · 6 nights · Alex leads 4–2") which were a wall of text to decode. A cell
+  grid you read in one glance, the same way you read a seating plan: who have I actually shared
+  nights with, and who haven't I met yet. The one hollow row with a dashed `+` is the invitation
+  ("your first night with Mike is Friday"). This is Currier's *repeated interaction* made visible
+  — the single strongest condition for friendship (Currier, NFX 2020; Project Horseshoe 2016,
+  "Proximity").
+- **The season ledger** (public): chip totals by name. It has always been there, it is the game's
+  own record, and it keeps its meaning.
+- **What is not built:** a top-attendance board, streaks, "most improved", kudos, or any public
+  count of how often someone shows up. If a number would make a member feel graded, it is the
+  wrong number. A number that shows two people they keep ending up in the same room is the right
+  one.
 
-### Commitment instead of nagging
+### Where the research points next (brain + Horseshoe 2016 + Lostgarden 2018)
 
-Commitment to come is a social act, not a settings feature. In this shape:
+Design principles from the friendship-formation literature that the app can serve without becoming
+the medium (read: Project Horseshoe 2016 "Game design patterns that facilitate strangers becoming
+friends"; Lostgarden 2018 "Social design practices for human-scale online games"; and the brain's
+[[concepts/friendship-substrate]] / [[concepts/2026-11-10-engineer-the-room]]):
 
-- **I'm in** is the first thing on the page, and it is one tap, from the invite link, before
-  sign-in is even a memory.
-- the table shows your seat waiting until you take it — visible as social proof, not a reminder.
-- **Same time next week?** after the night is the one-tap commitment for the next one.
-- the seat deposit (already built: held at claim, returned on arrival, host decides forfeits)
-  becomes the host's quiet lever, not a nag. Two lines, no countdowns.
-- no streaks, no leaderboards of attendance, no badges. A move that can be scored stops being a move.
+1. **The hard problem is co-play(2)** — getting people who played together once to play together
+   again (Horseshoe 2016). Everything about retention is the *next* night existing. Already built:
+   one-tap "Same time next week?" at settle. Worth adding: the room page's first line on the
+   morning after should be the next date, not the last one.
+2. **Reciprocity loops are the engine** (Lostgarden 2018): opening → opportunity → response →
+   acknowledgement. The app should make small, low-cost reciprocations easy *after* the night:
+   "glad you came" is one (already built); "same time next week" is another; a one-line note from
+   the host when they book the next night ("bringing the nice chips this time") is a third. Each
+   is a low-cost loop; none is scored.
+3. **Disclosure is how a bond deepens** (Horseshoe 2016, "Disclosure"): both the Table card (a
+   question that invites a real answer, attributed to whoever asked it) and the "currently into"
+   line are disclosure instruments. The card does the disclosure; the "currently into" line gives
+   the room a *similarity* handle before anyone sits (Horseshoe: perceived similarity > actual).
+4. **Make the newcomer's first loop cheap** (Horseshoe 2016, "High initial interaction costs";
+   Ben Franklin effect): the "newcomer job" (already built — "Sam's first night. Give them the
+   bank.") is exactly this — the system pays for the first interaction so the newcomer has a role
+   from minute one. Extend it: on their first night, seat them beside the person who brought them
+   (brought-by is built) and the table card is dealt *to them* first.
+5. **Personal legends, not public scores** (Horseshoe 2016, "Friendship metrics"; Lostgarden 2018
+   Dunbar): the "who you've sat with" grid is a *personal* metric by design — it is a property of
+   the friendships, not of a ranking your friends see. Keep the Liking Gap work already shipped
+   ("glad you came", Kumar & Epley 2018, Boothby et al. 2018).
 
-### What gets deleted
-
-- the mascot as a character: footer, face, narration, personality, ideology, the Social sheet and
-  the create-room "Mascot · starting bonus" block (this pass strips it from every visible surface;
-  the notification voice is a later slice)
-- the Question Box settings sub-sheet and host editor
-- the "Edits save automatically" status row, the hub-of-hubs, 7 settings rows → 4
-- "Notes for next time", "How scoring works", "Seasons" as page sections → the ledger
+**The open question, stated plainly for you to decide.** The grid is where I'd stop on status: it
+is private, it is about nights together, it shows gaps rather than ranks. The alternative you
+might want is a *room-level* view of "who's here most" (a public attendance row) — that is the
+one I'd withhold because it turns showing up into a score. The leaderboard that works is the game
+one; the status that works is the personal one.
 
 ## The iOS-native contract
 
