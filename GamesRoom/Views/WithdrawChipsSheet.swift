@@ -50,56 +50,79 @@ struct WithdrawChipsSheet: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: Theme.Layout.cardGroupGap * 1.5) {
+            VStack(spacing: 0) {
                 if isLoadingBalance {
                     ProgressView()
                         .tint(Theme.Palette.accent)
-                        .padding(.top, Theme.Layout.cardGroupGap * 2)
+                        .padding(.top, 60)
                 } else {
-                    // The one number that matters, large.
-                    VStack(spacing: Theme.Layout.cardLineGap) {
+                    VStack(spacing: 4) {
+                        Text("Take chips")
+                            .font(Theme.Typography.footnote.weight(.semibold))
+                            .tracking(1.6)
+                            .textCase(.uppercase)
+                            .foregroundStyle(Theme.Palette.gold)
                         Text("\(amount)")
-                            .font(.system(size: 56, weight: .semibold, design: .rounded))
+                            .font(.system(size: 76, weight: .semibold, design: .monospaced))
                             .monospacedDigit()
                             .foregroundStyle(Theme.Palette.primaryText)
                             .contentTransition(.numericText(value: Double(amount)))
-                            .accessibilityLabel(Text("\(amount) points"))
-                        Text("pts of chips to the table · \(balance) available")
+                            .accessibilityLabel(Text("\(amount) points in your hand"))
+                            .padding(.top, 6)
+                        Text("points in your hand")
                             .font(Theme.Typography.caption)
                             .foregroundStyle(Theme.Palette.secondaryText)
                     }
-                    .padding(.top, Theme.Layout.cardGroupGap)
+                    .padding(.top, 18)
 
-                    // NYE — one tap, not fifteen. The presets are the
-                    // amounts people actually take; Adjust is still there.
-                    HStack(spacing: 8) {
+                    // The ladder: three round chips. Their sum is the amount.
+                    HStack(spacing: 10) {
                         ForEach(presets, id: \.self) { preset in
                             Button {
                                 withAnimation(.snappy) { amount = preset }
                                 Haptics.light()
                             } label: {
-                                Text(preset == (balance / 10) * 10 ? "All" : "\(preset)")
-                                    .font(Theme.Typography.body.weight(.semibold))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 12)
-                                    .foregroundStyle(amount == preset ? Theme.Palette.background : Theme.Palette.primaryText)
-                                    .background(
-                                        Capsule().fill(amount == preset ? Theme.Palette.accent : Theme.Palette.surface)
+                                VStack(spacing: 0) {
+                                    Text("\(preset)")
+                                        .font(Theme.Typography.monoSemibold)
+                                        .foregroundStyle(Theme.Palette.primaryText)
+                                    Text(preset == (balance / 10) * 10 ? "ALL IN" : "pts")
+                                        .font(.system(size: 9, weight: .semibold))
+                                        .tracking(0.6)
+                                        .foregroundStyle(Theme.Palette.gold)
+                                }
+                                .frame(width: 74, height: 74)
+                                .background(
+                                    Circle().fill(
+                                        RadialGradient(colors: [Theme.Palette.accent.opacity(0.30), Theme.Palette.accent.opacity(0.08)],
+                                                       center: .topLeading, startRadius: 6, endRadius: 60)
                                     )
+                                )
+                                .overlay(
+                                    Circle().stroke(
+                                        amount == preset ? Theme.Palette.goldHi : Theme.Palette.accent.opacity(0.6),
+                                        lineWidth: amount == preset ? 1.5 : 0.5
+                                    )
+                                )
+                                .offset(y: amount == preset ? -3 : 0)
                             }
                             .buttonStyle(.plain)
                         }
                     }
+                    .padding(.top, 26)
 
-                    Stepper("Adjust", value: $amount, in: 10...max(10, balance), step: 10)
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-
-                    Text("When you're done, scan what's in front of you. Wins are added, losses come off.")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.tertiaryText)
+                    // One plain sentence: what the number means.
+                    (Text("\(amount)").font(Theme.Typography.monoSemibold)
+                        .foregroundColor(Theme.Palette.primaryText)
+                     + Text(" in your hand. ").font(Theme.Typography.body)
+                        .foregroundColor(Theme.Palette.secondaryText.opacity(1))
+                     + Text("\(max(0, balance - amount))").font(Theme.Typography.monoSemibold)
+                        .foregroundColor(Theme.Palette.primaryText)
+                     + Text(" stays in the bank.").font(Theme.Typography.body)
+                        .foregroundColor(Theme.Palette.secondaryText))
                         .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 24)
+                        .animation(.snappy, value: amount)
                 }
 
                 if let errorMessage {
@@ -107,6 +130,7 @@ struct WithdrawChipsSheet: View {
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.scoreDown)
                         .multilineTextAlignment(.center)
+                        .padding(.top, 14)
                 }
 
                 Spacer(minLength: 0)
@@ -114,15 +138,31 @@ struct WithdrawChipsSheet: View {
                 Button {
                     Task { await save() }
                 } label: {
-                    Text(isSaving ? "Taking…" : "Take \(amount) pts")
+                    Text(isSaving ? "Taking…" : "Take \(amount)")
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(isSaving || isLoadingBalance || amount > balance || balance < 10)
                 .accessibilityIdentifier("withdraw-confirm")
+
+                Text("Nothing is spent. When you cash out, the camera counts what you bring back. You end the night with what you started with, plus what you won, minus what you lost.")
+                    .font(Theme.Typography.footnote)
+                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
             }
-            .padding(Theme.Layout.edgePadding)
-            .background(Theme.Palette.background.ignoresSafeArea())
-            .navigationTitle("Withdraw chips")
+            .padding(.horizontal, Theme.Layout.edgePadding)
+            .padding(.bottom, 20)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background(
+                ZStack(alignment: .top) {
+                    Theme.Palette.ink
+                    RadialGradient(colors: [Theme.Palette.gold.opacity(0.10), .clear],
+                                   center: .top, startRadius: 0, endRadius: 320)
+                }
+                .ignoresSafeArea()
+            )
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

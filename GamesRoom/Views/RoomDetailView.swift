@@ -583,6 +583,19 @@ struct RoomDetailView: View {
 
         case .inviteQR(let code):
             InviteQRSheet(code: code, roomName: liveRoom.name)
+        case .nerds:
+            if let me = currentUserId,
+               let grid = roomService.cachedSeasonGrid(roomId: room.id, seasonId: nil) {
+                NavigationStack {
+                    NerdsView(grid: grid, yourId: me, yourName: authService.currentUser?.displayName ?? "You")
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { presenting = nil }
+                            }
+                        }
+                }
+                .tint(Theme.Palette.accent)
+            }
         }
     }
 
@@ -741,25 +754,12 @@ struct RoomDetailView: View {
                 // room is the reason to come back.
                 MembersSection(room: room)
                 if !leaderboard.isEmpty {
-                    StandingsSection(
+                    LedgerSection(
                         entries: leaderboard,
-                        currentUserId: currentUserId
-                    )
-                }
-                // W-05 — previous-seasons comparison (US-10).
-                // Renders only when the room has ended seasons; the
-                // section is member-visible (read surface).
-                // NYE — at the table the page stays short: season
-                // history waits until the night is over.
-                if !isNightLive, !roomService.cachedSeasonHistory(roomId: room.id).isEmpty {
-                    SeasonsSection(
-                        roomId: room.id,
-                        youId: currentUserId,
-                        rows: roomService.cachedSeasonHistory(roomId: room.id),
-                        currentScore: leaderboard.first(where: { $0.userId == currentUserId })?.seasonScore ?? 0,
-                        currentNights: currentUserId.flatMap { me in
-                            roomService.cachedSeasonGrid(roomId: room.id, seasonId: nil)?.cumulative(for: me)
-                        } ?? []
+                        currentUserId: currentUserId,
+                        grid: roomService.cachedSeasonGrid(roomId: room.id, seasonId: nil),
+                        seasonSubtitle: roomService.cachedCurrentSeason(roomId: room.id).map { "Season \($0.ordinal)" },
+                        onOpenNerds: { presenting = .nerds }
                     )
                 }
                 CollapsibleSection(
@@ -4100,68 +4100,6 @@ struct SectionTitle: View {
     }
 }
 
-private struct StandingsSection: View {
-    let entries: [LeaderboardEntry]
-    let currentUserId: UUID?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // The two numbers on every row are labelled once, here,
-            // over their own columns: what you won or lost the last
-            // night you played, and your season total.
-            HStack(alignment: .firstTextBaseline, spacing: Theme.Layout.cardInset) {
-                SectionTitle(text: "Standings")
-                Spacer()
-                HStack(spacing: Theme.Layout.cardLineGap) {
-                    Text("Last time")
-                        .frame(width: LeaderboardRow.deltaColumnWidth, alignment: .trailing)
-                    Text("Season")
-                        .frame(minWidth: LeaderboardRow.scoreColumnWidth, alignment: .trailing)
-                }
-                .font(Theme.Typography.footnote)
-                .foregroundStyle(Theme.Palette.secondaryText)
-                .accessibilityHidden(true)
-                Color.clear.frame(width: LeaderboardRow.chevronWidth, height: 1)
-            }
-            .padding(.bottom, Theme.Layout.roomHeaderGap)
-            ForEach(Array(entries.enumerated()), id: \.element.id) { idx, entry in
-                if idx > 0 { Divider().overlay(Theme.Palette.hairline) }
-                LeaderboardRow(
-                    rank: idx + 1,
-                    name: entry.displayName,
-                    // V0.34 — the leaderboard RPC ranks by
-                    // `season_score`; `pointsBalance` is the casino
-                    // wallet (seeded at 200, never touched by
-                    // `round_score`) and shows 0 for CAH rooms.
-                    // `seasonScore` is the season standings number
-                    // and for CAH it IS total cards won.
-                    score: Int(entry.seasonScore),
-                    lastDelta: Int(entry.lastSessionDelta),
-                    sessionsPlayed: Int(entry.sessionsPlayed),
-                    trajectory: entry.trajectory.map { Int($0.delta) },
-                    isYou: entry.userId == currentUserId,
-                    isRecentlyCorrected: entry.isRecentlyCorrected
-                )
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func rankFor(_ entry: LeaderboardEntry) -> Int {
-        // Host excluded from rank numbering (per LockedRow component).
-        if entry.isHost { return 0 }
-        let nonHostCount = entries.prefix(while: { $0.id != entry.id }).filter { !$0.isHost }.count
-        return nonHostCount + 1
-    }
-}
-
-// MARK: - How scoring works (chips)
-
-/// The whole scoring system in three lines, on the room page where
-/// a first-timer can find it. Every night runs the same loop: take
-/// chips, play anything (winners are paid in chips), scan your chips
-/// at the end. The host's one setting is what each chip colour is
-/// worth.
 private struct ChipRulesSection: View {
     let room: Room
     @EnvironmentObject private var casinoService: CasinoService

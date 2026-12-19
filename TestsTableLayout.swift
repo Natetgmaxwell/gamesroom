@@ -49,4 +49,27 @@ func runTableLayoutTests(_ runner: TestRunner) {
         runner.assertEqual(seats.count, 6)
         runner.assertTrue(seats.allSatisfy { $0.rsvp != nil })
     }
+
+    runner.run("SatWith: one row per other member, ordered by points, neverSat on no shared nights") {
+        let me = UUID(), a = UUID(), b = UUID(), c = UUID()
+        let n1 = UUID(), n2 = UUID()
+        let rows = [
+            SeasonGridRow(sessionId: n1, playedAt: Date(timeIntervalSince1970: 100), memberId: me, displayName: "You", points: 20),
+            SeasonGridRow(sessionId: n1, playedAt: Date(timeIntervalSince1970: 100), memberId: a, displayName: "Alex", points: 40),
+            SeasonGridRow(sessionId: n2, playedAt: Date(timeIntervalSince1970: 200), memberId: me, displayName: "You", points: -10),
+            SeasonGridRow(sessionId: n2, playedAt: Date(timeIntervalSince1970: 200), memberId: b, displayName: "Sam", points: 5),
+            SeasonGridRow(sessionId: n1, playedAt: Date(timeIntervalSince1970: 100), memberId: c, displayName: "Mike", points: 0)
+        ]
+        let grid = SeasonGrid(rows: rows)
+        let out = SatWith.rows(grid: grid, viewerId: me)
+        runner.assertEqual(out.map(\.name), ["Alex", "Sam", "Mike"])
+        runner.assertEqual(out[0].together, [true, false])
+        runner.assertEqual(out[0].aheadBy, 30)        // 40 vs my 10
+        runner.assertTrue(out[0].aheadBy > 0)
+        runner.assertEqual(out[1].together, [false, true])
+        runner.assertEqual(out[1].aheadBy, -5)        // 5 vs my 10
+        runner.assertEqual(out[2].together, [true, false])   // Mike played n1 only
+        runner.assertEqual(out[2].aheadBy, -10)               // 0 vs my 10
+        runner.assertFalse(out[2].neverSat)
+    }
 }

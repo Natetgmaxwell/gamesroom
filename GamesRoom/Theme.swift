@@ -41,6 +41,14 @@ enum Theme {
         static let hairline = Color(red: 0.239, green: 0.239, blue: 0.251)         // #3D3D40
         /// Brass-warm single accent. The only chromatic voice in the app.
         static let accent = Color(red: 0.690, green: 0.553, blue: 0.341)            // #B08D57
+        /// Deeper ink behind every screen (a touch darker than background).
+        static let ink = Color(red: 0.027, green: 0.027, blue: 0.031)              // #070708
+        /// The lit gold the redesign uses for records and the glow.
+        static let gold = Color(red: 0.788, green: 0.643, blue: 0.420)             // #C9A46B
+        /// The highlight end of the gold gradient.
+        static let goldHi = Color(red: 0.906, green: 0.784, blue: 0.569)           // #E7C891
+        /// Gold-tinted hairline — the row rule on the redesign.
+        static let goldLine = Color(red: 0.788, green: 0.643, blue: 0.420).opacity(0.22)
         /// Green / red. `loss` is the error and destructive voice
         /// (failed saves, "Keep" a deposit). Scores do not use either:
         /// see `scoreUp` / `scoreDown`.
