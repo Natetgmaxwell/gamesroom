@@ -889,26 +889,20 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        // The Members section is collapsed on the room page; the plus
-        // on its header is the one-tap path in (it mints a code, so
-        // the section is also the host's invite surface).
-        let plus = app.buttons["members-invite"]
-        XCTAssertTrue(
-            scrollIntoFrame(app, element: plus),
-            "Members invite plus never scrolled into view on the room page."
-        )
-        plus.tap()
+        // NYE — Members lives in Room settings now (it left the page).
+        let gear = app.buttons["Room settings"].firstMatch
+        XCTAssertTrue(gear.waitForExistence(timeout: 10), "Room-settings gear missing.")
+        gear.tap()
+        let membersRow = app.staticTexts["Members"].firstMatch
+        XCTAssertTrue(membersRow.waitForExistence(timeout: 10), "Members row missing in Room settings.")
+        membersRow.tap()
 
-        let pending = app.staticTexts["Pending invites"].firstMatch
         XCTAssertTrue(
-            pending.waitForExistence(timeout: 10),
-            "Pending invites never rendered — Sam's tier-2 roster row is not being read."
+            app.staticTexts["Pending invites"].firstMatch.waitForExistence(timeout: 10),
+            "Pending invites never rendered."
         )
         let via = app.staticTexts["via Alex"].firstMatch
-        XCTAssertTrue(
-            via.waitForExistence(timeout: 5),
-            "Pending invite is missing the \"via Alex\" line (spec §2, A6)."
-        )
+        XCTAssertTrue(via.waitForExistence(timeout: 5), "Pending invite missing via Alex.")
 
         _ = scrollIntoFrame(app, element: via)
         snap(app, "18-host-pending-invites-via")
