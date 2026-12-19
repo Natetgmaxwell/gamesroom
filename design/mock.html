@@ -173,6 +173,19 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .demo button{background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.09);color:var(--t70);font:500 11px var(--sans);padding:7px 10px;border-radius:99px;cursor:pointer;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .demo button.on{background:var(--accent);color:var(--bg);border-color:transparent;font-weight:600}
 
+/* The table card */
+.card-table{flex:1;margin:18px 20px 0;border-radius:26px;padding:26px 24px 22px;display:flex;flex-direction:column;
+  background:linear-gradient(165deg,#1b1710 0%,#14120e 55%,#0e0d0b 100%);border:.5px solid rgba(176,141,87,.55);
+  box-shadow:0 24px 50px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);position:relative;overflow:hidden}
+.card-table::after{content:"";position:absolute;inset:0;border-radius:26px;background:radial-gradient(120% 80% at 50% 0%, rgba(176,141,87,.16), transparent 55%);pointer-events:none}
+.card-top{display:flex;justify-content:space-between;align-items:center;font:600 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.card-from{font-weight:400;letter-spacing:.06em;color:var(--t55)}
+.card-q{flex:1;display:flex;align-items:center;font:400 30px/1.26 var(--serif);letter-spacing:-.01em;color:var(--text);padding:18px 0}
+.card-foot{display:flex;justify-content:space-between;font:400 11px var(--sans);color:var(--t40)}
+.card-table.deal{animation:deal .5s cubic-bezier(.2,.9,.25,1)}
+@keyframes deal{0%{transform:translate(40px,60px) rotate(4deg);opacity:0}100%{transform:none;opacity:1}}
+.card-next{padding:16px 16px 34px}
+
 .toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,14px);background:#26262a;color:var(--text);font:400 14px var(--sans);padding:10px 16px;border-radius:99px;opacity:0;transition:.3s cubic-bezier(.2,1,.3,1);z-index:70;pointer-events:none;border:.5px solid var(--hair)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -337,29 +350,28 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
         <div class="stand-row"><span class="pos">5</span><span class="nm">Mike</span><span class="dl">0</span><span class="sc">40</span></div>
       </div>
 
-      <div class="grp" style="font:400 12px var(--sans);color:var(--t55);margin:28px 2px 4px;text-transform:uppercase;letter-spacing:.06em">Who you sat with</div>
+      <div class="grp" style="font:400 12px var(--sans);color:var(--t55);margin:28px 2px 4px;text-transform:uppercase;letter-spacing:.06em">Your nights · only you see this</div>
       <div class="rows" style="margin-top:0">
-        <div class="row" style="cursor:default"><span class="val">Alex · 6 nights</span></div>
-        <div class="row" style="cursor:default"><span class="val">Sam · 5 nights</span></div>
-        <div class="row" style="cursor:default"><span class="val">Jordan · 4 nights</span></div>
+        <div class="row" style="cursor:default"><span class="lead">Alex</span><span class="val">6 nights · Alex leads 4–2</span></div>
+        <div class="row" style="cursor:default"><span class="lead">Sam</span><span class="val">5 nights · you lead 3–2</span></div>
+        <div class="row" style="cursor:default"><span class="lead">Jordan</span><span class="val">4 nights · even, 2–2</span></div>
+        <div class="row" style="cursor:default"><span class="lead">Mike</span><span class="val">1 night · first night Friday</span></div>
       </div>
+      <p style="font:400 13px/1.5 var(--sans);color:var(--t40);margin:14px 2px 0">You've sat with 4 of the 5 people in this room.</p>
     </div>
   </section>
 
-  <!-- 6. TABLE TALK — full-screen card -->
-  <section class="screen" data-s="talk">
+  <!-- 6. THE TABLE CARD — the question box, as a card on the table -->
+  <section class="screen" data-s="talk" style="background:#0A0A0B">
     <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
-    <div class="nav">
-      <button class="back" onclick="go('live')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Back</button>
+    <div class="card-table">
+      <div class="card-top"><span class="card-mark">Games Room</span><span class="card-from" id="cardFrom">from the box</span></div>
+      <div class="card-q" id="cardQ">What's something you changed your mind about this year?</div>
+      <div class="card-foot"><span>Phones face down</span><span>this one's the table's</span></div>
     </div>
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px 60px">
-      <div style="font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)">Table talk · from Alex</div>
-      <div style="font:400 34px/1.26 var(--serif);letter-spacing:-.01em;margin-top:18px">"What's something you changed your mind about this year?"</div>
-      <div style="font:400 15px/1.5 var(--sans);color:var(--t55);margin-top:26px">Read it out, or pass the phone to the next person. Nothing is sent.</div>
-      <div class="actions" style="margin-top:36px">
-        <button class="primary" onclick="go('live')">Pass to the next person</button>
-        <button class="quiet" onclick="go('live')">Done</button>
-      </div>
+    <div class="card-next">
+      <button class="primary" onclick="nextCard()">Deal the next</button>
+      <button class="quiet" onclick="go('live')">Done</button>
     </div>
   </section>
 
@@ -400,13 +412,27 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 <div class="demo" id="demo"></div>
 
 <script>
+const CARDS=[
+  ["What's something you changed your mind about this year?", "from the box"],
+  ["What's the most fun you've had that cost nothing?", "from Sam"],
+  ["What do you believe now that you didn't a year ago?", "from the box"],
+  ["What's a job you'd be terrible at?", "from Alex"],
+  ["What's the best thing someone in this room did for you?", "from the box"]
+];
+let cardIdx=0;
+function nextCard(){
+  cardIdx=(cardIdx+1)%CARDS.length;
+  const q=document.getElementById('cardQ'), f=document.getElementById('cardFrom'), t=document.querySelector('.card-table');
+  q.textContent=CARDS[cardIdx][0]; f.textContent=CARDS[cardIdx][1];
+  t.classList.remove('deal'); void t.offsetWidth; t.classList.add('deal');
+}
 const SCREENS = {
   join:    ['Welcome', 'The friend\'s link opens the app on one sentence — who saved you a seat, when, where — and one button. No code, no typing.'],
   night:   ['The night', 'The whole room page is one night: its title, the table (the app\'s own mark, made real), and one action. I\'m in is the only full-width button.'],
   live:    ['Tonight', 'When the night is on the page turns into what you can do at the table: your chips, Table talk, and the three numbers that matter.'],
-  talk:    ['Table talk', 'The question box becomes a card the table passes around: 34pt serif, one question, nothing sent. The host or the reader holds the phone.'],
+  talk:    ['The table card', 'The question box, made literal: one phone face-up in the middle of the table — a dealt card, 30pt serif, from the box or from someone in the room. The rest of the phones stay face down. Anyone taps for the next.'],
   recap:   ['After', 'The recap closes on a person, then asks the one question that keeps the club going: same time next week?'],
-  ledger:  ['The ledger', 'The season and the people, as a list. One line per person. No charts, no cards.'],
+  ledger:  ['The ledger', 'The season score by name — the game owns that record — then the part that builds a room: your private line with each person. Nights together, and who is ahead.'],
   settings:['Settings', 'Grouped by what the person owns: what you get told, then the room (host only), then you. Four host rows. No mascot, no journal, no toggles you can\'t explain.']
 };
 const ORDER = ['join','night','live','talk','recap','ledger','settings'];

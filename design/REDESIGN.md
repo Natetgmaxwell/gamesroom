@@ -30,7 +30,7 @@ entirely. Five surfaces:
 | **The night** | title, when, where, the table, **I'm in** | a dashboard |
 | **Tonight** (live) | your chips, Table talk, three numbers | a control panel |
 | **After** (recap) | someone's name, the night's line, the question that books the next one | a report |
-| **The ledger** | the season, one line per person, who you sat with | charts |
+| **The ledger** | the season's scores by name, then your own line with each person | charts, public awards |
 | **Settings** | what you get told · the room (host) · you | a hub of sub-hubs |
 
 ### The table is the centrepiece
@@ -49,13 +49,55 @@ After the table, the page ends. Nothing under it but two quiet rows (Season · C
 
 Nothing gets an outlined box, a second filled button, or a chip.
 
-### Table talk replaces the Question Box
+### The table card replaces the Question Box (and uses the phones)
 
-The Question Box was a reader card, a rotation, a timer, a "speaking light", a settings sub-sheet
-and a host editor. All of it was machinery around one sentence. Table talk is **one card the table
-passes around**: 34pt serif, the asker's name at the top, "pass the phone to the next person",
-nothing sent, nothing stored but the question. Questions come from the night's members at RSVP
-(or three house ones if nobody). One question a night is enough.
+The Question Box was a reader card, a rotation, a timer, a speaking light, an editor and a settings
+sub-sheet around one sentence. All machinery around something the table could do in ten seconds.
+But the one-phone "pass it round" version throws away the thing that makes a room full of phones
+magical: **everyone has one, in their pocket, all at the same time.**
+
+**The table card.** The question lives on the table, not on a phone. One phone goes face up in the
+middle — a dealt card, 30pt serif, a brass border, "Games Room" top-left and who asked top-right.
+Phones face down around it. Anyone at the table picks it up and taps **Deal the next**; a new card
+deals with a small wrist-flick animation, and the question is drawn from the room's deck — half
+from the box, half from a question someone in the room wrote at RSVP. Nothing is sent, nothing is
+a score. The phone in the middle *is* the box, and the room's faces are on the seats around it.
+
+Why this is better than a timer, a rotation or a light:
+
+- **It needs no coordination.** No one's phone has to buzz, no order to remember, no host to drive
+  it; the table picks it up when there is a lull, which is exactly when a good question earns its
+  place. (The evidence from the river of the product is that a timed interrupt is a burden; a card
+  you choose to deal is a toy.)
+- **It uses everyone's phone for the one thing they're good at in a room — being a thing on the
+  table.** No account, no network call at play time; the deck ships on the device.
+- **Anyone can contribute.** A member's question is attributed ("from Alex") and sits on the same
+  deck as the house ones; the host can seed a night or turn it off, and that is the whole setting.
+- **It stays one thing.** One component, one gesture, one sentence. The rotation/light/timer code
+  is deleted, not hidden.
+
+Later, if phone-as-card earns it: the card can be dealt to *a* phone by the host with a Share/AirDrop
+or a tap, and the reader can tap "next" from their seat. Not first — one phone is enough.
+
+### Commitment and status: the room's record, not the app's
+
+Streaks, attendance badges and "top contributor" boards pull toward the app; they make a person
+come for the app's sake. The line to hold: **a number is allowed if it is a fact about the room
+that helps two people know each other.** The game's own score is such a fact — the season's
+chip tally by name is the club's ledger and it has always been there. The new one is the
+relationship layer, and it is private:
+
+- **Your nights** — on the ledger, under the score: one line per person in the room, "Alex · 6
+  nights · Alex leads 4–2". Only you see it. It is the app remembering the people you played with,
+  not a public ranking; who has played more often is not a trophy, it is why a newcomer gets the
+  first job.
+- **Who you sat with** — the same idea from the other side; the "you've sat with 4 of the 5
+  people in this room" line nudges you to the one you haven't.
+- What is *not* built: a top-attendance board, streaks, "most improved", kudos, or any public
+  count of how much someone shows up. If a number would make a member feel graded by the app, it
+  is the wrong number.
+
+This is a working proposal, not a lock; the game-score ledger stays either way.
 
 ### Commitment instead of nagging
 
@@ -107,5 +149,6 @@ the mascot stripped, and the criteria list. The redesign is the next branch off 
 5. **Settings** — six rows, delete the hub sub-sheets.
 6. Every visible string and id the screenshot sweep pins moves in the same commits.
 
-Ask first: do the four calls hold — Table talk as a passed card (not timed), the mascot gone,
-the ledger folded into one page, and the night page ending at two rows?
+Ask first: do the calls hold — the table card (one phone face up, anyone deals),
+the mascot gone, the ledger folded into one page, and the night page ending at two rows?
+The commitment/status layer is an open question; the proposal above is where it currently sits.
