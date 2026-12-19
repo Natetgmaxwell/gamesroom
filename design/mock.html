@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Games Room — redesign</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+@font-face{font-family:Fraunces;src:url(fonts/fraunces-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:MapleMono;src:url(fonts/MapleMono-Regular.ttf) format("truetype");font-weight:400}
+@font-face{font-family:MapleMono;src:url(fonts/MapleMono-SemiBold.ttf) format("truetype");font-weight:600}
+
+/* Tokens — the app's own (Theme.swift). */
+:root{
+  --bg:#0A0A0B; --surface:#131315; --text:#F4EFE6;
+  --t85:rgba(244,239,230,.85); --t70:rgba(244,239,230,.7); --t55:rgba(244,239,230,.55); --t40:rgba(244,239,230,.4); --t28:rgba(244,239,230,.28);
+  --hair:#3D3D40; --accent:#B08D57; --accent2:#D8B37A; --wash:rgba(176,141,87,.10);
+  --serif:Fraunces, "New York", Georgia, serif;
+  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --mono:MapleMono, ui-monospace, "SF Mono", Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0b0c;color:var(--text);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:28px 16px 60px}
+
+/* ── Stage ─────────────────────────────────────────────── */
+.picker{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 22px;max-width:760px}
+.picker button{appearance:none;background:rgba(255,255,255,.04);border:.5px solid var(--hair);color:var(--t70);font:13px/1 var(--sans);padding:8px 12px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.picker button:hover{color:var(--text)}
+.picker button.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+
+/* ── Phone ─────────────────────────────────────────────── */
+.phone{position:relative;width:393px;height:852px;border-radius:54px;background:#000;
+  box-shadow:0 0 0 10px #17171a, 0 0 0 11px #2a2a2e, 0 40px 80px rgba(0,0,0,.6), inset 0 0 0 1px #000;
+  overflow:hidden;flex:none}
+.screen{position:absolute;inset:0;background:var(--bg);overflow:hidden;display:none;flex-direction:column}
+.screen.on{display:flex;animation:screenIn .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:50}
+.status{display:flex;justify-content:space-between;align-items:center;padding:18px 28px 0;font:600 15px var(--sans);z-index:40;flex:none}
+.status svg{height:12px;fill:var(--text)}
+/* Nav bar: real iOS large-title anatomy */
+.nav{display:flex;align-items:center;padding:4px 16px 0;height:48px;flex:none;position:relative}
+.nav .back{display:flex;align-items:center;gap:2px;color:var(--accent);font:400 17px var(--sans);background:none;border:0;cursor:pointer;padding:6px 0}
+.nav .back svg{width:11px;height:19px;stroke:var(--accent);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav .title-sm{position:absolute;left:0;right:0;text-align:center;font:600 17px var(--sans);pointer-events:none}
+.nav .right{margin-left:auto;display:flex;gap:14px;align-items:center}
+.nav .icon-btn{background:none;border:0;padding:4px;color:var(--text);cursor:pointer;display:flex;border-radius:50%;transition:background .15s}
+.nav .icon-btn:active{background:rgba(255,255,255,.08)}
+.nav .icon-btn svg{width:24px;height:24px;stroke:var(--text);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.large-title{font:700 34px/1.1 var(--sans);letter-spacing:-.01em;padding:6px 16px 8px;flex:none}
+.large-title small{display:block;font:400 15px var(--sans);color:var(--t55);letter-spacing:0;margin-top:6px}
+
+.scroll{flex:1;overflow-y:auto;padding:0 16px 110px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* ── The night: one hero ──────────────────────────────── */
+.night{padding-top:6px}
+.night h2{font:650 28px/1.12 var(--sans);letter-spacing:-.015em;margin:0}
+.when{display:flex;align-items:center;gap:8px;margin:8px 0 0;font:400 15px var(--sans);color:var(--t55)}
+.when b{color:var(--accent);font-weight:600}
+.venue{font:400 17px var(--sans);color:var(--t85);margin:14px 0 0}
+.games{font:400 13px var(--sans);color:var(--t55);margin:6px 0 0}
+.note{font:400 16px/1.45 var(--sans);color:var(--t70);margin:14px 0 0}
+
+/* The table — the app's mark, made real */
+.table{position:relative;width:300px;height:300px;margin:14px auto 0}
+.table .top{position:absolute;left:50%;top:50%;width:132px;height:132px;transform:translate(-50%,-50%);border-radius:34px;
+  background:linear-gradient(145deg, rgba(176,141,87,.20), rgba(176,141,87,.09));border:.5px solid rgba(176,141,87,.45)}
+.seat{position:absolute;transform:translate(-50%,-50%);width:70px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
+.seat .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--sans);
+  background:var(--surface);border:.5px solid rgba(176,141,87,.55);color:var(--text);transition:transform .35s cubic-bezier(.2,1.5,.4,1), background .25s, color .25s}
+.seat .nm{font:400 11px var(--sans);color:var(--t70);white-space:nowrap;max-width:68px;overflow:hidden;text-overflow:ellipsis}
+.seat.open .av{background:transparent;border:.5px solid var(--hair);color:var(--t40);font-weight:400}
+.seat.open .nm{color:var(--t40)}
+.seat.me .av{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.seat.you-open .av{background:transparent;border:1px dashed rgba(176,141,87,.75);color:var(--accent)}
+.seat.you-open .nm{color:var(--accent)}
+.seat.open .av svg{display:block}
+.seat.me .nm{color:var(--accent)}
+.seat:active .av{transform:scale(.92)}
+.seat.pop .av{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:.4}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* The one action */
+.actions{margin:18px 0 0}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:14px;border:0;cursor:pointer;
+  background:var(--accent);color:#161208;font:600 17px var(--sans);transition:transform .18s cubic-bezier(.2,1.4,.4,1), filter .15s}
+.primary:hover{filter:brightness(1.06)}
+.primary:active{transform:scale(.975)}
+.primary.done{background:rgba(176,141,87,.16);color:var(--accent);border:.5px solid rgba(176,141,87,.5);cursor:default}
+.quiet{display:block;width:100%;text-align:center;background:none;border:0;color:var(--t55);font:400 14px var(--sans);padding:14px 0 0;cursor:pointer}
+.quiet:hover{color:var(--t70)}
+
+/* Quiet rows under the hero — flat, hairlines, no cards */
+.rows{margin:26px 0 0}
+.row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-top:.5px solid var(--hair);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font-family:inherit;color:inherit}
+.row:last-child{border-bottom:.5px solid var(--hair)}
+.row .lead{font:400 15px var(--sans);color:var(--t55);width:74px;flex:none}
+.row .val{font:400 15px var(--sans);color:var(--text);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .val.mono{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
+.row .chev{stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row .you{color:var(--accent)}
+
+/* ── Live night ───────────────────────────────────────── */
+.live-hero{padding-top:6px}
+.live-hero .eyebrow{display:inline-flex;align-items:center;gap:7px;font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.live-hero .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.live-hero h2{font:700 32px/1.08 var(--sans);letter-spacing:-.02em;margin:8px 0 0}
+.live-hero p{font:400 15px var(--sans);color:var(--t55);margin:8px 0 0}
+.hand{display:flex;align-items:baseline;gap:10px;margin:22px 0 0}
+.hand .n{font:600 54px/1 var(--mono);letter-spacing:-.02em;color:var(--text)}
+.hand .u{font:400 14px var(--sans);color:var(--t55)}
+.strip{display:flex;gap:0;margin:24px 0 0;border-top:.5px solid var(--hair);border-bottom:.5px solid var(--hair)}
+.strip .cell{flex:1;padding:14px 0;text-align:center;border-left:.5px solid var(--hair);cursor:pointer;background:none;border-top:0;border-right:0;border-bottom:0;font-family:inherit}
+.strip .cell:first-child{border-left:0}
+.strip .cell .k{display:block;font:400 11px var(--sans);color:var(--t55);margin-bottom:5px}
+.strip .cell .v{font:600 19px var(--mono);color:var(--text)}
+.strip .cell .v.up{color:var(--accent)}
+
+/* ── Table talk: the big card ─────────────────────────── */
+.talk{border-radius:20px;padding:26px 22px 22px;margin:22px 0 0;background:linear-gradient(160deg, rgba(176,141,87,.17), rgba(176,141,87,.05) 70%);border:.5px solid rgba(176,141,87,.35);cursor:pointer}
+.talk .k{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.talk .q{font:400 25px/1.28 var(--serif);letter-spacing:-.005em;margin:10px 0 0;color:var(--text)}
+.talk .who{font:400 12px var(--sans);color:var(--t55);margin:16px 0 0}
+
+/* ── Recap ────────────────────────────────────────────── */
+.recap-hero h2{font:650 30px/1.1 var(--sans);letter-spacing:-.02em;margin:0}
+.star{margin:20px 0 0;padding:20px 0 0;border-top:.5px solid var(--hair)}
+.star .k{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.star .who{font:400 26px/1.2 var(--serif);margin:8px 0 0}
+.star .say{font:400 15px/1.45 var(--sans);color:var(--t70);margin:8px 0 0}
+.stand-row{display:flex;align-items:center;padding:13px 2px;border-top:.5px solid var(--hair);gap:12px}
+.stand-row .pos{width:20px;font:600 14px var(--mono);color:var(--t40)}
+.stand-row .nm{flex:1;font:400 16px var(--sans)}
+.stand-row .dl{font:600 13px var(--mono);color:var(--accent);width:46px;text-align:right}
+.stand-row .sc{font:600 16px var(--mono);width:56px;text-align:right}
+.stand-row.me .nm{color:var(--accent)}
+
+/* ── Sheets (bottom detent) ───────────────────────────── */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:flex-end}
+.veil.on{display:flex;animation:fadeIn .25s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{width:100%;max-height:86%;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;padding:10px 16px 30px;animation:sheetUp .38s cubic-bezier(.2,.9,.25,1);scrollbar-width:none}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--hair);margin:0 auto 14px}
+.sheet h3{font:650 22px/1.2 var(--sans);letter-spacing:-.01em;margin:0 4px 14px}
+.sheet .grp{font:400 12px var(--sans);color:var(--t55);text-transform:uppercase;letter-spacing:.06em;margin:20px 4px 6px}
+.form{background:rgba(255,255,255,.035);border-radius:14px;overflow:hidden}
+.frow{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:.5px solid var(--hair);font:400 16px var(--sans);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font-family:inherit}
+.frow:first-child{border-top:0}
+.frow .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:#161208;font:600 13px var(--sans);flex:none}
+.frow .tx{flex:1}
+.frow .sub{display:block;font-size:13px;color:var(--t55);margin-top:2px}
+.frow .v{font:400 15px var(--sans);color:var(--t55)}
+.toggle{width:51px;height:31px;border-radius:99px;background:var(--hair);position:relative;flex:none;transition:background .2s;cursor:pointer}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.3,1.3,.5,1);box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.toggle.on{background:#30D158}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ── Welcome / join ───────────────────────────────────── */
+.welcome{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 28px}
+.welcome .mark{width:72px;height:72px;border-radius:18px;background:linear-gradient(150deg,#c9a670,#a8864f);display:grid;place-items:center;margin-bottom:26px}
+.welcome .mark i{display:block;width:30px;height:30px;border-radius:9px;background:rgba(20,15,8,.88);box-shadow:0 -17px 0 -11px #f1e6cf, 0 17px 0 -11px #f1e6cf, -17px 0 0 -11px #f1e6cf, 17px 0 0 -11px #f1e6cf;margin:0 auto}
+.welcome h1{font:400 32px/1.18 var(--serif);letter-spacing:-.01em;margin:0}
+.welcome p{font:400 16px/1.45 var(--sans);color:var(--t55);margin:12px 0 0}
+.apple{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:14px;background:#fff;color:#000;font:600 17px var(--sans);border:0;cursor:pointer;margin-top:34px}
+.welcome .fine{font:400 12px var(--sans);color:var(--t40);margin-top:14px}
+
+/* ── Demo tab bar for flipping screens ────────────────── */
+.demo{display:none}
+.demo button{background:rgba(255,255,255,.07);border:.5px solid rgba(255,255,255,.09);color:var(--t70);font:500 11px var(--sans);padding:7px 10px;border-radius:99px;cursor:pointer;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.demo button.on{background:var(--accent);color:var(--bg);border-color:transparent;font-weight:600}
+
+.toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,14px);background:#26262a;color:var(--text);font:400 14px var(--sans);padding:10px 16px;border-radius:99px;opacity:0;transition:.3s cubic-bezier(.2,1,.3,1);z-index:70;pointer-events:none;border:.5px solid var(--hair)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+.caption{margin:26px auto 0;max-width:420px;text-align:center;color:var(--t55);font:400 14px/1.5 var(--sans);min-height:44px}
+.caption b{color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="picker" id="picker"></div>
+
+<div class="phone">
+  <div class="island"></div>
+
+  <!-- 1. JOIN — a friend's link opened the app -->
+  <section class="screen" data-s="join">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="welcome">
+      <div class="mark"><i></i></div>
+      <h1>Nathan saved you a seat at Carwoola Crew</h1>
+      <p>Friday, 25 December · 7:30pm<br>The dining room</p>
+      <button class="apple" onclick="go('night',true)">
+        <svg width="18" height="22" viewBox="0 0 14 17" fill="#000"><path d="M11.6 9c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7C3.3 4.3 2 5.1 1.3 6.4 0 9 -.1 13 1.2 15c.6 1 1.4 2.1 2.5 2 .9 0 1.3-.6 2.5-.6 1.1 0 1.5.6 2.5.6 1 0 1.8-1 2.4-2 .6-1 .9-2 .9-2.1 0 0-1.8-.7-1.9-2.9zM9.5 3.2c.5-.7.9-1.6.8-2.5-.8 0-1.7.5-2.3 1.2-.5.6-1 1.5-.8 2.4.9.1 1.8-.4 2.3-1.1z"/></svg>
+        Sign in with Apple
+      </button>
+      <div class="fine">Your code is already filled in. One tap and you're at the table.</div>
+    </div>
+  </section>
+
+  <!-- 2. THE ROOM — upcoming night, not yet in -->
+  <section class="screen" data-s="night">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('join')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Rooms</button>
+      <div class="right">
+        <button class="icon-btn" onclick="go('settings')" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.4l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg></button>
+      </div>
+    </div>
+    <h1 class="large-title">Carwoola Crew</h1>
+    <div class="scroll">
+      <div class="night">
+        <h2>Friday Night Hold'em</h2>
+        <p class="when"><b>In 6 days</b> · Fri 25 Dec, 7:30pm</p>
+        <p class="venue">The dining room</p>
+        <p class="games">Casino · Monopoly Deal</p>
+        <p class="note">Bring your own chips. Snacks on me.</p>
+
+        <div class="table" id="table-night">
+          <div class="top"></div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="claimBtn" onclick="claim()">I'm in</button>
+          <button class="quiet" onclick="toast('Let Nathan know you can\\'t make it')">Can't make it</button>
+        </div>
+
+        <div class="rows">
+          <button class="row" onclick="go('ledger')">
+            <span class="lead">Season</span>
+            <span class="val">Alex 240 · Sam 180 · <span class="you">You 120</span></span>
+            <svg class="chev" viewBox="0 0 7 13"><path d="M1 1l5 5.5L1 12"/></svg>
+          </button>
+          <button class="row" onclick="toast('Who\'s coming — everyone who said yes')">
+            <span class="lead">Coming</span>
+            <span class="val" id="comingVal">3 of 6 seats · 3 open</span>
+            <svg class="chev" viewBox="0 0 7 13"><path d="M1 1l5 5.5L1 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. LIVE NIGHT -->
+  <section class="screen" data-s="live">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('night')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Rooms</button>
+      <div class="right"><button class="icon-btn" onclick="go('settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.4l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg></button></div>
+    </div>
+    <div class="scroll">
+      <div class="live-hero">
+        <span class="eyebrow"><i></i>Tonight</span>
+        <h2>Friday Night Hold'em</h2>
+        <p>The dining room · 3 at the table</p>
+
+        <div class="hand">
+          <span class="n">120</span><span class="u">in your hand</span>
+        </div>
+
+        <div class="actions">
+          <button class="primary" onclick="toast('Chips in hand — you\\'re playing')">Take chips</button>
+        </div>
+
+        <div class="talk" onclick="go('talk')">
+          <div class="k">Table talk</div>
+          <p class="q">"What's something you changed your mind about this year?"</p>
+          <p class="who">Alex's question · tap to pass the phone</p>
+        </div>
+
+        <div class="strip">
+          <button class="cell" onclick="go('ledger')"><span class="k">Alex</span><span class="v up">+40</span></button>
+          <button class="cell" onclick="go('ledger')"><span class="k">Sam</span><span class="v">0</span></button>
+          <button class="cell" onclick="go('ledger')"><span class="k">You</span><span class="v">—</span></button>
+        </div>
+
+        <div class="rows">
+          <button class="row" onclick="toast('Scan your stack to cash out')">
+            <span class="lead">Cash out</span>
+            <span class="val">Count your chips when you're done</span>
+            <svg class="chev" viewBox="0 0 7 13"><path d="M1 1l5 5.5L1 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. RECAP -->
+  <section class="screen" data-s="recap">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('night')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Rooms</button>
+    </div>
+    <h1 class="large-title">Carwoola Crew</h1>
+    <div class="scroll">
+      <div class="recap-hero">
+        <h2>Friday night, in the books</h2>
+        <p class="when"><b>Last night</b> · 5 at the table</p>
+
+        <div class="star">
+          <div class="k">Tonight's Star</div>
+          <p class="who">Alex</p>
+          <p class="say">"Sam lost every pot and still had the table laughing."</p>
+        </div>
+
+        <div style="margin-top:22px">
+          <div class="stand-row"><span class="pos">1</span><span class="nm">Alex</span><span class="dl">+40</span><span class="sc">240</span></div>
+          <div class="stand-row"><span class="pos">2</span><span class="nm">Sam</span><span class="dl">0</span><span class="sc">180</span></div>
+          <div class="stand-row me"><span class="pos">3</span><span class="nm">You</span><span class="dl">−20</span><span class="sc">120</span></div>
+        </div>
+
+        <div class="actions" style="margin-top:26px">
+          <button class="primary" onclick="toast('Booked — next Friday, same time')">Same time next week?</button>
+          <button class="quiet" onclick="toast('Pick another time')">Pick another time</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. LEDGER -->
+  <section class="screen" data-s="ledger">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('night')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Carwoola Crew</button>
+    </div>
+    <h1 class="large-title">The ledger<small>Season 4 · 6 nights played</small></h1>
+    <div class="scroll">
+      <div style="margin-top:8px">
+        <div class="stand-row"><span class="pos">1</span><span class="nm">Alex</span><span class="dl">+40</span><span class="sc">240</span></div>
+        <div class="stand-row"><span class="pos">2</span><span class="nm">Sam</span><span class="dl">0</span><span class="sc">180</span></div>
+        <div class="stand-row me"><span class="pos">3</span><span class="nm">You</span><span class="dl">−20</span><span class="sc">120</span></div>
+        <div class="stand-row"><span class="pos">4</span><span class="nm">Jordan</span><span class="dl">−20</span><span class="sc">60</span></div>
+        <div class="stand-row"><span class="pos">5</span><span class="nm">Mike</span><span class="dl">0</span><span class="sc">40</span></div>
+      </div>
+
+      <div class="grp" style="font:400 12px var(--sans);color:var(--t55);margin:28px 2px 4px;text-transform:uppercase;letter-spacing:.06em">Who you sat with</div>
+      <div class="rows" style="margin-top:0">
+        <div class="row" style="cursor:default"><span class="val">Alex · 6 nights</span></div>
+        <div class="row" style="cursor:default"><span class="val">Sam · 5 nights</span></div>
+        <div class="row" style="cursor:default"><span class="val">Jordan · 4 nights</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TABLE TALK — full-screen card -->
+  <section class="screen" data-s="talk">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('live')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Back</button>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 26px 60px">
+      <div style="font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)">Table talk · from Alex</div>
+      <div style="font:400 34px/1.26 var(--serif);letter-spacing:-.01em;margin-top:18px">"What's something you changed your mind about this year?"</div>
+      <div style="font:400 15px/1.5 var(--sans);color:var(--t55);margin-top:26px">Read it out, or pass the phone to the next person. Nothing is sent.</div>
+      <div class="actions" style="margin-top:36px">
+        <button class="primary" onclick="go('live')">Pass to the next person</button>
+        <button class="quiet" onclick="go('live')">Done</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. SETTINGS -->
+  <section class="screen" data-s="settings">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('night')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Carwoola Crew</button>
+    </div>
+    <h1 class="large-title">Settings</h1>
+    <div class="scroll">
+      <div class="grp">What you get told</div>
+      <div class="form">
+        <div class="frow"><span class="ic">N</span><span class="tx">Night reminders</span><span class="toggle on" onclick="this.classList.toggle('on')"></span></div>
+        <div class="frow"><span class="ic">C</span><span class="tx">Add nights to my calendar</span><span class="toggle on" onclick="this.classList.toggle('on')"></span></div>
+      </div>
+
+      <div class="grp">The room · host</div>
+      <div class="form">
+        <button class="frow" onclick="toast('The night: day, time, place, games')"><span class="ic">1</span><span class="tx">The night<span class="sub">Day, time, place, games</span></span><svg class="chev" viewBox="0 0 7 13" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg></button>
+        <button class="frow" onclick="toast('Seats and who\\'s in the room')"><span class="ic">2</span><span class="tx">Seats &amp; people<span class="sub">6 seats · 4 members · invite</span></span><svg class="chev" viewBox="0 0 7 13" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg></button>
+        <button class="frow" onclick="toast('Chips, points, starting bonus')"><span class="ic">3</span><span class="tx">Chips &amp; points<span class="sub">Chip values · 200 points to start</span></span><svg class="chev" viewBox="0 0 7 13" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg></button>
+        <button class="frow" onclick="toast('Table talk questions')"><span class="ic">4</span><span class="tx">Table talk<span class="sub">Questions for between games</span></span><svg class="chev" viewBox="0 0 7 13" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg></button>
+      </div>
+
+      <div class="grp">You</div>
+      <div class="form">
+        <div class="frow"><span class="ic">P</span><span class="tx">Nathan Maxwell</span><span class="v">Apple</span></div>
+        <button class="frow" style="color:#FF453A" onclick="toast('Leave Carwoola Crew')"><span class="tx">Leave this room</span></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<div class="caption" id="caption"></div>
+<div class="demo" id="demo"></div>
+
+<script>
+const SCREENS = {
+  join:    ['Welcome', 'The friend\'s link opens the app on one sentence — who saved you a seat, when, where — and one button. No code, no typing.'],
+  night:   ['The night', 'The whole room page is one night: its title, the table (the app\'s own mark, made real), and one action. I\'m in is the only full-width button.'],
+  live:    ['Tonight', 'When the night is on the page turns into what you can do at the table: your chips, Table talk, and the three numbers that matter.'],
+  talk:    ['Table talk', 'The question box becomes a card the table passes around: 34pt serif, one question, nothing sent. The host or the reader holds the phone.'],
+  recap:   ['After', 'The recap closes on a person, then asks the one question that keeps the club going: same time next week?'],
+  ledger:  ['The ledger', 'The season and the people, as a list. One line per person. No charts, no cards.'],
+  settings:['Settings', 'Grouped by what the person owns: what you get told, then the room (host only), then you. Four host rows. No mascot, no journal, no toggles you can\'t explain.']
+};
+const ORDER = ['join','night','live','talk','recap','ledger','settings'];
+const picker = document.getElementById('picker');
+const demo = document.getElementById('demo');
+let cur = 'night';
+ORDER.forEach(k=>{
+  const a=document.createElement('button'); a.textContent=SCREENS[k][0]; a.dataset.k=k; a.onclick=()=>go(k); picker.appendChild(a);
+  const b=document.createElement('button'); b.textContent=SCREENS[k][0]; b.dataset.k=k; b.onclick=()=>go(k); demo.appendChild(b);
+});
+function go(k, claimed){
+  cur=k;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on', s.dataset.s===k));
+  document.querySelectorAll('.picker button, .demo button').forEach(b=>b.classList.toggle('on', b.dataset.k===k));
+  const c=SCREENS[k]; document.getElementById('caption').innerHTML='<b>'+c[0]+'.</b> '+c[1];
+  if (claimed) { claimed = true; }
+  if (k==='night') buildTable(claimed || false);
+}
+function toast(t){
+  const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on');
+  clearTimeout(window._tt); window._tt=setTimeout(()=>el.classList.remove('on'), 1800);
+}
+
+/* Table geometry — mirrors TableLayout.swift (clockwise from top) */
+function seatPositions(n){
+  const pts=[]; for(let i=0;i<n;i++){ const a=-Math.PI/2 + 2*Math.PI*i/n; pts.push([0.5+0.38*Math.cos(a), 0.5+0.30*Math.sin(a)]); }
+  return pts;
+}
+const ROSTER=[
+  {name:'Alex', initials:'A'},
+  {name:'Sam', initials:'S'},
+  {name:'Jordan', initials:'J'},
+];
+let myClaimed=false;
+function buildTable(claimed){
+  const t=document.getElementById('table-night'); t.innerHTML='<div class="top"></div>';
+  const n=6; const pts=seatPositions(n);
+  myClaimed = claimed || false;
+  for(let i=0;i<n;i++){
+    const [px,py]=pts[i];
+    const b=document.createElement('button');
+    b.style.left=(px*300)+'px'; b.style.top=(py*300)+'px';
+    let label='', initials='', cls='';
+    if(i<ROSTER.length){ label=ROSTER[i].name; initials=ROSTER[i].initials; cls=''; }
+    else if(i===3 && myClaimed){ label='You'; initials='N'; cls='me pop'; }
+    else if(i===3){ label='Your seat'; initials='N'; cls='you-open'; }
+    else { cls='open'; }
+    b.className='seat '+cls;
+    if(cls===''){ b.innerHTML='<span class="av">'+initials+'</span><span class="nm">'+label+'</span>'; b.onclick=()=>toast(label+' is in · brought by Alex'); }
+    else if(cls==='open'){ b.innerHTML='<span class="av"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M5 11h14v2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-2ZM7 14v5M17 14v5"/></svg></span><span class="nm">Open</span>'; b.onclick=()=>toast('An open seat · claim it'); }
+    else { b.innerHTML='<span class="av">'+initials+'</span><span class="nm">'+label+'</span>'; b.onclick=claim; }
+    t.appendChild(b);
+  }
+  const cv=document.getElementById('comingVal');
+  if(cv) cv.textContent = (3 + (myClaimed?1:0)) + ' of 6 seats · ' + (6 - (3 + (myClaimed?1:0))) + ' open';
+  const btn=document.getElementById('claimBtn');
+  if(btn){ if(myClaimed){ btn.textContent='You\'re in ✓'; btn.classList.add('done'); btn.onclick=null; } else { btn.textContent="I'm in"; btn.classList.remove('done'); btn.onclick=claim; } }
+}
+function claim(){
+  if(myClaimed) return;
+  buildTable(true);
+  toast("You're in. See you Friday.");
+}
+
+go('night');
+</script>
+</body>
+</html>
