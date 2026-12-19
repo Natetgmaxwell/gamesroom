@@ -25,14 +25,14 @@ enum TableLayout {
     }
 
     /// Seats in clockwise order from the top. Seats sit on an ellipse
-    /// of radius (0.38w, 0.30h) round the table centre.
+    /// of radius (0.38w, 0.335h) round the table centre.
     static func seats(maxSeats: Int, rsvps: [EventRSVP]) -> [TableSeat] {
         let n = seatCount(maxSeats: maxSeats)
         let claimed = rsvps.filter { $0.state == .claimed }
         let leading = Array(claimed.prefix(n))
         return (0..<n).map { i in
             let angle = -Double.pi / 2 + (2 * Double.pi * Double(i) / Double(n))
-            let point = CGPoint(x: 0.5 + 0.38 * cos(angle), y: 0.5 + 0.30 * sin(angle))
+            let point = CGPoint(x: 0.5 + 0.38 * cos(angle), y: 0.5 + 0.335 * sin(angle))
             return TableSeat(id: i, rsvp: i < leading.count ? leading[i] : nil, position: point)
         }
     }

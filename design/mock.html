@@ -15,6 +15,8 @@
   --bg:#0A0A0B; --surface:#131315; --text:#F4EFE6;
   --t85:rgba(244,239,230,.85); --t70:rgba(244,239,230,.7); --t55:rgba(244,239,230,.55); --t40:rgba(244,239,230,.4); --t28:rgba(244,239,230,.28);
   --hair:#3D3D40; --accent:#B08D57; --accent2:#D8B37A; --wash:rgba(176,141,87,.10);
+  --gold:#C9A46B; --gold-hi:#E7C891; --gold-line:rgba(201,164,107,.22); --gold-glow:rgba(201,164,107,.10);
+  --ink:#070708;
   --serif:Fraunces, "New York", Georgia, serif;
   --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --mono:MapleMono, ui-monospace, "SF Mono", Menlo, monospace;
@@ -33,7 +35,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .phone{position:relative;width:393px;height:852px;border-radius:54px;background:#000;
   box-shadow:0 0 0 10px #17171a, 0 0 0 11px #2a2a2e, 0 40px 80px rgba(0,0,0,.6), inset 0 0 0 1px #000;
   overflow:hidden;flex:none}
-.screen{position:absolute;inset:0;background:var(--bg);overflow:hidden;display:none;flex-direction:column}
+.screen{position:absolute;inset:0;background:radial-gradient(120% 55% at 50% -12%, rgba(201,164,107,.10), transparent 62%), var(--ink);overflow:hidden;display:none;flex-direction:column}
 .screen.on{display:flex;animation:screenIn .42s cubic-bezier(.2,.8,.2,1)}
 @keyframes screenIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 .island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000;z-index:50}
@@ -48,8 +50,9 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .nav .icon-btn{background:none;border:0;padding:4px;color:var(--text);cursor:pointer;display:flex;border-radius:50%;transition:background .15s}
 .nav .icon-btn:active{background:rgba(255,255,255,.08)}
 .nav .icon-btn svg{width:24px;height:24px;stroke:var(--text);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.large-title{font:700 34px/1.1 var(--sans);letter-spacing:-.01em;padding:6px 16px 8px;flex:none}
-.large-title small{display:block;font:400 15px var(--sans);color:var(--t55);letter-spacing:0;margin-top:6px}
+.large-title{font:400 38px/1.08 var(--serif);letter-spacing:-.012em;padding:8px 16px 10px;flex:none}
+.large-title small{display:block;font:400 14px var(--sans);color:var(--t55);letter-spacing:0;margin-top:8px}
+.eyebrow-k{font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
 
 .scroll{flex:1;overflow-y:auto;padding:0 16px 110px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
@@ -65,12 +68,13 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 
 /* The table — the app's mark, made real */
 .table{position:relative;width:300px;height:300px;margin:14px auto 0}
-.table .top{position:absolute;left:50%;top:50%;width:132px;height:132px;transform:translate(-50%,-50%);border-radius:34px;
-  background:linear-gradient(145deg, rgba(176,141,87,.20), rgba(176,141,87,.09));border:.5px solid rgba(176,141,87,.45)}
+.table .top{position:absolute;left:50%;top:50%;width:112px;height:112px;transform:translate(-50%,-50%);border-radius:30px;
+  background:radial-gradient(120% 120% at 30% 20%, rgba(231,200,145,.26), rgba(176,141,87,.10) 55%, rgba(176,141,87,.04));
+  border:.5px solid rgba(201,164,107,.55); box-shadow:inset 0 0 24px rgba(0,0,0,.35), 0 18px 50px rgba(0,0,0,.5)}
 .seat{position:absolute;transform:translate(-50%,-50%);width:70px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
 .seat .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--sans);
   background:var(--surface);border:.5px solid rgba(176,141,87,.55);color:var(--text);transition:transform .35s cubic-bezier(.2,1.5,.4,1), background .25s, color .25s}
-.seat .nm{font:400 11px var(--sans);color:var(--t70);white-space:nowrap;max-width:68px;overflow:hidden;text-overflow:ellipsis}
+.seat .nm{font:400 11px var(--sans);color:var(--t70);white-space:nowrap;max-width:68px;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .seat.open .av{background:transparent;border:.5px solid var(--hair);color:var(--t40);font-weight:400}
 .seat.open .nm{color:var(--t40)}
 .seat.me .av{background:var(--accent);border-color:var(--accent);color:var(--bg)}
@@ -84,8 +88,10 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 
 /* The one action */
 .actions{margin:18px 0 0}
-.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:14px;border:0;cursor:pointer;
-  background:var(--accent);color:#161208;font:600 17px var(--sans);transition:transform .18s cubic-bezier(.2,1.4,.4,1), filter .15s}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:54px;border-radius:16px;border:0;cursor:pointer;
+  background:linear-gradient(180deg, #d5b07a 0%, #b4905a 55%, #9e7e4c 100%);color:#1a130a;font:600 17px var(--sans);
+  box-shadow:inset 0 1px 0 rgba(255,240,210,.45), 0 10px 24px rgba(0,0,0,.45), 0 0 0 .5px rgba(231,200,145,.35);
+  transition:transform .18s cubic-bezier(.2,1.4,.4,1), filter .15s}
 .primary:hover{filter:brightness(1.06)}
 .primary:active{transform:scale(.975)}
 .primary.done{background:rgba(176,141,87,.16);color:var(--accent);border:.5px solid rgba(176,141,87,.5);cursor:default}
@@ -94,8 +100,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 
 /* Quiet rows under the hero — flat, hairlines, no cards */
 .rows{margin:26px 0 0}
-.row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-top:.5px solid var(--hair);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font-family:inherit;color:inherit}
-.row:last-child{border-bottom:.5px solid var(--hair)}
+.row{display:flex;align-items:center;gap:12px;padding:16px 2px;border-top:.5px solid var(--gold-line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;font-family:inherit;color:inherit}
+.row:last-child{border-bottom:.5px solid var(--gold-line)}
 .row .lead{font:400 15px var(--sans);color:var(--t55);width:74px;flex:none}
 .row .val{font:400 15px var(--sans);color:var(--text);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .val.mono{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
@@ -204,6 +210,72 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .sat-row .vs small.new{color:var(--t40)}
 .sat-note{font:400 12px/1.45 var(--sans);color:var(--t40);margin:10px 0 0}
 
+
+/* ── Luxury details ───────────────────────────────────── */
+.rule{height:.5px;background:linear-gradient(90deg, transparent, var(--gold-line) 20%, var(--gold-line) 80%, transparent);margin:22px 0}
+.section-k{font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:26px 2px 8px}
+.fine{font:400 12px/1.5 var(--sans);color:var(--t40)}
+
+/* ── Take chips ───────────────────────────────────────── */
+.chips-head{text-align:center;padding:30px 20px 0}
+.chips-head .k{font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.chips-head .big{font:600 76px/1 var(--mono);letter-spacing:-.03em;color:var(--text);margin:14px 0 0}
+.chips-head .u{font:400 14px var(--sans);color:var(--t55);margin-top:8px}
+.chips-ladder{display:flex;gap:10px;justify-content:center;margin:30px 0 0;padding:0 16px}
+.chip{width:74px;height:74px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;
+  background:radial-gradient(120% 120% at 32% 22%, rgba(231,200,145,.30), rgba(176,141,87,.12) 60%, rgba(0,0,0,.35));
+  border:.5px solid rgba(201,164,107,.6); box-shadow:0 8px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,240,210,.25);transition:transform .2s cubic-bezier(.2,1.5,.4,1), border-color .2s}
+.chip b{font:600 17px var(--mono);color:var(--text)}
+.chip i{font:600 9px var(--sans);letter-spacing:.12em;color:var(--gold);font-style:normal}
+.chip.sel{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold-hi), 0 10px 24px rgba(0,0,0,.55);transform:translateY(-3px)}
+.chip:active{transform:scale(.94)}
+.bankline{display:flex;justify-content:space-between;padding:18px 20px 0;font:400 13px var(--sans);color:var(--t55)}
+.bankline b{color:var(--text);font-family:var(--mono);font-weight:600}
+.chips-actions{padding:26px 16px 30px}
+
+/* ── Scan (camera) ────────────────────────────────────── */
+.scan{position:relative;flex:1;background:#000;overflow:hidden}
+.scan .cam{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 45%, #1a2418 0%, #0d130c 55%, #050605 100%)}
+.scan .felt{position:absolute;inset:0;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px);background-size:4px 4px}
+.vf{position:absolute;left:34px;right:34px;top:96px;bottom:210px;border-radius:26px;box-shadow:0 0 0 999px rgba(0,0,0,.55)}
+.vf i{position:absolute;width:26px;height:26px;border:2px solid var(--gold-hi);border-radius:5px}
+.vf i:nth-child(1){top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.vf i:nth-child(2){top:-1px;right:-1px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.vf i:nth-child(3){bottom:-1px;left:-1px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.vf i:nth-child(4){bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.stacks{position:absolute;left:34px;right:34px;top:96px;bottom:210px}
+.stack{position:absolute;border:1.5px solid var(--gold-hi);border-radius:10px;background:rgba(201,164,107,.10);box-shadow:0 0 0 4px rgba(201,164,107,.12), 0 0 22px rgba(201,164,107,.25);animation:stackIn .5s cubic-bezier(.2,1.3,.4,1) both}
+.stack span{position:absolute;left:4px;bottom:-22px;font:600 11px var(--mono);color:var(--gold-hi);white-space:nowrap;text-shadow:0 1px 4px #000}
+@keyframes stackIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.scan-line{position:absolute;left:34px;right:34px;height:2px;background:linear-gradient(90deg, transparent, var(--gold-hi), transparent);box-shadow:0 0 16px rgba(231,200,145,.6);animation:scan 2.4s ease-in-out infinite}
+@keyframes scan{0%,100%{top:110px}50%{top:560px}}
+.scan-sheet{position:absolute;left:0;right:0;bottom:0;padding:18px 16px 30px;background:linear-gradient(180deg, transparent, rgba(7,7,8,.96) 30%);}
+.scan-sheet .k{font:600 10.5px var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);text-align:center}
+.scan-sheet .tot{font:600 58px/1 var(--mono);letter-spacing:-.02em;text-align:center;margin:8px 0 0}
+.scan-sheet .u{font:400 13px var(--sans);color:var(--t55);text-align:center;margin-top:6px}
+.scan-sheet .acts{margin-top:16px}
+.scan .topbar{position:absolute;top:52px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+.scan .topbar span{font:500 15px var(--sans);color:var(--text)}
+.scan .topbar button{background:rgba(255,255,255,.1);border:0;color:var(--text);font:400 14px var(--sans);padding:7px 14px;border-radius:99px;cursor:pointer;backdrop-filter:blur(14px)}
+
+/* ── Stats for nerds ──────────────────────────────────── */
+.stat-big{display:flex;align-items:baseline;gap:10px;margin:6px 0 0}
+.stat-big b{font:600 62px/1 var(--mono);letter-spacing:-.03em}
+.stat-big span{font:400 14px var(--sans);color:var(--t55)}
+.trend{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;padding:6px 12px;border-radius:99px;background:rgba(201,164,107,.12);border:.5px solid var(--gold-line);font:600 12px var(--sans);color:var(--gold)}
+.chart{margin:22px 0 0;padding:0 2px}
+.chart svg{display:block;width:100%;height:150px;overflow:visible}
+.chart .lbl{display:flex;justify-content:space-between;font:400 11px var(--sans);color:var(--t40);margin-top:6px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:96px;margin:16px 0 0;padding:0 2px}
+.bars .b{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px}
+.bars .b i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg, var(--gold-hi), var(--gold));min-height:4px}
+.bars .b i.dn{background:linear-gradient(180deg, var(--t55), var(--t40));opacity:.55}
+.bars .b small{font:400 10px var(--mono);color:var(--t55)}
+.stat-rows{margin:6px 0 0}
+.stat-row{display:flex;justify-content:space-between;align-items:baseline;padding:13px 2px;border-top:.5px solid var(--gold-line);font:400 15px var(--sans)}
+.stat-row span:first-child{color:var(--t55)}
+.stat-row b{font:600 15px var(--mono);color:var(--text);font-weight:600}
+
 .toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,14px);background:#26262a;color:var(--text);font:400 14px var(--sans);padding:10px 16px;border-radius:99px;opacity:0;transition:.3s cubic-bezier(.2,1,.3,1);z-index:70;pointer-events:none;border:.5px solid var(--hair)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -310,9 +382,9 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
         </div>
 
         <div class="rows">
-          <button class="row" onclick="toast('Scan your stack to cash out')">
+          <button class="row" onclick="go('scan')">
             <span class="lead">Cash out</span>
-            <span class="val">Count your chips when you're done</span>
+            <span class="val">Point the camera at your stack</span>
             <svg class="chev" viewBox="0 0 7 13"><path d="M1 1l5 5.5L1 12"/></svg>
           </button>
         </div>
@@ -393,6 +465,11 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
         </div>
         <p class="sat-note">A filled dot is a night you were both there. The + is Friday — your first night with Mike. Points are season chips; you have 120.</p>
       </div>
+      <button class="row" onclick="go('nerds')" style="margin-top:8px">
+        <span class="lead">Stats</span>
+        <span class="val">Are you getting better at taking points?</span>
+        <svg class="chev" viewBox="0 0 7 13"><path d="M1 1l5 5.5L1 12"/></svg>
+      </button>
     </div>
   </section>
 
@@ -407,6 +484,115 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
     <div class="card-next">
       <button class="primary" onclick="nextCard()">Deal the next</button>
       <button class="quiet" onclick="go('live')">Done</button>
+    </div>
+  </section>
+
+
+  <!-- 8. TAKE CHIPS — withdraw = a hold on your balance, chips in your hand -->
+  <section class="screen" data-s="chips">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('live')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Tonight</button>
+    </div>
+    <div class="chips-head">
+      <div class="k">Take chips · from the bank</div>
+      <div class="big" id="chipAmt">120</div>
+      <div class="u">chips for the table</div>
+    </div>
+    <div class="chips-ladder" id="chipLadder">
+      <button class="chip" onclick="pickChip(50,this)"><b>50</b><i>RED</i></button>
+      <button class="chip sel" onclick="pickChip(120,this)"><b>120</b><i>MIXED</i></button>
+      <button class="chip" onclick="pickChip(200,this)"><b>200</b><i>ALL IN</i></button>
+    </div>
+    <div class="bankline"><span>Your balance</span><span><b>200</b> pts</span></div>
+    <div class="bankline"><span>Held for the table</span><span><b id="heldNow">120</b> pts</span></div>
+    <div class="bankline"><span>Still in the bank</span><span><b id="bankNow">80</b> pts</span></div>
+    <div class="chips-actions">
+      <button class="primary" onclick="toast('120 pts in chips. Nathan hands you the stack.')">Take 120</button>
+      <button class="quiet" onclick="go('live')">Not yet</button>
+    </div>
+    <p class="fine" style="padding:0 20px;text-align:center">Taking chips is a hold, not a spend. Whatever you bring back from the table is scanned at cash-out and the difference is the night's score.</p>
+  </section>
+
+  <!-- 9. CASH OUT — point the camera at your stack -->
+  <section class="screen" data-s="scan">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="scan">
+      <div class="cam"></div>
+      <div class="felt"></div>
+      <div class="topbar"><span>Cash out</span><button onclick="go('live')">Cancel</button></div>
+      <div class="vf"><i></i><i></i><i></i><i></i></div>
+      <div class="scan-line"></div>
+      <div class="stacks">
+        <div class="stack" style="left:16%;top:26%;width:58px;height:58px;animation-delay:.1s"><span>red · 5 × 4 = 20</span></div>
+        <div class="stack" style="left:46%;top:14%;width:70px;height:70px;animation-delay:.35s"><span>green · 25 × 2 = 50</span></div>
+        <div class="stack" style="left:22%;top:52%;width:62px;height:62px;animation-delay:.6s"><span>black · 100 × 1 = 100</span></div>
+      </div>
+      <div class="scan-sheet">
+        <div class="k">In front of you</div>
+        <div class="tot">170</div>
+        <div class="u">red 20 · green 50 · black 100 · 3 stacks</div>
+        <div class="acts">
+          <button class="primary" onclick="go('recap')">That's right · cash out</button>
+          <button class="quiet" onclick="toast('Rescan — add or move a stack')">Scan again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 10. STATS FOR NERDS — are you getting better at taking points? -->
+  <section class="screen" data-s="nerds">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('ledger')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>The ledger</button>
+    </div>
+    <h1 class="large-title">Stats for nerds<small>Your numbers only · Season 4</small></h1>
+    <div class="scroll">
+      <div class="eyebrow-k" style="margin-top:4px">Your season, night by night</div>
+      <div class="stat-big"><b>120</b><span>points · up 40 this season</span></div>
+      <div class="trend">▲ Trending up · best night +40</div>
+
+      <div class="chart">
+        <svg viewBox="0 0 340 150" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="fillGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C9A46B" stop-opacity=".28"/>
+              <stop offset="1" stop-color="#C9A46B" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M6 118 L62 108 L118 92 L174 98 L230 64 L286 78 L334 40" fill="none" stroke="#E7C891" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 118 L62 108 L118 92 L174 98 L230 64 L286 78 L334 40 L334 150 L6 150 Z" fill="url(#fillGold)"/>
+          <g fill="#0A0A0B" stroke="#E7C891" stroke-width="1.6">
+            <circle cx="6" cy="118" r="3.5"/><circle cx="62" cy="108" r="3.5"/><circle cx="118" cy="92" r="3.5"/>
+            <circle cx="174" cy="98" r="3.5"/><circle cx="230" cy="64" r="3.5"/><circle cx="286" cy="78" r="3.5"/>
+            <circle cx="334" cy="40" r="4.5" fill="#E7C891"/>
+          </g>
+        </svg>
+        <div class="lbl"><span>N1 · 80</span><span>N4 · 100</span><span>N6 · 120</span></div>
+      </div>
+
+      <div class="section-k">Each night</div>
+      <div class="bars">
+        <div class="b"><i class="dn" style="height:34%"></i><small>−20</small></div>
+        <div class="b"><i style="height:52%"></i><small>+20</small></div>
+        <div class="b"><i class="dn" style="height:22%"></i><small>−40</small></div>
+        <div class="b"><i style="height:78%"></i><small>+40</small></div>
+        <div class="b"><i class="dn" style="height:30%"></i><small>−30</small></div>
+        <div class="b"><i style="height:70%"></i><small>+30</small></div>
+      </div>
+
+      <div class="section-k">The shape of your game</div>
+      <div class="stat-rows">
+        <div class="stat-row"><span>Nights played</span><b>6</b></div>
+        <div class="stat-row"><span>Best night</span><b>+40</b></div>
+        <div class="stat-row"><span>Worst night</span><b>−40</b></div>
+        <div class="stat-row"><span>Won or broke even</span><b>3 of 6</b></div>
+        <div class="stat-row"><span>Longest run of winning nights</span><b>2</b></div>
+        <div class="stat-row"><span>Biggest stack cashed out</span><b>170</b></div>
+        <div class="stat-row"><span>Average night</span><b>+7</b></div>
+      </div>
+      <p class="fine" style="margin:18px 2px 0">Chips never lie. Nobody else sees this page.</p>
     </div>
   </section>
 
@@ -468,9 +654,12 @@ const SCREENS = {
   talk:    ['The table card', 'The question box, made literal: one phone face-up in the middle of the table — a dealt card, 30pt serif, from the box or from someone in the room. The rest of the phones stay face down. Anyone taps for the next.'],
   recap:   ['After', 'The recap closes on a person, then asks the one question that keeps the club going: same time next week?'],
   ledger:  ['The ledger', 'The season score by name — the game owns that record — then one row per person: a dot for every night you were both there, and their season points with the gap to yours spelled out. The dashed + is your first night with Mike, on Friday.'],
-  settings:['Settings', 'Grouped by what the person owns: what you get told, then the room (host only), then you. Four host rows. No mascot, no journal, no toggles you can\'t explain.']
+  settings:['Settings', 'Grouped by what the person owns: what you get told, then the room (host only), then you. Four host rows. No mascot, no journal, no toggles you can\'t explain.'],
+  chips:   ['Take chips', 'The withdrawal is a hold, not a spend: pick a stack from the ladder, the bank holds it, the difference at cash-out is the night. Three chips, two lines, one button.'],
+  scan:    ['Cash out', 'Point the camera at your stack. The white-gold frame finds the stacks, names each colour and count, and totals them: 170. Tap once and it is the night.'],
+  nerds:   ['Stats for nerds', 'Your own numbers, only yours: a gold line of your season night by night, each night as a bar, then the stats that answer "am I getting better at this?" in one screen.']
 };
-const ORDER = ['join','night','live','talk','recap','ledger','settings'];
+const ORDER = ['join','night','live','talk','chips','scan','recap','ledger','nerds','settings'];
 const picker = document.getElementById('picker');
 const demo = document.getElementById('demo');
 let cur = 'night';
@@ -486,6 +675,13 @@ function go(k, claimed){
   if (claimed) { claimed = true; }
   if (k==='night') buildTable(claimed || false);
 }
+function pickChip(n, el){
+  document.querySelectorAll('#chipLadder .chip').forEach(c=>c.classList.remove('sel'));
+  if(el) el.classList.add('sel');
+  document.getElementById('chipAmt').textContent = n;
+  document.getElementById('heldNow').textContent = n;
+  document.getElementById('bankNow').textContent = 200 - n;
+}
 function toast(t){
   const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on');
   clearTimeout(window._tt); window._tt=setTimeout(()=>el.classList.remove('on'), 1800);
@@ -493,7 +689,7 @@ function toast(t){
 
 /* Table geometry — mirrors TableLayout.swift (clockwise from top) */
 function seatPositions(n){
-  const pts=[]; for(let i=0;i<n;i++){ const a=-Math.PI/2 + 2*Math.PI*i/n; pts.push([0.5+0.38*Math.cos(a), 0.5+0.30*Math.sin(a)]); }
+  const pts=[]; for(let i=0;i<n;i++){ const a=-Math.PI/2 + 2*Math.PI*i/n; pts.push([0.5+0.38*Math.cos(a), 0.5+0.335*Math.sin(a)]); }
   return pts;
 }
 const ROSTER=[

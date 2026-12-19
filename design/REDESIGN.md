@@ -138,6 +138,57 @@ might want is a *room-level* view of "who's here most" (a public attendance row)
 one I'd withhold because it turns showing up into a score. The leaderboard that works is the game
 one; the status that works is the personal one.
 
+## The luxury layer (2026-12-19, second pass)
+
+"10x more into the luxury feel": the app is a brass-and-ink club, not a utility.
+
+- **Ink + gold glow.** Each screen opens on a near-black ink (`#070708`) with a soft brass
+  radial wash at the top. Hairlines between rows are gold-tinted (`.22` alpha) instead of grey.
+- **Serif where it counts.** Screen titles are Fraunces (38pt), not bold SF — the same face as
+  the website and the Table card. The room's name and the night's name carry the page; SF stays
+  for actions and rows.
+- **One brass button.** Primary is a horizontal gradient (light top, darker bottom) with an inner
+  highlight and a soft drop shadow; secondary actions are quiet text.
+- **The table is the icon**, and now looks like it: radial-lit brass slab with a dark inner shadow,
+  seats on a gold ring, your seat dashed in gold.
+- **Gold is for records.** Points and gains are the only gold text; everything else is ink and
+  parchment.
+
+## Casino chips: the mechanics behind the social layer
+
+Every night is scored in chips (locked 2026-11-10). The mechanics, per the brain's reservation
+model (`points-economy-entitlement-settlement-model`), and how the UI makes them effortless:
+
+1. **Take chips = a hold, not a spend.** One screen: the amount in 76pt mono, three round chips on
+   the ladder (50 / 120 / 200 — the sum is the amount), then three plain lines: your balance, held
+   for the table, still in the bank. One button: **Take 120**. No stepper, no slider, no dial.
+   The foot note says it in one sentence: *taking chips is a hold, not a spend; whatever you bring
+   back is scanned at cash-out and the difference is the night's score.*
+2. **Cash out = point the camera at your stack.** The camera screen is the only dark-chrome
+   screen in the app; a gold corner frame, a soft scan line, and each detected stack lit with a
+   gold outline and a one-line label (`red · 5 × 4 = 20`). Under it, in 58pt mono, the total
+   (`170`) and the dots-and-counts line. One button: **That's right · cash out**. One quiet
+   secondary: **Scan again**. The scan IS the cash-out; there is no second confirmation.
+3. **The delta is the score.** `scanned − held = tonight's result`; a rescan after more play
+   re-settles the marginal difference. The UI never shows a ledger of debits and credits — it
+   shows the hand (in play), the total (at cash-out), and the night's number (after). The
+   host-side header is the same screen with "Hand out chips" as the host's one action.
+4. **What is deliberately not shown:** chip denominations in the withdraw ladder are named, not
+   counted (`50 RED`, `120 MIXED`, `200 ALL IN`); the bank's arithmetic happens for you.
+
+## Stats for nerds: "am I getting better at taking points?"
+
+A screen inside the ledger, **private to the member**, answering one question with three things:
+
+- **Your season, night by night** — one gold line (80 → 120), the current total big, a trend chip
+  ("▲ Trending up · best night +40").
+- **Each night** — a small bar chart, gains gold, losses quiet grey.
+- **The shape of your game** — six plain rows: nights played, best night, worst night, won or
+  broke even, longest winning run, biggest stack cashed out, average night.
+
+It is the "nerdy" counterpart to the social ledger: no ranks, nobody else sees it. It belongs
+behind a `Stats` row on the ledger, not a tab.
+
 ## The iOS-native contract
 
 This is judgeable in the mock and must hold in SwiftUI:
