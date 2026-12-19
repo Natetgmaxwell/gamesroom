@@ -580,6 +580,9 @@ struct RoomDetailView: View {
             // menu without a confirmed create).
             CreateRoomSheet()
                 .environmentObject(roomService)
+
+        case .inviteQR(let code):
+            InviteQRSheet(code: code, roomName: liveRoom.name)
         }
     }
 
@@ -734,54 +737,21 @@ struct RoomDetailView: View {
                     )
                     .sectionCard(.standard)
                 }
+                // NYE — the people before the scoreboard: who is in the
+                // room is the reason to come back.
+                MembersSection(room: room)
                 if !leaderboard.isEmpty {
                     StandingsSection(
                         entries: leaderboard,
                         currentUserId: currentUserId
                     )
                 }
-                // V0.79 — one-time notification opt-in prompt. Shows
-                // once per room (per device) while opt-in is off;
-                // after any answer it lives in Room settings only.
-                // Lane S2: no longer limited to rooms with nothing
-                // scheduled (a member who arrives mid-week was never
-                // asked); it steps aside while the post-claim ask shows.
-                if !showsClaimReminderAsk,
-                   !isNightLive,
-                   currentSeason?.status != .ended,
-                   !liveRoom.notificationsEnabled,
-                   !notifPromptDismissed,
-                   !RoomNotifPrompt.isAnswered(roomId: room.id) {
-                    RoomNotifPromptCard(
-                        roomName: room.name,
-                        onOptIn: {
-                            RoomNotifPrompt.markAnswered(roomId: room.id)
-                            notifPromptDismissed = true
-                            Task {
-                                try? await roomService.setNotificationsEnabled(
-                                    roomId: room.id, enabled: true
-                                )
-                                Haptics.light()
-                            }
-                        },
-                        onDismiss: {
-                            RoomNotifPrompt.markAnswered(roomId: room.id)
-                            notifPromptDismissed = true
-                        }
-                    )
-                }
-                // V0.86 — one-time calendar ask. v1.1 — a post-claim
-                // ask under Standings, so it never competes with
-                // Claim seat. Gone after the first answer.
-                if case .claimed = state,
-                   CalendarService.shared.authorizationStatus() == .notDetermined,
-                   !CalendarPrompt.hasSeenVoiceLine() {
-                    CalendarVoiceLineRow()
-                }
                 // W-05 — previous-seasons comparison (US-10).
                 // Renders only when the room has ended seasons; the
                 // section is member-visible (read surface).
-                if !roomService.cachedSeasonHistory(roomId: room.id).isEmpty {
+                // NYE — at the table the page stays short: season
+                // history waits until the night is over.
+                if !isNightLive, !roomService.cachedSeasonHistory(roomId: room.id).isEmpty {
                     SeasonsSection(
                         roomId: room.id,
                         youId: currentUserId,
@@ -800,15 +770,6 @@ struct RoomDetailView: View {
                     ChipRulesSection(room: room)
                         .environmentObject(casinoService)
                 }
-                MembersSection(room: room)
-                MascotFooterCaption(
-                    room: liveRoom,
-                    activeEvent: activeEvent,
-                    leaderboard: leaderboard,
-                    currentUserId: currentUserId,
-                    withdrawnAmount: casinoWithdrawn,
-                    currentSeason: currentSeason
-                )
             }
             .padding(.horizontal, Theme.Layout.edgePadding)
             // v1.2.2 S6 T6 — this is the page's own inset from the
@@ -1177,13 +1138,21 @@ struct RoomDetailView: View {
     @ViewBuilder
     private var inviteFriendsCTA: some View {
         if let code = inviteCode.code {
-            ShareLink(
-                item: inviteShareText(for: code),
-                preview: SharePreview("Join my Games Room")
-            ) {
-                inviteFriendsLabel
+            VStack(spacing: Theme.Layout.cardLineGap) {
+                ShareLink(
+                    item: InviteLink.webURL(code: code),
+                    subject: Text("Join \(liveRoom.name)"),
+                    message: Text(InviteLink.message(code: code, roomName: liveRoom.name))
+                ) {
+                    inviteFriendsLabel
+                }
+                .buttonStyle(.plain)
+                // NYE — at the party, hold the phone up instead.
+                SecondaryTextAction(title: "Show a QR code") {
+                    presenting = .inviteQR(code: code)
+                }
+                .accessibilityIdentifier("invite-show-qr")
             }
-            .buttonStyle(.plain)
         } else {
             Button {
                 Task { await mintHeroJoinCode() }
@@ -1203,10 +1172,6 @@ struct RoomDetailView: View {
             .padding(.vertical, 12)
             .background(Theme.Palette.accent)
             .clipShape(RoundedRectangle(cornerRadius: 10))
-    }
-
-    private func inviteShareText(for code: String) -> String {
-        "Join me in Games Room. Use code \(code) to get started."
     }
 
     /// S3.6 — mints the join code the invite shares. There is no
@@ -2675,10 +2640,10 @@ private struct BriefingSlot: View {
                                 .font(Theme.Typography.caption)
                                 .foregroundStyle(Theme.Palette.secondaryText)
                             Button(action: onCheckIn) {
-                                Text("I'm here. Reclaim \(deposit.amount) CC")
+                                Text("I'm here. Reclaim \(deposit.amount) pts")
                             }
                             .buttonStyle(PrimaryButtonStyle())
-                            .accessibilityLabel(Text("Check in and reclaim the \(deposit.amount) CC seat deposit"))
+                            .accessibilityLabel(Text("Check in and reclaim the \(deposit.amount) pts seat deposit"))
                         }
                     }
                     // 2026-08-10 feedback round — a claimed seat is
@@ -3017,17 +2982,24 @@ private struct SeatGridRow: View {
                 // v1.2.4 S4.6 — the chair and its initial are two
                 // lines of one cell: `cardLineGap` (4), not the
                 // ad-hoc 3.
+                // NYE — a taken seat shows the person, not a chair: a
+                // round initial and their first name. Who is coming is
+                // the reason to come; the grid should read as faces.
                 VStack(spacing: Theme.Layout.cardLineGap) {
-                    Image(systemName: Theme.Icon.chairFill)
-                        .font(Theme.Typography.body)
-                        .foregroundStyle(isYours ? Theme.Palette.accent : Theme.Palette.bodyMuted)
-                        .accessibilityHidden(true)
                     Text(initial(for: rsvp.displayName))
-                        .font(Theme.Typography.footnote.weight(.semibold))
+                        .font(Theme.Typography.body.weight(.semibold))
+                        .foregroundStyle(isYours ? Theme.Palette.background : Theme.Palette.primaryText)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(isYours ? Theme.Palette.accent : Theme.Palette.surface))
+                        .overlay(Circle().stroke(Theme.Palette.accent.opacity(isYours ? 0 : 0.5), lineWidth: 0.5))
+                        .accessibilityHidden(true)
+                    Text(isYours ? "You" : firstName(rsvp.displayName))
+                        .font(Theme.Typography.footnote)
                         .foregroundStyle(isYours ? Theme.Palette.accent : Theme.Palette.labelText)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .frame(maxWidth: .infinity, minHeight: 64)
                 .overlay {
                     // D1 — the burst hangs off the roster, not off a
                     // timer: it rides the cell that carries my claim.
@@ -3059,7 +3031,7 @@ private struct SeatGridRow: View {
                     .foregroundStyle(Theme.Palette.tertiaryText)
                     .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: 64)
             .accessibilityElement()
             .accessibilityLabel(Text("open seat"))
         }
@@ -3103,6 +3075,10 @@ private struct SeatGridRow: View {
     /// the whole room first-night on a cold open.
     private func isFirstNight(_ userId: UUID) -> Bool {
         BroughtBy.isFirstNight(userId, board: roomService.cachedLeaderboard(roomId: roomId))
+    }
+
+    private func firstName(_ name: String) -> String {
+        name.split(separator: " ").first.map(String.init) ?? name
     }
 
     private func initial(for name: String) -> String {
@@ -4501,6 +4477,8 @@ private struct MemberRosterReadOnly: View {
     /// V0.76 — true once the reward banner has fired its success
     /// haptic, so the "paid off" moment lands exactly once.
     @State private var rewardHapticFired = false
+    /// NYE — the code whose QR is on screen, if any.
+    @State private var qrCode: String?
 
     private var isHost: Bool {
         guard let uid = authService.currentUser?.id else { return false }
@@ -4543,6 +4521,12 @@ private struct MemberRosterReadOnly: View {
             if let rewards = try? await roomService.fetchMyInviteRewards(roomId: room.id) {
                 inviteRewards = rewards
             }
+        }
+        .sheet(item: Binding(
+            get: { qrCode.map(QRPayload.init) },
+            set: { qrCode = $0?.code }
+        )) { payload in
+            InviteQRSheet(code: payload.code, roomName: room.name)
         }
     }
 
@@ -4587,13 +4571,22 @@ private struct MemberRosterReadOnly: View {
                     // V0.76 — native share sheet with a prefilled
                     // message, so inviting is one tap (not copy-paste).
                     ShareLink(
-                        item: "Join me in Games Room. Use code \(code) to get 200 pts to start!",
-                        preview: SharePreview("Join me in Games Room")
+                        item: InviteLink.webURL(code: code),
+                        subject: Text("Join \(room.name)"),
+                        message: Text(InviteLink.message(code: code, roomName: room.name))
                     ) {
                         Image(systemName: "square.and.arrow.up")
                             .foregroundStyle(Theme.Palette.accent)
                     }
                     .accessibilityLabel(Text("Share invite code"))
+                    // NYE — the in-person invite.
+                    Button {
+                        qrCode = code
+                    } label: {
+                        Image(systemName: "qrcode")
+                            .foregroundStyle(Theme.Palette.accent)
+                    }
+                    .accessibilityLabel(Text("Show invite QR code"))
                     Button {
                         UIPasteboard.general.string = code
                         Haptics.light()
@@ -4953,305 +4946,10 @@ private struct MembersSection: View {
     }
 }
 
-// MARK: - Mascot footer caption
-
-private struct MascotFooterCaption: View {
-    let room: Room
-    let activeEvent: Event?
-    let leaderboard: [LeaderboardEntry]
-    let currentUserId: UUID?
-    /// V0.48 — the member's withdrawn casino chips (working hand).
-    /// Drives the `.inPlayWithWithdrawal` footer kind + `{working_hand}`.
-    let withdrawnAmount: Int
-    /// V0.48 — the room's current season. When `.ended`, the footer
-    /// resolves `.seasonClose` (awards arc).
-    let currentSeason: Season?
-    @EnvironmentObject private var roomService: RoomService
-    /// V0.81 — the LLM-resolved caption (when the bundle key is
-    /// present). Starts `nil` so the synchronous template is shown
-    /// immediately; the LLM result swaps in when the async task
-    /// lands, and any failure keeps the template visible. The
-    /// template is the safe default per V0.26 fallback semantics —
-    /// `MascotEngine.generateVoiceLLM` returns the template string
-    /// verbatim on missing key / bad endpoint / timeout / empty
-    /// body, so this is also what happens if `generateVoiceLLM`
-    /// itself decides to fall back.
-    @State private var llmCaption: String?
-    /// Room-state-aware caption (V0.36). `footerKind` resolves one of
-    /// the twelve `NotificationKind` flavours from the room's active
-    /// event + leaderboard + working hand + season; `RoomContext`
-    /// carries recent winners, leader name, caller rank, event count,
-    /// days quiet, working hand, last-winner delta, and season days
-    /// left. The 25-voice matrix still flavours the body, so the
-    /// mascot's personality × ideology stays in charge. Tap opens the
-    /// deep-dive bubble. See `MascotEngine.generateVoice(...)` for
-    /// the placeholder contract — nil optional placeholders are
-    /// silently dropped at the sentence boundary.
-    ///
-    /// M2.3 — pass real memberCount + memberNames from the cached
-    /// roster so the room-template tokens don't substitute "0
-    /// members". Members are loaded by `RoomDetailView.task`; this
-    /// view reads from the service's published cache so the caption
-    /// updates without a manual refresh.
-    private var members: [Member] {
-        roomService.cachedMembers(roomId: room.id)
-    }
-    private var memberNameById: [UUID: String] {
-        Dictionary(uniqueKeysWithValues: members.map { ($0.userId, $0.displayName) })
-    }
-    /// Days since any member last played a session in this room.
-    /// `nil` when no leaderboard row has a `lastSessionAt` —
-    /// `recentWinnerNames` and other placeholders stay substitutable.
-    private var daysSinceLastPlay: Int? {
-        guard let last = leaderboard.compactMap(\.lastSessionAt).max() else {
-            return nil
-        }
-        return Int(Date().timeIntervalSince(last) / 86_400)
-    }
-    /// The resolved `NotificationKind` for the current state. Pure;
-    /// recomputed when the view re-renders.
-    private var footerKind: MascotEngine.NotificationKind {
-        MascotEngine.footerKind(
-            activeEvent: activeEvent,
-            leaderboard: leaderboard,
-            withdrawnAmount: withdrawnAmount,
-            currentSeason: currentSeason
-        )
-    }
-    /// The fully-populated `RoomContext` for the LLM prompt path
-    /// AND the template path. Pure; recomputed when the view
-    /// re-renders. The footer caption's view-of-the-world.
-    private var roomContext: MascotEngine.RoomContext {
-        .init(
-            activeEventTitle: activeEvent?.name,
-            lastEventDaysAgo: daysSinceLastPlay,
-            memberCount: members.count,
-            memberNames: members.map(\.displayName),
-            recentWinnerNames: MascotEngine.recentWinners(
-                rounds: roomService.cachedEventRounds(
-                    eventId: activeEvent?.id ?? UUID()
-                ),
-                memberNameById: memberNameById
-            ),
-            leaderName: MascotEngine.leaderName(leaderboard: leaderboard),
-            callerRank: MascotEngine.callerRank(
-                leaderboard: leaderboard,
-                currentUserId: currentUserId
-            ),
-            eventCount: leaderboard
-                .map(\.sessionsPlayed)
-                .max()
-                .map { Int($0) },
-            withdrawnAmount: withdrawnAmount > 0 ? withdrawnAmount : nil,
-            lastWinnerDelta: MascotEngine.lastWinnerDelta(
-                rounds: roomService.cachedEventRounds(
-                    eventId: activeEvent?.id ?? UUID()
-                )
-            ),
-            seasonDaysLeft: nil
-        )
-    }
-    /// The synchronous template body — shown instantly on every state
-    /// change so the room page bottom never blanks. The 25-voice
-    /// matrix + RoomContext drive this, identical to the V0.36
-    /// pre-LLM behaviour.
-    private var templateCaption: String {
-        MascotEngine.generateVoice(
-            mascotName: room.mascotName,
-            roomName: room.name,
-            personality: room.mascotPersonality,
-            ideology: room.mascotPoliticalIdeology,
-            kind: footerKind,
-            context: roomContext
-        )
-    }
-    /// What the View actually renders. LLM wins when present,
-    /// template when the LLM hasn't landed (or fell back). When the
-    /// underlying state changes, `.task(id:)` clears `llmCaption`
-    /// and re-fires — so the cross-fade between two LLM lines also
-    /// shows the template in the gap, never a blank frame.
-    private var caption: String {
-        llmCaption ?? templateCaption
-    }
-    /// V0.81 — fires the edge-function call once per (footer-kind,
-    /// members, leaderboard, withdrawn) snapshot. When the caller
-    /// has no session, the call short-circuits to the template and
-    /// `llmCaption` stays nil — template forever, zero network cost.
-    /// When the call succeeds and the body is different from the
-    /// template, `llmCaption` swaps in; any failure (non-200,
-    /// decode error, timeout) leaves `llmCaption` nil and the
-    /// template stays visible.
-    private func refreshLLMCaption() async {
-        let authToken = await SupabaseClientProvider.currentSession()?.accessToken
-        // No session ⇒ template only, no network call.
-        guard let authToken, !authToken.isEmpty else {
-            llmCaption = nil
-            return
-        }
-        let result = await MascotEngine.generateVoiceLLM(
-            mascotName: room.mascotName,
-            roomName: room.name,
-            personality: room.mascotPersonality,
-            ideology: room.mascotPoliticalIdeology,
-            kind: footerKind,
-            context: roomContext,
-            authToken: authToken,
-            roomId: room.id,
-            eventId: activeEvent?.id
-        )
-        // `generateVoiceLLM` returns the template verbatim on every
-        // failure path — so an unchanged result is either the API
-        // actually echoed the template, or the engine fell back.
-        // Either way the visible body is identical to the template;
-        // skip the swap so we don't pay the cross-fade cost for no
-        // visual change. The template path's sentinel-fallback
-        // (missing key) is handled by the guard above, so this only
-        // elides genuine no-ops, never a real LLM response.
-        llmCaption = MascotEngine.chooseLLMCaption(
-            llmResult: result,
-            template: templateCaption
-        )
-    }
-    var body: some View {
-        // V0.95 C — give the voice a face. The footer caption is
-        // Tally's line; the face beside it is Tally's expression,
-        // computed from the SAME room-state resolution the caption
-        // flavour comes from (V0.94 hard invariant #2: voice and
-        // face agree). Async surface only — the footer is the
-        // sanctioned placement per the V0.94 spec; never rendered
-        // inside an in-play control surface.
-        HStack(alignment: .top, spacing: 10) {
-            MascotFaceView(
-                parameters: MascotFaceEngine.compute(
-                    personality: room.mascotPersonality,
-                    ideology: room.mascotPoliticalIdeology,
-                    state: resolvedRoomState
-                ),
-                size: Self.faceSize
-            )
-            .accessibilityLabel(Text(
-                "\(room.mascotName) the mascot, \(resolvedRoomState.rawValue) room state"
-            ))
-
-            Text(caption)
-                .font(Theme.Typography.caption)
-                .foregroundStyle(Theme.Palette.secondaryText)
-                // 2026-08-10 feedback round — the caption was cut off at
-                // one line. The mascot comment is the room's voice; let
-                // it wrap so the whole comment is readable.
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        // V0.70 — the mascot "speaks" when its caption changes.
-        // `.id(caption)` forces SwiftUI to treat each new line
-        // as a different view so the transition fires; the
-        // attached fade animation drives the cross-fade. The face
-        // participates in the same transition (whole unit fades),
-        // which also covers the room-state changes that drive it.
-        .id(caption)
-        .transition(.opacity.combined(with: .offset(y: 4)))
-        .animation(Theme.Motion.fade, value: caption)
-        // V0.81 — kick the LLM task whenever the snapshot the
-        // caption depends on changes. The id collapses to the
-        // same string for a given (kind, members, leaderboard,
-        // withdrawn) tuple, so SwiftUI only re-fires the task
-        // when something actually shifts — not on every parent
-        // re-render.
-        //
-        // V0.95 — no nil-reset: the previous LLM caption stays
-        // visible while the new one generates, and swaps in-place
-        // only when it differs (cross-fade above). A nil reset
-        // here caused a template-flash on every state tick —
-        // reads as flicker during live events.
-        .task(id: footerTaskKey) {
-            await refreshLLMCaption()
-        }
-    }
-    /// V0.95 C — footer face render size. Small enough to sit
-    /// beside a wrapping caption without dominating the column;
-    /// large enough (≥ avatar threshold) that the brow
-    /// calligraphy reads without the avatar-scale widening.
-    private static let faceSize: CGFloat = 48
-
-    /// V0.95 C — the `RoomState` the footer face renders against.
-    /// Derived from the same live data the caption's `footerKind`
-    /// uses (active event, leaderboard, working hand), plus the
-    /// event rounds for comeback/streak flavour. Mirrors
-    /// `MascotFaceEngine`'s resolver ordering. Pure; recomputed on
-    /// re-render — the engine is total + deterministic, so this is
-    /// cheap. Voice and face agree because both read this one
-    /// resolution of the room.
-    private var resolvedRoomState: RoomState {
-        // Dispute surface doesn't reach the footer's data plane;
-        // nothing here can open one. Documented non-input.
-        let openDispute = false
-
-        let rounds = activeEvent.map {
-            roomService.cachedEventRounds(eventId: $0.id)
-        } ?? []
-
-        // Newest-first by roundIndex (monotonic per event), same
-        // walk `MascotEngine.recentWinners` uses.
-        let sortedRounds = rounds.sorted { $0.roundIndex > $1.roundIndex }
-        func roundWinner(_ round: EventRound) -> UUID? {
-            for entry in round.entries {
-                if case let .bool(isWinner)? = entry.meta["winner"], isWinner {
-                    return entry.memberId
-                }
-            }
-            return nil
-        }
-        let lastWinner = sortedRounds.first.flatMap(roundWinner)
-        let previousWinner = sortedRounds.dropFirst().first.flatMap(roundWinner)
-        let lastRoundFlippedLeader: Bool
-        if let last = lastWinner, let previous = previousWinner {
-            lastRoundFlippedLeader = last != previous
-        } else {
-            lastRoundFlippedLeader = false
-        }
-
-        // Consecutive wins: the count of most-recent rounds all won
-        // by the same member (streak flavour fires at ≥ 3).
-        var consecutiveWins = 0
-        if let streakOwner = lastWinner {
-            for round in sortedRounds {
-                if roundWinner(round) == streakOwner {
-                    consecutiveWins += 1
-                } else {
-                    break
-                }
-            }
-        }
-
-        // Leader margin from the season scoreboard (RPC already
-        // sorts by season score DESC).
-        let scores = leaderboard.map { Int($0.seasonScore) }
-        let leaderMargin = scores.count >= 2 ? scores[0] - scores[1] : (scores.count == 1 ? scores[0] : 0)
-
-        let lastSessionDaysAgo = daysSinceLastPlay
-
-        return RoomStateInputs.resolve(
-            RoomStateInputs(activeEvent: activeEvent.map {
-                    .init(playedAt: $0.playedAt, settledAt: $0.settledAt)
-                }, activeEventSettled: activeEvent?.settledAt != nil, withdrawnAmount: withdrawnAmount, leaderMargin: leaderMargin, lastRoundFlippedLeader: lastRoundFlippedLeader, consecutiveWins: consecutiveWins, openDispute: openDispute, lastSessionDaysAgo: lastSessionDaysAgo)
-        )
-    }
-
-    /// Stable id that changes only when the inputs the LLM call
-    /// depends on change. Used to gate `.task(id:)` so SwiftUI
-    /// cancels + restarts the LLM call exactly when the footer
-    /// state genuinely shifts.
-    ///
-    /// V0.81 — personality + ideology are part of the key. The
-    /// mascot's voice IS the caption; when the host changes the
-    /// room's personality/politics in settings and saves, the
-    /// cached `llmCaption` must be discarded and re-generated in
-    /// the new voice. Without them the task id is unchanged after
-    /// a voice edit, `.task(id:)` never re-fires, and the footer
-    /// keeps narrating in the OLD voice.
-    private var footerTaskKey: String {
-        "\(footerKind.rawValue)|\(room.mascotPersonality.rawValue)|\(room.mascotPoliticalIdeology.rawValue)|\(members.count)|\(leaderboard.count)|\(withdrawnAmount)|\(room.id)"
-    }
+/// NYE — `.sheet(item:)` wants an Identifiable; a code is one.
+private struct QRPayload: Identifiable {
+    let code: String
+    var id: String { code }
 }
 
 // MARK: - Room switcher menu (M1.2)

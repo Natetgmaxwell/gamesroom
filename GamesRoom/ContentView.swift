@@ -209,6 +209,15 @@ struct ContentView: View {
         .onAppear {
             takeOpenRoomRequest()
         }
+        // NYE — an invite link (`gamesroom://join/CODE`, handed off by
+        // the web page at /j/CODE) opens the join sheet with the code
+        // in it. The code waits in `PendingJoin` until someone is
+        // signed in, so a brand-new guest lands in the room too.
+        .onOpenURL { url in
+            guard let code = InviteLink.code(from: url) else { return }
+            selectedTab = .rooms
+            PendingJoin.shared.code = code
+        }
         // The rooms list is what resolves the request, so a room
         // that is still loading is opened as soon as it arrives.
         .onChange(of: roomService.rooms) { _, _ in

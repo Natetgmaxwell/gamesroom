@@ -29,7 +29,7 @@
 //  each row offers two plain text actions: a grey "Give it
 //  back" (the deposit goes back — the default, and the answer
 //  most of the time) and a red "Keep" (the deposit is
-//  forfeited, so it asks first: "Keep Sam's 200 CC?").
+//  forfeited, so it asks first: "Keep Sam's 200 pts?").
 //
 //  The old row had a filled "Forfeit" button (one tap, no
 //  confirmation, no undo) plus "Skip: texted" and "Skip:
@@ -95,12 +95,12 @@ struct ArrivalCard: View {
         }
     }
 
-    /// S3.7 — "Keep Sam's 200 CC?" The amount and the name come
+    /// S3.7 — "Keep Sam's 200 pts?" The amount and the name come
     /// from the candidate row, so the host is confirming the
     /// exact deposit they are about to burn.
     private var keepDialogTitle: String {
         guard let candidate = pendingKeep else { return "Keep the deposit?" }
-        return "Keep \(candidate.displayName)'s \(candidate.depositAmount) CC?"
+        return "Keep \(candidate.displayName)'s \(candidate.depositAmount) pts?"
     }
 
     @ViewBuilder
@@ -124,7 +124,7 @@ struct ArrivalCard: View {
                         .foregroundStyle(Theme.Palette.secondaryText)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Give back \(candidate.displayName)'s \(candidate.depositAmount) CC deposit"))
+                .accessibilityLabel(Text("Give back \(candidate.displayName)'s \(candidate.depositAmount) pts deposit"))
                 Spacer(minLength: 8)
                 Button {
                     pendingKeep = candidate
@@ -134,7 +134,7 @@ struct ArrivalCard: View {
                         .foregroundStyle(Theme.Palette.loss)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(Text("Keep \(candidate.displayName)'s \(candidate.depositAmount) CC deposit"))
+                .accessibilityLabel(Text("Keep \(candidate.displayName)'s \(candidate.depositAmount) pts deposit"))
             }
         }
         // v1.2.4 S4.4 — the row's own 16pt inset is gone: the card

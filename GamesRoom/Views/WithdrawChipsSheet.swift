@@ -50,54 +50,78 @@ struct WithdrawChipsSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            VStack(spacing: Theme.Layout.cardGroupGap * 1.5) {
                 if isLoadingBalance {
-                    Section {
-                        HStack {
-                            ProgressView()
-                                .tint(Theme.Palette.accent)
-                            Text("Checking your balance…")
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.secondaryText)
-                        }
-                    }
+                    ProgressView()
+                        .tint(Theme.Palette.accent)
+                        .padding(.top, Theme.Layout.cardGroupGap * 2)
                 } else {
-                    Section {
-                        HStack {
-                            Text("Available")
-                                .font(Theme.Typography.body)
-                                .foregroundStyle(Theme.Palette.primaryText)
-                            Spacer()
-                            Text("\(balance) pts")
-                                .font(Theme.Typography.monoSemibold)
-                                .foregroundStyle(Theme.Palette.accent)
-                        }
-                        Stepper(
-                            "Withdraw: \(amount) pts",
-                            value: $amount,
-                            in: 10...max(10, balance),
-                            step: 10
-                        )
-                    } header: {
-                        Text("Withdraw")
-                    } footer: {
-                        Text("You'll bring \(amount) pts of chips to the table. Your balance covers both the bank and the table, so scan your stack whenever you want to settle up: wins are added, losses deducted.")
+                    // The one number that matters, large.
+                    VStack(spacing: Theme.Layout.cardLineGap) {
+                        Text("\(amount)")
+                            .font(.system(size: 56, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.Palette.primaryText)
+                            .contentTransition(.numericText(value: Double(amount)))
+                            .accessibilityLabel(Text("\(amount) points"))
+                        Text("pts of chips to the table · \(balance) available")
+                            .font(Theme.Typography.caption)
+                            .foregroundStyle(Theme.Palette.secondaryText)
                     }
+                    .padding(.top, Theme.Layout.cardGroupGap)
+
+                    // NYE — one tap, not fifteen. The presets are the
+                    // amounts people actually take; Adjust is still there.
+                    HStack(spacing: 8) {
+                        ForEach(presets, id: \.self) { preset in
+                            Button {
+                                withAnimation(.snappy) { amount = preset }
+                                Haptics.light()
+                            } label: {
+                                Text(preset == (balance / 10) * 10 ? "All" : "\(preset)")
+                                    .font(Theme.Typography.body.weight(.semibold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .foregroundStyle(amount == preset ? Theme.Palette.background : Theme.Palette.primaryText)
+                                    .background(
+                                        Capsule().fill(amount == preset ? Theme.Palette.accent : Theme.Palette.surface)
+                                    )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    Stepper("Adjust", value: $amount, in: 10...max(10, balance), step: 10)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+
+                    Text("When you're done, scan what's in front of you. Wins are added, losses come off.")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.tertiaryText)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if let errorMessage {
-                    Section {
-                        Text(errorMessage)
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(.red.opacity(0.85))
-                    }
+                    Text(errorMessage)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.scoreDown)
+                        .multilineTextAlignment(.center)
                 }
+
+                Spacer(minLength: 0)
+
+                Button {
+                    Task { await save() }
+                } label: {
+                    Text(isSaving ? "Taking…" : "Take \(amount) pts")
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(isSaving || isLoadingBalance || amount > balance || balance < 10)
+                .accessibilityIdentifier("withdraw-confirm")
             }
-            .scrollContentBackground(.hidden)
-            .background(Theme.Palette.background)
-            .refreshable {
-                await loadBalance()
-            }
+            .padding(Theme.Layout.edgePadding)
+            .background(Theme.Palette.background.ignoresSafeArea())
             .navigationTitle("Withdraw chips")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -105,24 +129,23 @@ struct WithdrawChipsSheet: View {
                     Button("Cancel") { dismiss() }
                         .foregroundStyle(Theme.Palette.primaryText)
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Withdraw") {
-                        Task { await save() }
-                    }
-                    .disabled(isSaving || isLoadingBalance || amount > balance)
-                    .tint(Theme.Palette.accent)
-                }
             }
         }
         .tint(Theme.Palette.accent)
+        .presentationDetents([.large])
         .task {
             if let cachedBalance, isLoadingBalance {
                 balance = cachedBalance
                 isLoadingBalance = false
+                amount = ChipPresets.defaultAmount(balance: balance)
             }
             await loadBalance()
+            // Open on the usual take, never more than they hold.
+            amount = ChipPresets.defaultAmount(balance: balance)
         }
     }
+
+    private var presets: [Int] { ChipPresets.amounts(balance: balance) }
 
     // MARK: - Async
 

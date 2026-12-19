@@ -58,7 +58,8 @@ SRC_FILES=(main.swift
            TestsQuestionDepth.swift \
            TestsGladYouCame.swift \
            TestsDraftSaver.swift \
-           TestsStoreContract.swift)
+           TestsStoreContract.swift \
+           TestsInviteLink.swift)
 
 echo "Compiling ${BIN} against $SDK..."
 swiftc \

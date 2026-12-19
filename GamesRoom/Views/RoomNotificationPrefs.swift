@@ -61,60 +61,6 @@ struct ClaimReminderAskRow: View {
     }
 }
 
-/// The one-time inline prompt card. Self-contained: bell + question
-/// + two actions. Rendered by RoomDetailView only while
-/// `room.notificationsEnabled == false && !RoomNotifPrompt.isAnswered`.
-struct RoomNotifPromptCard: View {
-    let roomName: String
-    let onOptIn: () -> Void
-    let onDismiss: () -> Void
-
-    var body: some View {
-        // v1.2.4 S4.7 — the prompt card is on the tokens now: the
-        // icon sits `cardInset` from its text, the question and the
-        // button row are two groups (`cardGroupGap`), and the two
-        // buttons sit `cardGroupGap` apart.
-        HStack(alignment: .top, spacing: Theme.Layout.cardInset) {
-            Image(systemName: Theme.Icon.bellFill)
-                .font(Theme.Typography.body)
-                .foregroundStyle(Theme.Palette.accent)
-                .padding(.top, Theme.Layout.cardLineGap / 2)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-                Text("Get a nudge when \(roomName) schedules a night?")
-                    .font(Theme.Typography.body.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.primaryText)
-
-                // v1.1 — text buttons: the room state's one filled
-                // button lives in the hero card, not here.
-                HStack(spacing: Theme.Layout.cardGroupGap) {
-                    Button {
-                        onOptIn()
-                    } label: {
-                        Text("Notify me")
-                            .font(Theme.Typography.body.weight(.semibold))
-                            .foregroundStyle(Theme.Palette.accent)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        onDismiss()
-                    } label: {
-                        Text("Not now")
-                            .font(Theme.Typography.body)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-        // v1.2.1 — flat, like every other room-page section. The boxed
-        // card floated between flat sections with uneven air around it.
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 /// The "My notifications" section in Room settings. Visible to all
 /// roles. Opt-in toggle + (opt-in ON, active event only) per-event
 /// mute row wired to `set_event_notifications_muted`.

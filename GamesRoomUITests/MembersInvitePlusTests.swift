@@ -48,5 +48,13 @@ final class MembersInvitePlusTests: XCTestCase {
         XCTAssertTrue(share.waitForExistence(timeout: 5), "Tapping the plus must mint and show an invite code")
         XCTAssertTrue(app.buttons["Copy invite code"].exists, "Copy action rides with the code")
         XCTAssertTrue(app.buttons["Members"].exists, "Members header stays the toggle")
+
+        // NYE — the in-person invite: the QR beside the code opens a
+        // full-screen QR of the invite link.
+        let qr = app.buttons["Show invite QR code"]
+        XCTAssertTrue(qr.waitForExistence(timeout: 5), "QR invite button missing beside the code")
+        qr.tap()
+        XCTAssertTrue(app.images["invite-qr"].waitForExistence(timeout: 5), "Invite QR sheet never showed the code")
+        XCTAssertTrue(app.navigationBars["Invite"].exists, "Invite sheet title missing")
     }
 }

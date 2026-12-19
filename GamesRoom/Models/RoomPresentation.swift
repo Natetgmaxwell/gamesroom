@@ -34,6 +34,8 @@ enum RoomPresentation: Identifiable, Equatable {
     case settleScan(Event)
     /// Inline "+" on the room switcher.
     case createRoom
+    /// NYE — the in-person invite: a QR of the invite link.
+    case inviteQR(code: String)
 
     var id: String {
         switch self {
@@ -51,6 +53,8 @@ enum RoomPresentation: Identifiable, Equatable {
             return "settleScan:\(event.id.uuidString)"
         case .createRoom:
             return "createRoom"
+        case .inviteQR(let code):
+            return "inviteQR:\(code)"
         }
     }
 }

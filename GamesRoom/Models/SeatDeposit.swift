@@ -185,7 +185,7 @@ enum ArrivalPromptVoice {
         displayName: String,
         depositAmount: Int
     ) -> String {
-        "\(mascotName): \(displayName) hasn't checked in. \(displayName)'s \(depositAmount) CC deposit is still held. Forfeit it?"
+        "\(mascotName): \(displayName) hasn't checked in. \(displayName)'s \(depositAmount) pts deposit is still held. Forfeit it?"
     }
 
     /// Confirmation caption rendered after the host taps Forfeit.
@@ -195,7 +195,7 @@ enum ArrivalPromptVoice {
         displayName: String,
         depositAmount: Int
     ) -> String {
-        "\(mascotName): \(depositAmount) CC forfeited. \(displayName)'s deposit is gone."
+        "\(mascotName): \(depositAmount) pts forfeited. \(displayName)'s deposit is gone."
     }
 
     /// Confirmation caption for Skip — `reason` is one of
@@ -225,6 +225,6 @@ enum ArrivalPromptVoice {
         mascotName: String,
         depositAmount: Int
     ) -> String {
-        "\(mascotName): You're in. Your \(depositAmount) CC deposit is back in your balance."
+        "\(mascotName): You're in. Your \(depositAmount) pts deposit is back in your balance."
     }
 }

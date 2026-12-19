@@ -584,10 +584,7 @@ struct RoomSettingsSheet: View {
         }
     }
 
-    /// W2.2 — F-MVP-07 pack store shell. Lists the four packs with
-    /// installed state; paid packs land here in a future release.
-    /// Read-only for a member: the store lists what is installed and
-    /// opens the how-to body, it never writes.
+    /// The pack list and how-tos. Read-only for a member.
     private var packStoreLink: some View {
         NavigationLink {
             PackStoreView(roomId: room.id)
@@ -1157,7 +1154,7 @@ struct RoomSettingsOperationsSheet: View {
             // members exactly so the RPC never rejects the write.
             Section {
                 Stepper(
-                    "Seat deposit: \(seatDepositAmount) CC",
+                    "Seat deposit: \(seatDepositAmount) pts",
                     value: $seatDepositAmount, in: 0...1000, step: 50
                 )
                 Picker("Deposits", selection: $seatDepositTrigger) {

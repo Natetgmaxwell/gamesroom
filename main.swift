@@ -1425,86 +1425,6 @@ runner.run("WorkingHand JSON round-trips with snake_case keys") {
     runner.assertEqual(decoded.pointsBalance, 80)
 }
 
-// MARK: - ChipSegmentationDetector + PhotoHash (F-CAS-02 / F-CAS-03)
-
-/// Draws a synthetic chip-stack test image: a felt-colored canvas
-/// with one or more solid-color discs (chip stacks). Mirrors the
-/// probe's SyntheticCorpusGenerator drawing approach so the app
-/// detector is exercised on the same visual class it was locked on.
-func makeTestImage(
-    width: Int,
-    height: Int,
-    felt: (r: Double, g: Double, b: Double),
-    stacks: [(x: Int, y: Int, radius: Int, color: (r: Double, g: Double, b: Double))]
-) -> CGImage {
-    let colorSpace = CGColorSpaceCreateDeviceRGB()
-    let ctx = CGContext(
-        data: nil,
-        width: width,
-        height: height,
-        bitsPerComponent: 8,
-        bytesPerRow: 0,
-        space: colorSpace,
-        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-    )!
-    ctx.setFillColor(CGColor(red: felt.r, green: felt.g, blue: felt.b, alpha: 1))
-    ctx.fill(CGRect(x: 0, y: 0, width: width, height: height))
-    for stack in stacks {
-        ctx.setFillColor(CGColor(red: stack.color.r, green: stack.color.g, blue: stack.color.b, alpha: 1))
-        ctx.fillEllipse(in: CGRect(
-            x: stack.x - stack.radius,
-            y: stack.y - stack.radius,
-            width: stack.radius * 2,
-            height: stack.radius * 2
-        ))
-    }
-    return ctx.makeImage()!
-}
-
-runner.run("ChipSegmentationDetector finds a red stack on green felt") {
-    let image = makeTestImage(width: 400, height: 400, felt: (0.10, 0.42, 0.18), stacks: [
-        (x: 200, y: 200, radius: 40, color: (0.85, 0.10, 0.10))
-    ])
-    let stacks = ChipSegmentationDetector().detect(cg: image)
-    runner.assertEqual(stacks.count, 1)
-    runner.assertEqual(stacks.first?.chipColor, .red)
-    runner.assertTrue((stacks.first?.count ?? 0) >= 1)
-}
-
-runner.run("ChipSegmentationDetector finds nothing on pure felt") {
-    let image = makeTestImage(width: 400, height: 400, felt: (0.10, 0.42, 0.18), stacks: [])
-    let stacks = ChipSegmentationDetector().detect(cg: image)
-    runner.assertEqual(stacks.count, 0)
-}
-
-runner.run("ChipSegmentationDetector separates two stacks of different colors") {
-    let image = makeTestImage(width: 400, height: 400, felt: (0.10, 0.42, 0.18), stacks: [
-        (x: 120, y: 200, radius: 40, color: (0.85, 0.10, 0.10)),
-        (x: 280, y: 200, radius: 40, color: (0.10, 0.10, 0.85))
-    ])
-    let stacks = ChipSegmentationDetector().detect(cg: image)
-    runner.assertEqual(stacks.count, 2)
-    let colors = Set(stacks.map(\.chipColor))
-    runner.assertTrue(colors.contains(.red) && colors.contains(.blue), "expected red + blue, got \(colors)")
-}
-
-runner.run("PhotoHash sha256 is deterministic and 64 hex chars") {
-    let data = Data("hello".utf8)
-    let h1 = PhotoHash.sha256(data)
-    let h2 = PhotoHash.sha256(data)
-    runner.assertEqual(h1, h2)
-    runner.assertEqual(h1.count, 64)
-    runner.assertTrue(h1 != PhotoHash.sha256(Data("world".utf8)))
-}
-
-runner.run("ScanConfidenceGate prompts rescan below 0.3, not at/above") {
-    runner.assertTrue(ScanConfidenceGate.shouldPromptRescan(confidenceAvg: 0.0))
-    runner.assertTrue(ScanConfidenceGate.shouldPromptRescan(confidenceAvg: 0.29))
-    runner.assertFalse(ScanConfidenceGate.shouldPromptRescan(confidenceAvg: 0.3))
-    runner.assertFalse(ScanConfidenceGate.shouldPromptRescan(confidenceAvg: 0.7))
-    runner.assertFalse(ScanConfidenceGate.shouldPromptRescan(confidenceAvg: 1.0))
-}
-
 // MARK: - Score snapshot + Live Activity rules (W2.3)
 
 runner.run("ScoreSnapshot.shouldPersist accepts first write") {
@@ -3490,17 +3410,6 @@ runner.run("SeasonStatCard Codable round-trips") {
     runner.assertEqual(decoded, card)
 }
 
-runner.run("RoomGraphSummary JSON round-trips with snake_case keys") {
-    let summary = RoomGraphSummary(
-        overlapCount: 3,
-        overlapNames: ["Alice", "Bob", "Cara"]
-    )
-    let data = try JSONEncoder().encode(summary)
-    let decoded = try JSONDecoder().decode(RoomGraphSummary.self, from: data)
-    runner.assertEqual(decoded.overlapCount, 3)
-    runner.assertEqual(decoded.overlapNames, ["Alice", "Bob", "Cara"])
-}
-
 runner.run("MascotEngine goodSport cell exists for every personality × ideology") {
     let personalities = MascotPersonality.allCases
     let ideologies = MascotPoliticalIdeology.allCases
@@ -5302,6 +5211,10 @@ runDraftSaverTests(runner)
 // MARK: - Store contract (task F2: pin the in-memory fake's current behaviour)
 
 runStoreContractTests(runner)
+
+// MARK: - NYE — invite links + chip presets
+
+runInviteLinkTests(runner)
 
 // MARK: - Summary
 

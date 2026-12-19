@@ -28,29 +28,7 @@
 //  `@AppStorage("lastViewedRoomIdString")` so a future cold launch can
 //  auto-push straight into it.
 //
-//  Toolbar
-//  -------
-//  One icon — a gear — appears in the top-trailing slot, host-only,
-//  scoped to the resolved last-viewed room. Tapping it opens
-//  `RoomSettingsSheet` for that room. Members and signed-out states see
-//  no toolbar chrome (the app settings gear lives on the Account /
-//  Settings tab per V0.8 brief L6).
-//
-//  Data flow
-//  ---------
-//  The page subscribes to `RoomService` via `@EnvironmentObject`. Rooms
-//  load on `.task` (cold launch) and on pull-to-refresh. The
-//  `lastViewedRoomIdString` is read once on appear, then watched via
-//  the `@AppStorage` projection so it stays live if the user signs out
-//  in another tab.
-//
-//  Theme discipline
-//  ----------------
-//  All styling routes through `Theme.Palette`, `Theme.Typography`,
-//  `Theme.Layout`, and the `.sectionCard(.hero|.standard)` modifier.
-//  No ad-hoc colors, no inline hex. The hero card carries the slot's
-//  single `.hero` wash; everything else is `.standard` or naked
-//  surface per the 80/20/10 rule.
+//  Styling goes through `Theme` tokens only; no inline colours.
 //
 
 import SwiftUI
@@ -122,6 +100,10 @@ struct RoomPage: View {
     /// the reader's.
     @State private var presentation: RoomListPresentation?
 
+    /// NYE — the invite-link code for the join sheet.
+    @State private var joinPrefill: String?
+    @ObservedObject private var pendingJoin = PendingJoin.shared
+
     /// S3.5 — the room the user is about to leave. Set by the row's
     /// trailing swipe action and by its context menu; both open the
     /// same confirmation.
@@ -170,7 +152,7 @@ struct RoomPage: View {
             case .joinRoom:
                 // S3.6 — same for a joined room: the member lands in
                 // the room they just joined.
-                JoinRoomSheet(onJoined: { roomId in
+                JoinRoomSheet(initialCode: joinPrefill, onJoined: { roomId in
                     openRoom(id: roomId)
                 })
                     .environmentObject(roomService)
@@ -191,7 +173,9 @@ struct RoomPage: View {
         // re-triggered it after login — joined rooms only appeared after
         // app relaunch (build 18 bug report). Keying the task on the user
         // id re-fetches on nil→user (fresh sign-in) and user→user switches.
+        .onChange(of: pendingJoin.code) { _, _ in offerPendingJoin() }
         .task(id: authService.currentUser?.id) {
+            offerPendingJoin()
             await roomService.refresh()
             await roomService.loadRoomsSocialProof()
             #if DEBUG
@@ -884,6 +868,12 @@ struct RoomPage: View {
                 .foregroundStyle(Theme.Palette.primaryText)
                 .multilineTextAlignment(.center)
 
+            Text("Got an invite? Tap the link your friend sent, or enter the code.")
+                .font(Theme.Typography.body)
+                .foregroundStyle(Theme.Palette.secondaryText)
+                .multilineTextAlignment(.center)
+                .padding(.bottom, Theme.Layout.cardGroupGap)
+
             // S3.6 — the primary is the join path. Most people
             // arrive with a code in a text message, so "Enter a
             // join code" is the one action the empty state pushes.
@@ -927,6 +917,15 @@ struct RoomPage: View {
     }
 
     private func openJoinRoom() {
+        joinPrefill = nil
+        presentation = .joinRoom
+    }
+
+    /// NYE — a waiting invite opens the join sheet once signed in.
+    private func offerPendingJoin() {
+        guard authService.currentUser != nil, pendingJoin.code != nil,
+              let code = pendingJoin.take() else { return }
+        joinPrefill = code
         presentation = .joinRoom
     }
 
