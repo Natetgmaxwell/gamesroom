@@ -23,20 +23,12 @@ struct ScanViewfinder: View {
             let w = geo.size.width
             let h = geo.size.height
             ZStack {
-                // dim outside the frame
-                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                    .stroke(Color.black, lineWidth: 400)
-                    .shadow(color: .black.opacity(0.55), radius: 1, x: 0, y: 0)
-                    .mask(
-                        RoundedRectangle(cornerRadius: 26, style: .continuous)
-                            .fill(Color.black)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 26, style: .continuous)
-                                    .fill(Color.black)
-                                    .blendMode(.destinationOut)
-                            )
-                    )
-                    .compositingGroup()
+                // dim outside the frame — one even-odd path, no giant stroke
+                Path { p in
+                    p.addRect(CGRect(x: 0, y: 0, width: w, height: h))
+                    p.addRoundedRect(in: CGRect(x: 0, y: 0, width: w, height: h), cornerSize: CGSize(width: 26, height: 26))
+                }
+                .fill(Color.black.opacity(0.55), style: FillStyle(eoFill: true))
 
                 // corners
                 ForEach(0..<4, id: \.self) { i in
