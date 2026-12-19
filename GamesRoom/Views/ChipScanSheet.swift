@@ -116,73 +116,89 @@ struct ChipScanSheet: View {
     // MARK: - Camera
 
     private var cameraView: some View {
-        // v1.2.4 S4.7 — the scan sheet is on the system now. One
-        // `edgePadding` inset for the whole flow (the camera and the
-        // caption block share it), the camera and the caption block
-        // `cardGroupGap` apart, the caption lines `cardLineGap` apart,
-        // the button the app's one primary, and the sheet's bottom
-        // inset `roomSectionGap`.
-        VStack(spacing: Theme.Layout.cardGroupGap) {
-            ZStack {
-                ScanCameraView(controller: camera)
-                switch camera.state {
-                case .denied, .unavailable:
-                    cameraFallbackView
-                default:
-                    EmptyView()
+        ZStack {
+            // Full-bleed camera with the gold viewfinder on top.
+            ScanCameraView(controller: camera)
+                .ignoresSafeArea()
+
+            // Darkened surround + gold corner frame.
+            ScanViewfinder()
+                .padding(.horizontal, 26)
+                .padding(.top, 70)
+                .padding(.bottom, 250)
+
+            if case .denied = camera.state { cameraFallbackView }
+            if case .unavailable = camera.state { cameraFallbackView }
+
+            VStack(spacing: 0) {
+                HStack {
+                    Text("Cash out")
+                        .font(Theme.Typography.body.weight(.semibold))
+                        .foregroundStyle(.white)
+                    Spacer()
+                    Text("Point at your stack")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(.white.opacity(0.7))
                 }
-                if isUploading {
-                    VStack(spacing: Theme.Layout.cardLineGap) {
+                .padding(.horizontal, 18)
+                .padding(.top, 8)
+
+                Spacer()
+
+                // The number that lands: the total from the platform's count.
+                VStack(spacing: 4) {
+                    if isUploading {
                         ProgressView()
                             .tint(.white)
-                            .scaleEffect(1.4)
+                            .scaleEffect(1.3)
                         Text("Counting chips…")
                             .font(Theme.Typography.body.weight(.semibold))
                             .foregroundStyle(.white)
-                            .multilineTextAlignment(.center)
+                    } else {
+                        Text("What you bring back")
+                            .font(Theme.Typography.footnote.weight(.semibold))
+                            .tracking(1.6)
+                            .textCase(.uppercase)
+                            .foregroundStyle(Theme.Palette.goldHi)
+                        Text("\(withdrawn)")
+                            .font(.system(size: 56, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.85))
+                            .monospacedDigit()
+                        Text("in play · \(withdrawn) pts")
+                            .font(Theme.Typography.caption)
+                            .foregroundStyle(.white.opacity(0.6))
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Theme.Palette.background.opacity(0.45))
-                    .clipShape(RoundedRectangle(cornerRadius: Theme.Layout.cardRadius))
                 }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Theme.Layout.cardRadius))
-            .frame(maxHeight: .infinity)
-
-            VStack(spacing: Theme.Layout.cardLineGap) {
-                Text("Settling your Casino hand, you brought \(withdrawn) pts. Scan what's left on the table.")
-                    .font(Theme.Typography.caption.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.accent)
-                    .multilineTextAlignment(.center)
-                Text("Point at your chip stack")
-                    .font(Theme.Typography.body.weight(.medium))
-                    .foregroundStyle(Theme.Palette.primaryText)
-                    .multilineTextAlignment(.center)
-                Text("Hold steady, then tap the shutter.")
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
-                    .multilineTextAlignment(.center)
+                .padding(.bottom, 14)
 
                 if let errorMessage {
                     Text(errorMessage)
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.loss)
                         .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 8)
                 }
-            }
 
-            if !isUploading {
                 Button {
                     capture()
                 } label: {
-                    Text("Scan chips")
+                    HStack(spacing: 8) {
+                        Image(systemName: "camera.viewfinder")
+                        Text("Scan my stack")
+                    }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(camera.state != .running)
+                .disabled(camera.state != .running || isUploading)
+                .padding(.horizontal, Theme.Layout.edgePadding)
+
+                Button("Cancel") { dismiss() }
+                    .font(Theme.Typography.caption)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .padding(.top, 12)
+                    .padding(.bottom, 18)
             }
         }
-        .padding(.horizontal, Theme.Layout.edgePadding)
-        .padding(.bottom, Theme.Layout.roomSectionGap)
     }
 
     /// V0.71 — permission-refused / no-camera surface.
