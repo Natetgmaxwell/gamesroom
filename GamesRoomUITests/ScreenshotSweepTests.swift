@@ -438,7 +438,7 @@ final class ScreenshotSweepTests: XCTestCase {
         // real Standings header (the room loads async), THEN assert the
         // empty-state copy is absent. Asserting absence first passed
         // vacuously on the loading screen and the swipes overshot.
-        let standings = app.staticTexts["Standings"].firstMatch
+        let standings = app.staticTexts["The ledger"].firstMatch
         XCTAssertTrue(
             standings.waitForExistence(timeout: 10),
             "Member readStandings branch never rendered — the standings section is missing."
@@ -552,9 +552,9 @@ final class ScreenshotSweepTests: XCTestCase {
         )
         take.tap()
 
-        let withdrawBar = app.navigationBars["Withdraw chips"].firstMatch
+        let hand = app.staticTexts["points in your hand"].firstMatch
         XCTAssertTrue(
-            withdrawBar.waitForExistence(timeout: 10),
+            hand.waitForExistence(timeout: 10),
             "WithdrawChipsSheet never presented from 'Take your chips'."
         )
 
@@ -576,7 +576,7 @@ final class ScreenshotSweepTests: XCTestCase {
 
         // Scroll the standings board (mixed green/red deltas,
         // comeback + blowout rows) into frame under the recap.
-        let standings = app.staticTexts["Standings"].firstMatch
+        let standings = app.staticTexts["The ledger"].firstMatch
         XCTAssertTrue(
             scrollUntilHittable(app, element: standings),
             "Standings section never became hittable — the seeded leaderboard rows are missing."
@@ -592,51 +592,21 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        // The seeded room carries two prior seasons ("The Comeback"
-        // ordinal 2, "Genesis" ordinal 1) plus per-season grids.
-        // Expand the fresher prior season, then open its
-        // "Every night" grid sheet — one row per member with a
-        // green/red/absent mark per night.
-        let comebackRow = app.descendants(matching: .any)
-            .matching(identifier: "season-row-2").firstMatch
-        // v1.2.2 S6 — frames, not hittability, and for a real reason:
-        // T2 put the event card on `cardGroupGap`, which made the
-        // room page taller, so the Seasons rows now sit further down
-        // than `scrollUntilHittable`'s 12-swipe bound could reach
-        // (it passed at b12c83f and failed at a32ac05). The row is
-        // still asserted to exist and then tapped — an unhittable
-        // row fails the tap, so reachability is still proven.
-// v1.2.2 S6 — frames, not hittability, and for a real reason:
-        // T2 put the event card on `cardGroupGap`, which made the
-        // room page taller, so the Seasons rows now sit further down
-        // than `scrollUntilHittable`'s 12-swipe bound could reach
-        // (it passed at b12c83f and failed at a32ac05). The row is
-        // still asserted to exist and then tapped — an unhittable
-        // row fails the tap, so reachability is still proven.
-        // S6 T4 — `scrollIntoFrame` also stopped bailing on the first
-        // miss and `scrollUp` drags instead of calling the no-op
-        // `app.swipeUp()`, which is what let this pass.
+        // NYE — the Seasons section folded into the ledger. What was
+        // the "Every night" sheet is now the ledger's own grid: one row
+        // per member with a mark per season night. Assert the ledger
+        // and the SatWith header render, then snap.
+        let ledger = app.staticTexts["The ledger"].firstMatch
         XCTAssertTrue(
-            scrollIntoFrame(app, element: comebackRow),
-            "Season row for 'The Comeback' never scrolled into view."
+            scrollIntoFrame(app, element: ledger),
+            "The ledger never scrolled into view."
         )
-        comebackRow.tap()
-
-        let everyNight = app.buttons["Every night"].firstMatch
+        let satWith = app.staticTexts.containing(
+            NSPredicate(format: "label CONTAINS %@", "Who you've sat with")
+        ).firstMatch
         XCTAssertTrue(
-            everyNight.waitForExistence(timeout: 10),
-            "'Every night' action never appeared — the season grid did not load."
-        )
-        everyNight.tap()
-
-        let sheetBar = app.navigationBars["The Comeback"].firstMatch
-        XCTAssertTrue(
-            sheetBar.waitForExistence(timeout: 10),
-            "SeasonGridSheet for 'The Comeback' never presented."
-        )
-        XCTAssertTrue(
-            app.staticTexts["Alex"].firstMatch.waitForExistence(timeout: 5),
-            "Member strip row never rendered in the season grid."
+            scrollIntoFrame(app, element: satWith),
+            "The 'who you've sat with' grid never rendered on the ledger."
         )
 
         snap(app, "13-season-person-rows-winloss")
