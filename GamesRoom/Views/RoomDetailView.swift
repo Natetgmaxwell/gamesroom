@@ -284,7 +284,7 @@ struct RoomDetailView: View {
 
     var body: some View {
         scrollBody
-        .background(Theme.Palette.background.ignoresSafeArea())
+        .inkBackground()
         // S3.3 — the release toast. One line of quiet text and one
         // plain-text action, parked at the bottom of the page for
         // five seconds. The Undo window is the point: releasing a
@@ -602,9 +602,8 @@ struct RoomDetailView: View {
     private var scrollBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Layout.roomSectionGap) {
-                // S1.7 — the season that just closed, for every
-                // member, for 7 days or until they tap Done. Its own
-                // section: the next night's card stays under it.
+                // The season that just closed (the awards card stays;
+                // it is the one club ritual the page keeps).
                 if let season = seasonToCelebrate {
                     let awards = awardsForPrivacy(seasonId: season.id)
                     VStack(spacing: Theme.Layout.cardGroupGap) {
@@ -631,23 +630,18 @@ struct RoomDetailView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                // S1.7 (TARS) — the night just settled, while the next
-                // night is already on the books: the recap sits above
-                // the next night's card for 24h after the settle.
+                // The night just settled, while the next is on the books.
                 if let recap = recapAboveNextNight {
                     recapCard(event: recap)
                         .frame(maxWidth: .infinity)
                 }
+
+                // THE NIGHT — the page is one night, one action.
                 activeSlot
                     .frame(maxWidth: .infinity)
-                // v1.2.2 S6 T5 — the host's unread notes, lifted out
-                // of the event card and placed directly after it as
-                // their own room-page section. The card is the only
-                // box at the top of this page; notes that blur where
-                // the event ends were the other half of that blur.
-                // The gap above and below comes from the page
-                // stack's `roomSectionGap`, the same as every other
-                // section here.
+
+                // Unread notes (the one thing that is not the night and
+                // still needs the host's eye).
                 if !unconsumedMemberNotes.isEmpty {
                     UnconsumedMemberNotesSection(
                         room: liveRoom,
@@ -657,24 +651,14 @@ struct RoomDetailView: View {
                         }
                     )
                 }
-                // V0.106 — Question Box live driver + host fallback.
-                // v1.2.2 S6 T6 — added only when there is something
-                // to print. It used to be added for every live event,
-                // and with no turn yet it renders a zero-height
-                // container that still takes a `roomSectionGap` above
-                // AND below it: the live card sat 64pt from
-                // Standings where every other pair of sections gets
-                // 32. The gap between two sections now comes from
-                // `roomSectionGap` and nothing else. The driver moved
-                // up to `body` (one driver per page).
+
+                // The live ritual: table talk, the chips to dispense, arrivals.
                 if let event = questionBoxLiveEvent,
                    QuestionBoxLiveSection.hasContent(
                        event: event, isHost: isHost, turns: questionBox.turnByEvent
                    ) {
                     QuestionBoxLiveSection(event: event, isHost: isHost)
                 }
-                // V0.66 — host-only "Chips to dispense" cards during active
-                // casino play when withdrawals await dispensing.
                 if isNightLive, !pendingWithdrawals.isEmpty {
                     HostWithdrawalsSection(
                         withdrawals: pendingWithdrawals,
@@ -687,20 +671,6 @@ struct RoomDetailView: View {
                     )
                     .sectionCard(.standard)
                 }
-                // V0.85 — host-only arrival card at session start.
-                // Renders when the room runs the deposit escrow,
-                // the active event is live (played, not settled),
-                // the caller is the host, and held deposits are
-                // waiting on a check-in the grace window has
-                // covered. The host decides per candidate; the
-                // system never decides alone.
-                //
-                // S3.7 — the card waits for the grace window. While
-                // the window is open the host gets one grey line
-                // ("Arrivals open at 7:40pm") and no rows: a member
-                // who is two minutes late is parking, not a no-show.
-                // Inside the window each row offers a grey "Give it
-                // back" and a red "Keep" behind a confirmation.
                 if let event = activeEvent,
                    isHost,
                    nightPhase(for: event) == .live,
@@ -725,10 +695,6 @@ struct RoomDetailView: View {
                             )
                             .sectionCard(.standard)
                         } else {
-                            // The quiet stand-in for the card. It
-                            // sits where the card's own caption line
-                            // would sit, so the slot does not jump
-                            // when the card arrives.
                             Text(
                                 ArrivalGrace.caption(
                                     playedAt: event.playedAt,
@@ -750,9 +716,9 @@ struct RoomDetailView: View {
                     )
                     .sectionCard(.standard)
                 }
-                // NYE — the people before the scoreboard: who is in the
-                // room is the reason to come back.
-                MembersSection(room: room)
+
+                // THE LEDGER — the season by name, then your private
+                // who-you've-sat-with grid, then Stats.
                 if !leaderboard.isEmpty {
                     LedgerSection(
                         entries: leaderboard,
@@ -762,32 +728,11 @@ struct RoomDetailView: View {
                         onOpenNerds: { presenting = .nerds }
                     )
                 }
-                CollapsibleSection(
-                    title: "How scoring works",
-                    caption: "Every game is scored in chips.",
-                    isExpanded: $packsExpanded
-                ) {
-                    ChipRulesSection(room: room)
-                        .environmentObject(casinoService)
-                }
             }
             .padding(.horizontal, Theme.Layout.edgePadding)
-            // v1.2.2 S6 T6 — this is the page's own inset from the
-            // screen edges (under the toolbar, above the tab bar), not
-            // a gap between two sections, so it stays. Everything
-            // between sections comes from the stack's `roomSectionGap`
-            // and nothing else.
             .padding(.vertical, Theme.Layout.sectionSpacing)
         }
-        // Dense text scrolls under the glass toolbar; the default soft
-        // edge left it legible behind the room pill and buttons.
         .scrollEdgeEffectStyle(.hard, for: .top)
-        // v1.2 S2 — the floating tab bar's glass capsule tops out
-        // ~83pt from the screen bottom while the automatic safe-area
-        // inset reserves only the ~34pt home-indicator zone, so the
-        // last ~49pt of content rested under the bar. This margin
-        // stacks on the automatic inset (safe-area-aware); iPad's
-        // sidebar layout just gains end-of-scroll breathing room.
         .contentMargins(.bottom, 64, for: .scrollContent)
     }
 
@@ -2658,12 +2603,7 @@ private struct BriefingSlot: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // v1.2.4 S4.4 — one card shape. The slot used to draw its own
-        // chrome (radius 14, 1pt hairline) on top of its content; it
-        // is now a `sectionCard`, so the briefing card, the live card
-        // and every other card on the room page share one radius, one
-        // stroke weight and one fill.
-        .sectionCard(isHero ? .hero : .standard)
+        // NYE — the night is the page: no card chrome around it.
         .appearTransition()
         // v1.2.2 S6 T3 — the "Who's coming" list that used to sit
         // here also owned the load of the event's Currently Into
@@ -3112,11 +3052,7 @@ private struct WitnessSlot: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // v1.2.4 S4.4 — one card shape, same change as the briefing
-        // card above: the live card's own radius-14 / 1pt-stroke
-        // chrome is gone and the card is a `sectionCard` like every
-        // other card on the page.
-        .sectionCard(isHero ? .hero : .standard)
+        // NYE — the night is the page: no card chrome around the live card.
         .appearTransition()
         // V0.70 — drive the working-hand badge pop-in and the
         // secondary CTAs' fade-in from one place. Closures aren't

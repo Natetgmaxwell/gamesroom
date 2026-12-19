@@ -302,7 +302,7 @@ struct RoomPage: View {
         let column = NavigationStack(path: $roomsPath) {
             content
                 .animation(roomsArrivalAnimation, value: roomService.rooms.map(\.id))
-                .background(Theme.Palette.background.ignoresSafeArea())
+                .inkBackground()
                 .navigationTitle("Rooms")
                 .navigationBarTitleDisplayMode(.large)
                 .toolbar { toolbarContent }
@@ -453,7 +453,7 @@ struct RoomPage: View {
                 }
                 .listStyle(.sidebar)
                 .scrollContentBackground(.hidden)
-                .background(Theme.Palette.background)
+                .inkBackground()
             }
         }
 

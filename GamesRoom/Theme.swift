@@ -375,3 +375,29 @@ extension View {
             .padding(.horizontal, Theme.Layout.edgePadding)
     }
 }
+
+// MARK: - NYE ink + gold glow backdrop
+
+/// The redesign's screen backdrop: near-black ink with a soft brass
+/// wash from the top. One modifier so every screen sits on the same
+/// surface.
+struct InkBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        content.background(
+            ZStack(alignment: .top) {
+                Theme.Palette.ink
+                RadialGradient(
+                    colors: [Theme.Palette.gold.opacity(0.10), .clear],
+                    center: .top,
+                    startRadius: 0,
+                    endRadius: 420
+                )
+            }
+            .ignoresSafeArea()
+        )
+    }
+}
+
+extension View {
+    func inkBackground() -> some View { modifier(InkBackground()) }
+}
