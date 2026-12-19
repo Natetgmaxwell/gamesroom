@@ -40,4 +40,6 @@ func runInviteLinkTests(_ runner: TestRunner) {
         runner.assertEqual(ChipPresets.defaultAmount(balance: 64), 60)
         runner.assertEqual(ChipPresets.defaultAmount(balance: 0), 10)
     }
+
+    runTableLayoutTests(runner)
 }

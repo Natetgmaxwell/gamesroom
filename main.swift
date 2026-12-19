@@ -5211,7 +5211,6 @@ runDraftSaverTests(runner)
 // MARK: - Store contract (task F2: pin the in-memory fake's current behaviour)
 
 runStoreContractTests(runner)
-
 // MARK: - NYE — invite links + chip presets
 
 runInviteLinkTests(runner)
