@@ -108,7 +108,7 @@ struct ArrivalCard: View {
         VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
             Text(
                 ArrivalPromptVoice.promptLine(
-                    mascotName: room.mascotName,
+                    mascotName: "",
                     displayName: candidate.displayName,
                     depositAmount: candidate.depositAmount
                 )

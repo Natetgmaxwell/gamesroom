@@ -823,9 +823,6 @@ struct RoomPage: View {
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.secondaryText)
                 Spacer(minLength: 8)
-                Text(room.mascotName)
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
             }
 
             NavigationLink(value: room) {

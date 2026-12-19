@@ -2845,7 +2845,7 @@ private struct UnconsumedMemberNotesSection: View {
             VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
                 ForEach(notes, id: \.id) { note in
                     VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-                        Text("\(room.mascotName): \(note.memberDisplayName) left a note for next time.")
+                        Text("\(note.memberDisplayName) left a note for next time.")
                             .font(Theme.Typography.caption)
                             .foregroundStyle(Theme.Palette.secondaryText)
                         Text(note.noteText)
@@ -4786,7 +4786,7 @@ private struct RoomSwitcherMenu: View {
                                 .foregroundStyle(Theme.Palette.accent)
                         }
                     } icon: {
-                        Text(currentRoom.mascotName.prefix(1).uppercased())
+                        Text(currentRoom.name.prefix(1).uppercased())
                     }
                 }
                 .disabled(true)
@@ -4805,7 +4805,7 @@ private struct RoomSwitcherMenu: View {
                                 }
                             }
                         } icon: {
-                            Text(room.mascotName.prefix(1).uppercased())
+                            Text(room.name.prefix(1).uppercased())
                         }
                     }
                 }

@@ -478,18 +478,12 @@ struct RoomSettingsSheet: View {
     private var navLinkSection: some View {
                 Section {
                     NavigationLink {
-                        RoomSettingsSocialSheet(
-                            mascotName: $mascotName,
-                            mascotPersonality: $mascotPersonality,
-                            mascotIdeology: $mascotIdeology,
-                            socialNarrationEnabled: $socialNarrationEnabled,
-                            hostJournal: $hostJournal
-                        )
+                        RoomSettingsSocialSheet(hostJournal: $hostJournal)
                     } label: {
                         settingsRow(
                             icon: Theme.Icon.bubbleLeftAndBubbleRightFill,
-                            title: "Social",
-                            detail: "Mascot voice, narration, host journal"
+                            title: "House notes",
+                            detail: "Private notes for hosts"
                         )
                     }
 
@@ -1009,23 +1003,10 @@ private func persistRoomSettings(
 /// narration toggle, host journal. All form state hoisted to
 /// `RoomSettingsSheet` so a Save at the root writes once.
 struct RoomSettingsSocialSheet: View {
-    @Binding var mascotName: String
-    @Binding var mascotPersonality: MascotPersonality
-    @Binding var mascotIdeology: MascotPoliticalIdeology
-    @Binding var socialNarrationEnabled: Bool
     @Binding var hostJournal: String
 
     var body: some View {
         Form {
-            Section("Mascot") {
-                MascotConfigSection(
-                    name: $mascotName,
-                    personality: $mascotPersonality,
-                    ideology: $mascotIdeology
-                )
-                Toggle("Mascot narrates recaps", isOn: $socialNarrationEnabled)
-            }
-
             Section {
                 TextField(
                     "Host notes for this room",
@@ -1054,7 +1035,7 @@ struct RoomSettingsSocialSheet: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.Palette.background)
-        .navigationTitle("Social")
+        .navigationTitle("House notes")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

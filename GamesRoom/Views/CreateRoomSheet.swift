@@ -72,7 +72,7 @@ struct CreateRoomSheet: View {
                 }
 
                 // v1.1 — one screen: the defaults work, so the
-                // mascot and starting bonus fold into "Customise".
+                // starting bonus and the join hint fold into "Customise".
                 Section {
                     Button {
                         withAnimation(reduceMotion ? nil : Theme.Motion.fade) {
@@ -83,7 +83,7 @@ struct CreateRoomSheet: View {
                             Text("Customise")
                                 .foregroundStyle(Theme.Palette.primaryText)
                             Spacer()
-                            Text("\(resolvedMascotName) · \(joinStartingBonus) pts")
+                            Text("\(joinStartingBonus) pts to start")
                                 .font(Theme.Typography.caption)
                                 .foregroundStyle(Theme.Palette.secondaryText)
                             Image(systemName: Theme.Icon.chevronRight)
@@ -96,17 +96,11 @@ struct CreateRoomSheet: View {
                     .accessibilityValue(Text(showCustomise ? "Expanded" : "Collapsed"))
                 } footer: {
                     if !showCustomise {
-                        Text("Mascot and starting bonus. Change them any time in Room settings.")
+                        Text("Starting bonus for new members. Change it any time in Room settings.")
                     }
                 }
 
                 if showCustomise {
-                    MascotConfigSection(
-                        name: $mascotName,
-                        personality: $mascotPersonality,
-                        ideology: $mascotIdeology
-                    )
-
                     Section {
                         Stepper(
                             "Starting bonus: \(joinStartingBonus) pts",
