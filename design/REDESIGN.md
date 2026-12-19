@@ -160,10 +160,12 @@ Every night is scored in chips (locked 2026-11-10). The mechanics, per the brain
 model (`points-economy-entitlement-settlement-model`), and how the UI makes them effortless:
 
 1. **Take chips = a hold, not a spend.** One screen: the amount in 76pt mono, three round chips on
-   the ladder (50 / 120 / 200 — the sum is the amount), then three plain lines: your balance, held
-   for the table, still in the bank. One button: **Take 120**. No stepper, no slider, no dial.
-   The foot note says it in one sentence: *taking chips is a hold, not a spend; whatever you bring
-   back is scanned at cash-out and the difference is the night's score.*
+   the ladder (50 / 120 / 200 — the sum is the amount), then **one plain sentence** that does the
+   arithmetic for you: *120 of your 200 points go to the table. The other 80 stay yours.* It
+   updates with the chip. No labelled columns ("balance / held / in the bank" — those three words
+   made the reader think), no stepper, no slider. One button: **Take 120**. The foot note says it
+   in one sentence: *chips are not spent; after you play the camera counts what you bring back;
+   you keep every point you started with plus what you won, or minus what you lost.*
 2. **Cash out = point the camera at your stack.** The camera screen is the only dark-chrome
    screen in the app; a gold corner frame, a soft scan line, and each detected stack lit with a
    gold outline and a one-line label (`red · 5 × 4 = 20`). Under it, in 58pt mono, the total
@@ -187,7 +189,7 @@ A screen inside the ledger, **private to the member**, answering one question wi
   broke even, longest winning run, biggest stack cashed out, average night.
 
 It is the "nerdy" counterpart to the social ledger: no ranks, nobody else sees it. It belongs
-behind a `Stats` row on the ledger, not a tab.
+behind a `Stats` row on the ledger, labelled simply — not a tab.
 
 ## The iOS-native contract
 

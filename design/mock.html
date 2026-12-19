@@ -229,8 +229,8 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .chip i{font:600 9px var(--sans);letter-spacing:.12em;color:var(--gold);font-style:normal}
 .chip.sel{border-color:var(--gold-hi);box-shadow:0 0 0 1px var(--gold-hi), 0 10px 24px rgba(0,0,0,.55);transform:translateY(-3px)}
 .chip:active{transform:scale(.94)}
-.bankline{display:flex;justify-content:space-between;padding:18px 20px 0;font:400 13px var(--sans);color:var(--t55)}
-.bankline b{color:var(--text);font-family:var(--mono);font-weight:600}
+.plainline{margin:22px 22px 0;text-align:center;font:400 15px/1.45 var(--sans);color:var(--t70)}
+.plainline b{color:var(--text);font:600 15px var(--mono)}
 .chips-actions{padding:26px 16px 30px}
 
 /* ── Scan (camera) ────────────────────────────────────── */
@@ -467,7 +467,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
       </div>
       <button class="row" onclick="go('nerds')" style="margin-top:8px">
         <span class="lead">Stats</span>
-        <span class="val">Are you getting better at taking points?</span>
+        <span class="val">Your numbers, night by night</span>
         <svg class="chev" viewBox="0 0 7 13"><path d="M1 1l5 5.5L1 12"/></svg>
       </button>
     </div>
@@ -504,14 +504,12 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
       <button class="chip sel" onclick="pickChip(120,this)"><b>120</b><i>MIXED</i></button>
       <button class="chip" onclick="pickChip(200,this)"><b>200</b><i>ALL IN</i></button>
     </div>
-    <div class="bankline"><span>Your balance</span><span><b>200</b> pts</span></div>
-    <div class="bankline"><span>Held for the table</span><span><b id="heldNow">120</b> pts</span></div>
-    <div class="bankline"><span>Still in the bank</span><span><b id="bankNow">80</b> pts</span></div>
+    <p class="plainline" id="plainLine">120 of your 200 points go to the table. The other 80 stay yours.</p>
     <div class="chips-actions">
       <button class="primary" onclick="toast('120 pts in chips. Nathan hands you the stack.')">Take 120</button>
       <button class="quiet" onclick="go('live')">Not yet</button>
     </div>
-    <p class="fine" style="padding:0 20px;text-align:center">Taking chips is a hold, not a spend. Whatever you bring back from the table is scanned at cash-out and the difference is the night's score.</p>
+    <p class="fine" style="padding:0 22px;text-align:center">Chips are not spent. After you play, the camera counts what you bring back; you keep every point you started with plus whatever you won, or minus what you lost.</p>
   </section>
 
   <!-- 9. CASH OUT — point the camera at your stack -->
@@ -541,7 +539,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
   </section>
 
 
-  <!-- 10. STATS FOR NERDS — are you getting better at taking points? -->
+  <!-- 10. STATS FOR NERDS -->
   <section class="screen" data-s="nerds">
     <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
     <div class="nav">
@@ -655,7 +653,7 @@ const SCREENS = {
   recap:   ['After', 'The recap closes on a person, then asks the one question that keeps the club going: same time next week?'],
   ledger:  ['The ledger', 'The season score by name — the game owns that record — then one row per person: a dot for every night you were both there, and their season points with the gap to yours spelled out. The dashed + is your first night with Mike, on Friday.'],
   settings:['Settings', 'Grouped by what the person owns: what you get told, then the room (host only), then you. Four host rows. No mascot, no journal, no toggles you can\'t explain.'],
-  chips:   ['Take chips', 'The withdrawal is a hold, not a spend: pick a stack from the ladder, the bank holds it, the difference at cash-out is the night. Three chips, two lines, one button.'],
+  chips:   ['Take chips', 'Pick a stack. One plain sentence tells you what the numbers mean: 120 of your 200 points go to the table, the other 80 stay yours. One button.'],
   scan:    ['Cash out', 'Point the camera at your stack. The white-gold frame finds the stacks, names each colour and count, and totals them: 170. Tap once and it is the night.'],
   nerds:   ['Stats for nerds', 'Your own numbers, only yours: a gold line of your season night by night, each night as a bar, then the stats that answer "am I getting better at this?" in one screen.']
 };
@@ -679,8 +677,7 @@ function pickChip(n, el){
   document.querySelectorAll('#chipLadder .chip').forEach(c=>c.classList.remove('sel'));
   if(el) el.classList.add('sel');
   document.getElementById('chipAmt').textContent = n;
-  document.getElementById('heldNow').textContent = n;
-  document.getElementById('bankNow').textContent = 200 - n;
+  document.getElementById('plainLine').innerHTML = n + ' of your 200 points go to the table. The other ' + (200 - n) + ' stay yours.';
 }
 function toast(t){
   const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on');
