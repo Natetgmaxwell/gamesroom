@@ -2433,19 +2433,12 @@ private struct BriefingSlot: View {
     }
 
     var body: some View {
-        // v1.2.2 S6 T2 — the card body is ONE stack on two spacing
-        // steps and nothing else: groups sit `cardGroupGap` apart,
-        // and the lines that belong together inside the header
-        // block sit `cardLineGap` apart. The ad-hoc `.padding(.top,
-        // N)` nudges that used to sit between groups are gone —
-        // this stack's spacing is the only gap a group boundary
-        // gets.
         VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
             // (1) header block — title, date, place. These lines
             // belong together, so they sit `cardLineGap` apart.
             VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
                 Text(event.name)
-                    .font(Theme.Typography.title)
+                    .font(Theme.Typography.display)
                     .foregroundStyle(Theme.Palette.primaryText)
 
                 // v1.2 S2 — seat count lives in the tile grid below.
@@ -2455,7 +2448,7 @@ private struct BriefingSlot: View {
                     if let when = NightWhen.label(playedAt: event.playedAt, now: Date()) {
                         Text(when)
                             .font(Theme.Typography.caption.weight(.semibold))
-                            .foregroundStyle(Theme.Palette.accent)
+                            .foregroundStyle(Theme.Palette.gold)
                         Text("·")
                             .font(Theme.Typography.caption)
                             .foregroundStyle(Theme.Palette.secondaryText)
@@ -2959,7 +2952,7 @@ private struct WitnessSlot: View {
         // header block would start.
         VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
             Text(headerTitle)
-                .font(Theme.Typography.title.weight(.semibold))
+                .font(Theme.Typography.display)
                 .foregroundStyle(Theme.Palette.primaryText)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -2992,12 +2985,16 @@ private struct WitnessSlot: View {
                     .accessibilityLabel(Text("Cashed out with \(scannedValue) in chips"))
                     .transition(.scale(scale: 0.85).combined(with: .opacity))
                 } else {
-                    HStack(spacing: Theme.Layout.cardLineGap) {
-                        Image(systemName: Theme.Icon.handPointUpFill)
-                        Text("Chips in hand: \(workingHand)")
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(workingHand)")
+                            .font(.system(size: 54, weight: .semibold, design: .monospaced))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.Palette.primaryText)
+                        Text("in your hand")
+                            .font(Theme.Typography.caption)
+                            .foregroundStyle(Theme.Palette.secondaryText)
                     }
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.accent)
+                    .accessibilityElement(children: .combine)
                     .accessibilityLabel(Text("Chips in hand: \(workingHand)"))
                     .transition(.scale(scale: 0.85).combined(with: .opacity))
                 }

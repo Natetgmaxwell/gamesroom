@@ -2281,24 +2281,13 @@ final class RoomService: ObservableObject {
     /// reloads the seat grid + briefing. It used to skip both, so
     /// the server said "claimed" while the room page still showed
     /// an open chair until the next pull-to-refresh.
+    /// NYE redesign — claiming a seat never holds points. The claim is
+    /// the plain RSVP upsert; points only move at the table (take
+    /// chips) and at cash-out. The deposit escrow that used to run on
+    /// `seatDepositTrigger == .escrow` stays in the model for history,
+    /// but the claim path no longer touches it.
     func claimSeat(eventId: UUID) async throws -> MemberRSVP {
-        if depositMode(forEvent: eventId) != .off {
-            try await store.claimSeatWithDeposit(eventId: eventId)
-            await loadMySeatDeposit(eventId: eventId, force: true)
-            // Notification-etiquette fix (2026-11-04) — the escrow
-            // claim must reconcile too: requests scheduled earlier
-            // as `.unclaimed` are cancelled and re-planned as
-            // claimed (logistics only, no claim language).
-            rsvpByEvent[eventId] = .claimed
-            await refreshSeatCaches(eventId: eventId)
-            await syncCalendarRow(eventId: eventId, claimed: true)
-            await reconcileBriefing(eventId: eventId)
-            return MemberRSVP(
-                id: UUID(), eventId: eventId, roomId: UUID(), memberId: UUID(),
-                state: .claimed, respondedAt: Date()
-            )
-        }
-        return try await upsertEventRSVP(eventId: eventId, state: .claimed)
+        try await upsertEventRSVP(eventId: eventId, state: .claimed)
     }
 
     /// Lane S2: mirrors this member's seat into their own calendar.
