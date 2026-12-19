@@ -33,6 +33,12 @@ entirely. Five surfaces:
 | **The ledger** | the season's scores by name, then your own line with each person | charts, public awards |
 | **Settings** | what you get told · the room (host) · you | a hub of sub-hubs |
 
+### No cash hold at claim (Nathan, 2026-12-19)
+
+Claiming a seat is free: no points are held or moved when you say "I'm in". The points only move
+when you **take chips** at the table (into your hand, out of the bank) and when you **cash out**
+(what came back). The seat deposit escrow that exists in the shipped app is removed from the flow.
+
 ### The table is the centrepiece
 
 The app's mark is a brass table seen from above with seats round it. The night card **is** that
@@ -159,13 +165,12 @@ one; the status that works is the personal one.
 Every night is scored in chips (locked 2026-11-10). The mechanics, per the brain's reservation
 model (`points-economy-entitlement-settlement-model`), and how the UI makes them effortless:
 
-1. **Take chips = a hold, not a spend.** One screen: the amount in 76pt mono, three round chips on
-   the ladder (50 / 120 / 200 — the sum is the amount), then **one plain sentence** that does the
-   arithmetic for you: *120 of your 200 points go to the table. The other 80 stay yours.* It
-   updates with the chip. No labelled columns ("balance / held / in the bank" — those three words
-   made the reader think), no stepper, no slider. One button: **Take 120**. The foot note says it
-   in one sentence: *chips are not spent; after you play the camera counts what you bring back;
-   you keep every point you started with plus what you won, or minus what you lost.*
+1. **Take chips = your points become chips in your hand.** One screen: the amount in 76pt mono,
+   three round chips on the ladder (50 / 120 / 200 — the sum is the amount), then **one plain
+   sentence**: *120 in your hand. 80 stays in the bank.* It updates with the chip. No stepper, no
+   slider, no words to decode. One button: **Take 120**. Footnote: *nothing is spent; when you
+   cash out the camera counts what you bring back; you end the night with what you started with,
+   plus what you won, minus what you lost.*
 2. **Cash out = point the camera at your stack.** The camera screen is the only dark-chrome
    screen in the app; a gold corner frame, a soft scan line, and each detected stack lit with a
    gold outline and a one-line label (`red · 5 × 4 = 20`). Under it, in 58pt mono, the total

@@ -488,28 +488,28 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
   </section>
 
 
-  <!-- 8. TAKE CHIPS — withdraw = a hold on your balance, chips in your hand -->
+  <!-- 8. TAKE CHIPS — your points become chips in your hand -->
   <section class="screen" data-s="chips">
     <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
     <div class="nav">
       <button class="back" onclick="go('live')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Tonight</button>
     </div>
     <div class="chips-head">
-      <div class="k">Take chips · from the bank</div>
+      <div class="k">Take chips</div>
       <div class="big" id="chipAmt">120</div>
-      <div class="u">chips for the table</div>
+      <div class="u">points in your hand</div>
     </div>
     <div class="chips-ladder" id="chipLadder">
       <button class="chip" onclick="pickChip(50,this)"><b>50</b><i>RED</i></button>
       <button class="chip sel" onclick="pickChip(120,this)"><b>120</b><i>MIXED</i></button>
       <button class="chip" onclick="pickChip(200,this)"><b>200</b><i>ALL IN</i></button>
     </div>
-    <p class="plainline" id="plainLine">120 of your 200 points go to the table. The other 80 stay yours.</p>
+    <p class="plainline" id="plainLine"><b>120</b> in your hand. <b>80</b> stays in the bank.</p>
     <div class="chips-actions">
       <button class="primary" onclick="toast('120 pts in chips. Nathan hands you the stack.')">Take 120</button>
       <button class="quiet" onclick="go('live')">Not yet</button>
     </div>
-    <p class="fine" style="padding:0 22px;text-align:center">Chips are not spent. After you play, the camera counts what you bring back; you keep every point you started with plus whatever you won, or minus what you lost.</p>
+    <p class="fine" style="padding:0 22px;text-align:center">Nothing is spent. When you cash out, the camera counts what you bring back. You end the night with what you started with, plus what you won, minus what you lost.</p>
   </section>
 
   <!-- 9. CASH OUT — point the camera at your stack -->
@@ -653,7 +653,7 @@ const SCREENS = {
   recap:   ['After', 'The recap closes on a person, then asks the one question that keeps the club going: same time next week?'],
   ledger:  ['The ledger', 'The season score by name — the game owns that record — then one row per person: a dot for every night you were both there, and their season points with the gap to yours spelled out. The dashed + is your first night with Mike, on Friday.'],
   settings:['Settings', 'Grouped by what the person owns: what you get told, then the room (host only), then you. Four host rows. No mascot, no journal, no toggles you can\'t explain.'],
-  chips:   ['Take chips', 'Pick a stack. One plain sentence tells you what the numbers mean: 120 of your 200 points go to the table, the other 80 stay yours. One button.'],
+  chips:   ['Take chips', 'Pick a stack. One plain sentence: 120 in your hand, 80 stays in the bank. One button.'],
   scan:    ['Cash out', 'Point the camera at your stack. The white-gold frame finds the stacks, names each colour and count, and totals them: 170. Tap once and it is the night.'],
   nerds:   ['Stats for nerds', 'Your own numbers, only yours: a gold line of your season night by night, each night as a bar, then the plain totals underneath.'],
 };
@@ -677,7 +677,7 @@ function pickChip(n, el){
   document.querySelectorAll('#chipLadder .chip').forEach(c=>c.classList.remove('sel'));
   if(el) el.classList.add('sel');
   document.getElementById('chipAmt').textContent = n;
-  document.getElementById('plainLine').innerHTML = n + ' of your 200 points go to the table. The other ' + (200 - n) + ' stay yours.';
+  document.getElementById('plainLine').innerHTML = '<b>' + n + '</b> in your hand. <b>' + (200 - n) + '</b> left in the bank.';
 }
 function toast(t){
   const el=document.getElementById('toast'); el.textContent=t; el.classList.add('on');
