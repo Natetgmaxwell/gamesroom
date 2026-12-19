@@ -88,14 +88,13 @@ two people know each other; it is wrong when it makes someone feel graded by the
 What ships, in order of how much it does for the room:
 
 - **Who you've sat with** (the ledger's second half, private to you). One **dot per night** —
-  filled when you were both there, hollow when you weren't — one row per person in the room, and at
-  the end **who is ahead on points** (`▲ 4–2`, `– 2–2`, `first night`). It replaces last draft's
-  sentence rows ("Alex · 6 nights · Alex leads 4–2") which were a wall of text to decode. A cell
-  grid you read in one glance, the same way you read a seating plan: who have I actually shared
-  nights with, and who haven't I met yet. The one hollow row with a dashed `+` is the invitation
-  ("your first night with Mike is Friday"). This is Currier's *repeated interaction* made visible
-  — the single strongest condition for friendship (Currier, NFX 2020; Project Horseshoe 2016,
-  "Proximity").
+  filled when you were both there, hollow when you weren't — one row per person in the room. On
+  the right, plain **season points** with the gap to yours spelled out: `240 · 120 ahead`,
+  `60 · 60 behind`; Mike `40 · first night Fri`. A cell grid you read in one glance, the same way
+  you read a seating plan: who have I actually shared nights with, and who haven't I met yet. The
+  one hollow row with a dashed `+` is the invitation (your first night with Mike, on Friday).
+  This is Currier's *repeated interaction* made visible — the strongest condition for friendship
+  (Currier, NFX 2020; Project Horseshoe 2016, "Proximity").
 - **The season ledger** (public): chip totals by name. It has always been there, it is the game's
   own record, and it keeps its meaning.
 - **What is not built:** a top-attendance board, streaks, "most improved", kudos, or any public
@@ -133,7 +132,7 @@ friends"; Lostgarden 2018 "Social design practices for human-scale online games"
    the friendships, not of a ranking your friends see. Keep the Liking Gap work already shipped
    ("glad you came", Kumar & Epley 2018, Boothby et al. 2018).
 
-**The open question, stated plainly for you to decide.** The grid is where I'd stop on status: it
+**The open question, stated plainly for you to decide.** Nathan confirmed (2026-12-19): go with this recommendation — private grid, no public attendance row. The grid is where the status line stops: it
 is private, it is about nights together, it shows gaps rather than ranks. The alternative you
 might want is a *room-level* view of "who's here most" (a public attendance row) — that is the
 one I'd withhold because it turns showing up into a score. The leaderboard that works is the game

@@ -188,7 +188,7 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 
 /* Who you've sat with — one cell per night */
 .sat{padding:2px 0 0}
-.sat-head,.sat-row{display:grid;grid-template-columns:62px repeat(6,1fr) 74px;align-items:center;gap:6px}
+.sat-head,.sat-row{display:grid;grid-template-columns:58px repeat(6,1fr) 84px;align-items:center;gap:6px}
 .sat-head{font:600 10px var(--sans);color:var(--t40);letter-spacing:.04em;padding-bottom:6px}
 .sat-head .sat-last{text-align:right}
 .sat-row{padding:7px 0;border-top:.5px solid var(--hair)}
@@ -197,9 +197,11 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .sat-row i.on{background:var(--accent);opacity:.9}
 .sat-row i.off{background:transparent;border:.5px solid var(--hair)}
 .sat-row i.next{border:1px dashed var(--accent);color:var(--accent);font:600 13px var(--sans);display:grid;place-items:center;line-height:1}
-.sat-row .vs{font:600 12px var(--mono);text-align:right;color:var(--t55)}
-.sat-row .vs.up{color:var(--accent)}
-.sat-row .vs.new{font:400 11px var(--sans);color:var(--t40)}
+.sat-row .vs{text-align:right;line-height:1.25}
+.sat-row .vs b{display:block;font:600 15px var(--mono);color:var(--text)}
+.sat-row .vs small{display:block;font:400 11px var(--sans);color:var(--t55)}
+.sat-row .vs small.up{color:var(--accent)}
+.sat-row .vs small.new{color:var(--t40)}
 .sat-note{font:400 12px/1.45 var(--sans);color:var(--t40);margin:10px 0 0}
 
 .toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,14px);background:#26262a;color:var(--text);font:400 14px var(--sans);padding:10px 16px;border-radius:99px;opacity:0;transition:.3s cubic-bezier(.2,1,.3,1);z-index:70;pointer-events:none;border:.5px solid var(--hair)}
@@ -368,28 +370,28 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 
       <div class="grp" style="font:400 12px var(--sans);color:var(--t55);margin:28px 2px 4px;text-transform:uppercase;letter-spacing:.06em">Who you've sat with · only you see this</div>
       <div class="sat">
-        <div class="sat-head"><span></span><span>N1</span><span>N2</span><span>N3</span><span>N4</span><span>N5</span><span>N6</span><span class="sat-last">vs you</span></div>
+        <div class="sat-head"><span></span><span>N1</span><span>N2</span><span>N3</span><span>N4</span><span>N5</span><span>N6</span><span class="sat-last">Points</span></div>
         <div class="sat-row">
           <span class="sat-name">Alex</span>
           <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
-          <span class="vs up">▲ 4–2</span>
+          <span class="vs"><b>240</b><small class="up">120 ahead</small></span>
         </div>
         <div class="sat-row">
           <span class="sat-name">Sam</span>
           <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i>
-          <span class="vs up">▲ 3–2</span>
+          <span class="vs"><b>180</b><small class="up">60 ahead</small></span>
         </div>
         <div class="sat-row">
           <span class="sat-name">Jordan</span>
           <i class="on"></i><i class="on"></i><i class="off"></i><i class="on"></i><i class="on"></i><i class="off"></i>
-          <span class="vs">– 2–2</span>
+          <span class="vs"><b>60</b><small>60 behind</small></span>
         </div>
         <div class="sat-row">
           <span class="sat-name">Mike</span>
           <i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="next">+</i>
-          <span class="vs new">first night</span>
+          <span class="vs"><b>40</b><small class="new">first night Fri</small></span>
         </div>
-        <p class="sat-note">6 nights this season. Filled = you were both there. ▲ you're ahead on points.</p>
+        <p class="sat-note">A filled dot is a night you were both there. The + is Friday — your first night with Mike. Points are season chips; you have 120.</p>
       </div>
     </div>
   </section>
@@ -465,7 +467,7 @@ const SCREENS = {
   live:    ['Tonight', 'When the night is on the page turns into what you can do at the table: your chips, Table talk, and the three numbers that matter.'],
   talk:    ['The table card', 'The question box, made literal: one phone face-up in the middle of the table — a dealt card, 30pt serif, from the box or from someone in the room. The rest of the phones stay face down. Anyone taps for the next.'],
   recap:   ['After', 'The recap closes on a person, then asks the one question that keeps the club going: same time next week?'],
-  ledger:  ['The ledger', 'The season score by name — the game owns that record — then one row per person: a dot for every night you were both there, and whether they are ahead of you. The empty dashed cell is your first night with Mike, on Friday.'],
+  ledger:  ['The ledger', 'The season score by name — the game owns that record — then one row per person: a dot for every night you were both there, and their season points with the gap to yours spelled out. The dashed + is your first night with Mike, on Friday.'],
   settings:['Settings', 'Grouped by what the person owns: what you get told, then the room (host only), then you. Four host rows. No mascot, no journal, no toggles you can\'t explain.']
 };
 const ORDER = ['join','night','live','talk','recap','ledger','settings'];
