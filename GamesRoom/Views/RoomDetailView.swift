@@ -4105,7 +4105,7 @@ private struct ChipRulesSection: View {
 
 // MARK: - Member roster
 
-private struct MemberRosterReadOnly: View {
+struct MemberRosterReadOnly: View {
     let room: Room
     /// The cached roster for this room (host first, then
     /// alphabetical per `get_room_members`). Falls back to "Loading…"

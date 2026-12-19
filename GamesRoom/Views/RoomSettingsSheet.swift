@@ -510,44 +510,40 @@ struct RoomSettingsSheet: View {
                     } label: {
                         settingsRow(
                             icon: Theme.Icon.sliderHorizontal3,
-                            title: "Operations",
+                            title: "The night",
                             detail: "Seats, invites, features, share code"
                         )
                     }
 
-                    // V0.106 — Question Box settings + editor (host only).
-                    if room.userRole == .host {
-                        NavigationLink {
-                            QuestionBoxSettingsView(roomId: room.id)
-                        } label: {
-                            settingsRow(
-                                icon: Theme.Icon.bubbleLeftAndBubbleRightFill,
-                                title: "Questions",
-                                detail: "Question Box, timer, speaking light"
-                            )
-                        }
-                        .accessibilityIdentifier("settings-questions-link")
-                    }
-
                     membersLink
 
-                    packStoreLink
-
                     // W-06 — host chip-color-map editor (US-26).
-                    // Data layer (`upsert_casino_config`, migration
-                    // 014) shipped with zero UI; this row opens the
-                    // editor. Color map only — no vision-model
-                    // settings panel (non-goal 15).
                     NavigationLink {
                         RoomSettingsCasinoSheet(roomId: room.id)
                             .environmentObject(casinoService)
                     } label: {
                         settingsRow(
                             icon: Theme.Icon.circleHexagongridFill,
-                            title: "Casino chips",
+                            title: "Chips & points",
                             detail: "Chip values: standard or per-room"
                         )
                     }
+
+                    // Question Box settings + editor (host only).
+                    if room.userRole == .host {
+                        NavigationLink {
+                            QuestionBoxSettingsView(roomId: room.id)
+                        } label: {
+                            settingsRow(
+                                icon: Theme.Icon.bubbleLeftAndBubbleRightFill,
+                                title: "Table talk",
+                                detail: "Questions for between games"
+                            )
+                        }
+                        .accessibilityIdentifier("settings-questions-link")
+                    }
+
+                    packStoreLink
                 }
 
     }
@@ -1368,6 +1364,7 @@ struct RoomSettingsMembersSheet: View {
     /// modifiers on one `Form`: the second could be dropped while the first
     /// was dismissing. One alert, one value.
     @State private var alert: RoleAlert?
+    @State private var inviteCode: String?
 
     private var isHost: Bool {
         room.userRole == .host
@@ -1375,6 +1372,12 @@ struct RoomSettingsMembersSheet: View {
 
     var body: some View {
         Form {
+            // NYE — the roster + invite code live here now.
+            Section {
+                MemberRosterReadOnly(room: room, inviteCode: $inviteCode)
+            }
+            .listRowBackground(Theme.Palette.surface)
+
             Section("Members") {
                 if isRosterLoading && roster.isEmpty {
                     HStack {
@@ -1385,7 +1388,7 @@ struct RoomSettingsMembersSheet: View {
                             .foregroundStyle(Theme.Palette.secondaryText)
                     }
                 } else if roster.isEmpty {
-                    Text("No members yet. Share the invite code from the Operations section.")
+                    Text("No members yet.")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                 } else {
