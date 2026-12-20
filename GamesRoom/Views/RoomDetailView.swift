@@ -663,18 +663,6 @@ struct RoomDetailView: View {
                     )
                 }
 
-                // NYE — the live night's score strip (the mock's three
-                // cells: who's up, who's level, you). Tappable: opens
-                // the ledger.
-                if isNightLive, let event = activeEvent {
-                    let score = tonightScore(for: event)
-                    if !score.inTheGame.isEmpty {
-                        NightScoreStrip(score: score, currentUserId: currentUserId) {
-                            presenting = .ledger
-                        }
-                    }
-                }
-
                 // The live ritual: table talk, the chips to dispense, arrivals.
                 if let event = questionBoxLiveEvent,
                    QuestionBoxLiveSection.hasContent(
