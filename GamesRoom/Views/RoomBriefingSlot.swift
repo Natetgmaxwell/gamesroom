@@ -180,7 +180,7 @@ struct BriefingSlot: View {
                             .foregroundStyle(Theme.Palette.secondaryText)
                             .accessibilityHidden(true)
                     }
-                    Text("\(event.playedAt, format: .dateTime.weekday().day().month().hour().minute())")
+                    Text(event.playedAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                     Spacer(minLength: 8)

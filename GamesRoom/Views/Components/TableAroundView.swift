@@ -32,11 +32,30 @@ struct TableAroundView: View {
 
     @EnvironmentObject private var roomService: RoomService
     @EnvironmentObject private var questionBox: QuestionBoxService
+    @EnvironmentObject private var authService: AuthService
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var popoverMemberId: UUID?
 
     private var seats: [TableSeat] {
         TableLayout.seats(maxSeats: maxSeats, rsvps: rsvps)
+    }
+
+    /// The viewer's own open chair: the first free seat when they
+    /// haven't claimed one yet.
+    private var myOpenSeatId: Int? {
+        guard let me = currentUserId else { return nil }
+        if rsvps.contains(where: { $0.memberId == me && $0.state == .claimed }) { return nil }
+        return seats.first(where: { $0.rsvp == nil })?.id
+    }
+
+    private func isYourSeat(_ seat: TableSeat) -> Bool {
+        seat.rsvp == nil && seat.id == myOpenSeatId
+    }
+
+    /// First letter of the viewer's display name, for that chair.
+    private var currentUserName: String? {
+        guard let me = currentUserId else { return nil }
+        return rsvps.first(where: { $0.memberId == me })?.displayName ?? authService.currentUser?.displayName
     }
 
     var body: some View {
@@ -49,9 +68,14 @@ struct TableAroundView: View {
                 // reads as the thing the people are sitting round.
                 RoundedRectangle(cornerRadius: min(w, h) * 0.373 * 0.268, style: .continuous)
                     .fill(
-                        LinearGradient(
-                            colors: [Theme.Palette.gold.opacity(0.28), Theme.Palette.accent.opacity(0.10)],
-                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        RadialGradient(
+                            colors: [
+                                Theme.Palette.goldHi.opacity(0.26),
+                                Theme.Palette.accent.opacity(0.10),
+                                Theme.Palette.accent.opacity(0.04)
+                            ],
+                            center: .init(x: 0.3, y: 0.2),
+                            startRadius: 0, endRadius: 140
                         )
                     )
                     .overlay(
@@ -116,6 +140,28 @@ struct TableAroundView: View {
                 seatPopover(for: rsvp)
                     .presentationCompactAdaptation(.popover)
             }
+        } else if isYourSeat(seat) {
+            // NYE — the mock's "Your seat": one open chair is yours,
+            // ringed in dashed gold, until you take it.
+            VStack(spacing: Theme.Layout.cardLineGap) {
+                Text(initial(for: currentUserName ?? "You"))
+                    .font(Theme.Typography.body.weight(.semibold))
+                    .foregroundStyle(Theme.Palette.gold)
+                    .frame(width: 42, height: 42)
+                    .background(Circle().fill(Theme.Palette.accent.opacity(0.14)))
+                    .overlay(
+                        Circle().stroke(
+                            Theme.Palette.gold,
+                            style: StrokeStyle(lineWidth: 1, dash: [3, 3])
+                        )
+                    )
+                    .accessibilityHidden(true)
+                Text("Your seat")
+                    .font(Theme.Typography.footnote)
+                    .foregroundStyle(Theme.Palette.gold)
+            }
+            .accessibilityElement()
+            .accessibilityLabel(Text("your seat, open"))
         } else {
             VStack(spacing: Theme.Layout.cardLineGap) {
                 Image(systemName: Theme.Icon.chair)

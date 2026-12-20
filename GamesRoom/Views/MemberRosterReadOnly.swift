@@ -43,6 +43,9 @@ struct MemberRosterReadOnly: View {
     }
 
     var body: some View {
+        // NYE — nothing at all when there is nothing to say: an empty
+        // VStack in a Form renders as a grey box.
+        if hasInviteContent || showsRoster {
         VStack(alignment: .leading, spacing: 0) {
             if hasInviteContent {
                 inviteSection
@@ -87,6 +90,8 @@ struct MemberRosterReadOnly: View {
         )) { payload in
             InviteQRSheet(code: payload.code, roomName: room.name)
         }
+        }
+
     }
 
     /// Whether anything sits above the roster: a reward, a minted
