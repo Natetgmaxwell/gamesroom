@@ -113,36 +113,30 @@ struct WitnessSlot: View {
             // scannedValue == workingHand. A fresh withdrawal flips
             // the badge back to pending — those chips haven't been
             // counted, and the next scan settles the whole delta.
-            if let workingHand, workingHand > 0 {
-                // v1.2.4 S4.7 — the pill is gone. The live card carries
-                // no chips: the state is a plain accent caption, so its
-                // text starts on the card's leading edge like every
-                // other line in the card.
-                if hasScanned, let scannedValue, workingHand == 0 {
-                    // icon and its own label belong together, so
-                    // they sit `cardLineGap` apart (was an ad-hoc 6).
-                    HStack(spacing: Theme.Layout.cardLineGap) {
-                        Image(systemName: Theme.Icon.checkmarkCircleFill)
-                        Text("Cashed out: \(scannedValue) in chips")
-                    }
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.accent)
-                    .accessibilityLabel(Text("Cashed out with \(scannedValue) in chips"))
-                    .transition(.scale(scale: 0.85).combined(with: .opacity))
-                } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text("\(workingHand)")
-                            .font(.system(size: 54, weight: .semibold, design: .monospaced))
-                            .monospacedDigit()
-                            .foregroundStyle(Theme.Palette.primaryText)
-                        Text("in your hand")
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(Text("Chips in hand: \(workingHand)"))
-                    .transition(.scale(scale: 0.85).combined(with: .opacity))
+            // NYE — the chip state, one line: the number in your hand
+            // while you play, or "Cashed out" once your stack is back in.
+            // (The board already shows the net; this is only your status.)
+            if hasScanned, workingHand == 0 {
+                HStack(spacing: Theme.Layout.cardLineGap) {
+                    Image(systemName: Theme.Icon.checkmarkCircleFill)
+                    Text("Cashed out")
                 }
+                .font(Theme.Typography.caption)
+                .foregroundStyle(Theme.Palette.accent)
+                .transition(.opacity)
+            } else if let workingHand, workingHand > 0 {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("\(workingHand)")
+                        .font(.system(size: 54, weight: .semibold, design: .monospaced))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.Palette.primaryText)
+                    Text("in your hand")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(Text("Chips in hand: \(workingHand)"))
+                .transition(.opacity)
             }
 
             // NYE — the board appears once someone is actually in the
