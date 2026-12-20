@@ -1858,8 +1858,6 @@ struct RoomDetailView: View {
                 style: .button,
                 action: { presenting = .settleScan(event) }
             )
-        case .waitingForCashOut(let names):
-            return WitnessSlot.Line(title: NightPlan.waitingCaption(names: names), style: .caption)
         case .typeCount:
             return WitnessSlot.Line(
                 title: "Type a count",
@@ -1873,7 +1871,6 @@ struct RoomDetailView: View {
             return WitnessSlot.Line(
                 title: "Settle the night",
                 style: .button,
-                lead: stillPlaying.isEmpty ? "Everyone's cashed out. Settle to lock tonight into the standings." : nil,
                 action: {
                     if stillPlaying.isEmpty {
                         settleNight(event: event)

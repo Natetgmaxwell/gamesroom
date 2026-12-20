@@ -235,7 +235,7 @@ final class ScreenshotSweepTests: XCTestCase {
     // MARK: - 05b Chips night, waiting on one player
 
     func test_05b_chips_night_waiting_on_a_player() throws {
-        // The host and Alex have cashed out, Sam is still playing. The
+        // The host and Alex have cashed out, Sam is still playing.
         let app = launchSweep(arguments: ["-screenshots-state=night-chips"])
 
         openRoom(app, named: "Carwoola Crew")
@@ -244,17 +244,11 @@ final class ScreenshotSweepTests: XCTestCase {
             app.staticTexts["Alex is up 40"].firstMatch.waitForExistence(timeout: 10),
             "The Tonight board never named who is up."
         )
-        XCTAssertTrue(
-            app.staticTexts["2 of 3 cashed out"].firstMatch.exists,
-            "The Tonight board's cash-out progress is missing."
-        )
-        XCTAssertTrue(
-            app.staticTexts["Waiting on Sam to cash out"].firstMatch.exists,
-            "The host's card should wait on Sam, not lead with Settle."
-        )
+        XCTAssertTrue(app.staticTexts["2 of 3 cashed out"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Sam"].firstMatch.exists, "The board lost the player still at the table.")
         XCTAssertTrue(
             app.buttons["Settle the night (host)"].firstMatch.exists,
-            "'Settle the night' should still be the quiet line under the wait."
+            "The host's one action is missing."
         )
 
         snap(app, "05b-chips-night-waiting")

@@ -34,7 +34,6 @@
 //      says the host settles once everyone has cashed out.
 //
 //    Live, host who has cashed out (or never took chips):
-//      someone still playing -> waitingForCashOut(names) as the primary
 //                               (a caption, no button), "Settle the night"
 //                               as the line under it (the view confirms,
 //                               naming who has not cashed out)
@@ -60,8 +59,6 @@ enum NightAction: Equatable {
     case cashOut
     /// NYE — the host types a count when the camera can't read a stack.
     case typeCount
-    /// The host is waiting on these players to cash out. Caption only.
-    case waitingForCashOut(names: [String])
     /// Close the night out.
     case settleNight
     /// Schedule the next night.
@@ -111,7 +108,7 @@ struct NightPlan: Equatable {
     static let strandedCaption = "The night is still open"
 
     /// The caption for a member who has cashed out.
-    static let cashedOutCaption = "You've cashed out. The host settles the night once everyone has."
+    static let cashedOutCaption = "You've cashed out."
 
     /// The plan for the night as it stands.
     static func plan(for input: NightInput) -> NightPlan {
@@ -144,26 +141,21 @@ struct NightPlan: Equatable {
             return NightPlan(primary: .cashOut, secondaries: [.takeChips])
         case .cashedOut:
             guard input.isHost else {
-                return NightPlan(primary: nil, secondaries: [], caption: cashedOutCaption)
+                // A casino has no last hand: you can always buy back in.
+                return NightPlan(primary: nil, secondaries: [.takeChips], caption: cashedOutCaption)
             }
             return hostClosing(input)
         }
     }
 
-    /// The host's own chips are done: settle, or wait for the table.
+    /// The host's own chips are done: the night can close whenever the
+    /// host says so. The board's rows name who is still playing, so
+    /// there is no "waiting on" line — one button, one quiet line.
     private static func hostClosing(_ input: NightInput) -> NightPlan {
         if input.othersPlaying.isEmpty {
             return NightPlan(primary: .settleNight, secondaries: [])
         }
-        return NightPlan(
-            primary: .waitingForCashOut(names: input.othersPlaying),
-            secondaries: [.typeCount, .settleNight]
-        )
-    }
-
-    /// "Waiting on Sam and Jo to cash out".
-    static func waitingCaption(names: [String]) -> String {
-        "Waiting on \(NameList.joined(names)) to cash out"
+        return NightPlan(primary: .settleNight, secondaries: [.typeCount])
     }
 
     /// The confirmation before settling with people still playing.

@@ -36,9 +36,9 @@ func runTonightTests(_ runner: TestRunner) {
     runner.run("Tonight: cashed out is scanned with nothing taken since") {
         runner.assertFalse(hand(alex, inHand: 0).isCashedOut, "no chips is not cashed out")
         runner.assertFalse(hand(alex, inHand: 200).isCashedOut, "chips on the table")
-        runner.assertTrue(hand(alex, inHand: 240, scanned: 240).isCashedOut)
-        // A top-up after the scan puts them back in the game.
-        runner.assertFalse(hand(alex, inHand: 340, scanned: 240).isCashedOut)
+        runner.assertTrue(hand(alex, inHand: 0, scanned: 240).isCashedOut)
+        // Buying back in puts them back in the game.
+        runner.assertFalse(hand(alex, inHand: 100, scanned: 240).isCashedOut)
         runner.assertTrue(hand(alex, inHand: 0, scanned: 0).tookChips, "scanned 0 still played")
     }
 
@@ -63,7 +63,7 @@ func runTonightTests(_ runner: TestRunner) {
 
     runner.run("Tonight: the net is the server's settlement rows, cashed out first, highest first") {
         let score = TonightScore.tally(
-            hands: [hand(alex, inHand: 240, scanned: 240), hand(sam, inHand: 150, scanned: 150), hand(jo, inHand: 200)],
+            hands: [hand(alex, inHand: 0, scanned: 240), hand(sam, inHand: 0, scanned: 150), hand(jo, inHand: 200)],
             transactions: [withdrawal(alex, 200), settlement(alex, 40), settlement(sam, -50)],
             players: [host],
             names: names
@@ -77,7 +77,7 @@ func runTonightTests(_ runner: TestRunner) {
     runner.run("Tonight: a re-scan's correction row nets out") {
         // Latest scan wins server-side: the second row corrects the first.
         let score = TonightScore.tally(
-            hands: [hand(alex, inHand: 220, scanned: 220)],
+            hands: [hand(alex, inHand: 0, scanned: 220)],
             transactions: [settlement(alex, 40), settlement(alex, -20)],
             names: names
         )
@@ -86,7 +86,7 @@ func runTonightTests(_ runner: TestRunner) {
 
     runner.run("Tonight: a tie at the top names everyone on it") {
         let score = TonightScore.tally(
-            hands: [hand(alex, inHand: 1, scanned: 1), hand(sam, inHand: 1, scanned: 1)],
+            hands: [hand(alex, inHand: 0, scanned: 1), hand(sam, inHand: 0, scanned: 1)],
             transactions: [settlement(alex, 30), settlement(sam, 30)],
             names: names
         )
@@ -95,7 +95,7 @@ func runTonightTests(_ runner: TestRunner) {
 
     runner.run("Tonight: everyone down means nobody is up") {
         let score = TonightScore.tally(
-            hands: [hand(alex, inHand: 1, scanned: 1)],
+            hands: [hand(alex, inHand: 0, scanned: 1)],
             transactions: [settlement(alex, -10)],
             names: names
         )

@@ -118,7 +118,7 @@ struct WitnessSlot: View {
                 // no chips: the state is a plain accent caption, so its
                 // text starts on the card's leading edge like every
                 // other line in the card.
-                if hasScanned, let scannedValue, scannedValue == workingHand {
+                if hasScanned, let scannedValue, workingHand == 0 {
                     // icon and its own label belong together, so
                     // they sit `cardLineGap` apart (was an ad-hoc 6).
                     HStack(spacing: Theme.Layout.cardLineGap) {

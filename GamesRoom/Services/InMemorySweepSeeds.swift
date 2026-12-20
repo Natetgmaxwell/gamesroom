@@ -210,9 +210,9 @@ extension InMemoryRoomStore {
             SweepChipSeeds.shared.set(
                 eventId: settled.id,
                 hands: [
-                    WorkingHand(memberId: host, displayName: "Host", workingHand: 260, pointsBalance: 1_260, hasScanned: true, scannedValue: 260),
-                    WorkingHand(memberId: alex, displayName: "Alex", workingHand: 240, pointsBalance: 1_020, hasScanned: true, scannedValue: 240),
-                    WorkingHand(memberId: sam, displayName: "Sam", workingHand: 170, pointsBalance: 710, hasScanned: true, scannedValue: 170),
+                    WorkingHand(memberId: host, displayName: "Host", workingHand: 0, pointsBalance: 1_260, hasScanned: true, scannedValue: 260),
+                    WorkingHand(memberId: alex, displayName: "Alex", workingHand: 0, pointsBalance: 1_020, hasScanned: true, scannedValue: 240),
+                    WorkingHand(memberId: sam, displayName: "Sam", workingHand: 0, pointsBalance: 710, hasScanned: true, scannedValue: 170),
                 ],
                 transactions: [
                     EventTransaction(id: UUID(), memberId: host, memberDisplayName: "Host", kind: "casino_settlement", amountPoints: 60, createdAt: Date().addingTimeInterval(-2_000)),
@@ -400,8 +400,8 @@ extension InMemoryRoomStore {
             SweepChipSeeds.shared.set(
                 eventId: night.id,
                 hands: [
-                    WorkingHand(memberId: host, displayName: "Host", workingHand: 220, pointsBalance: 1_220, hasScanned: true, scannedValue: 220),
-                    WorkingHand(memberId: alex, displayName: "Alex", workingHand: 240, pointsBalance: 1_020, hasScanned: true, scannedValue: 240),
+                    WorkingHand(memberId: host, displayName: "Host", workingHand: 0, pointsBalance: 1_220, hasScanned: true, scannedValue: 220),
+                    WorkingHand(memberId: alex, displayName: "Alex", workingHand: 0, pointsBalance: 1_020, hasScanned: true, scannedValue: 240),
                     WorkingHand(memberId: sam, displayName: "Sam", workingHand: 200, pointsBalance: 540),
                 ],
                 transactions: [
@@ -451,9 +451,9 @@ extension InMemoryRoomStore {
             SweepChipSeeds.shared.set(
                 eventId: settled.id,
                 hands: [
-                    WorkingHand(memberId: host, displayName: "Host", workingHand: 260, pointsBalance: 1_260, hasScanned: true, scannedValue: 260),
-                    WorkingHand(memberId: alex, displayName: "Alex", workingHand: 240, pointsBalance: 1_020, hasScanned: true, scannedValue: 240),
-                    WorkingHand(memberId: sam, displayName: "Sam", workingHand: 170, pointsBalance: 710, hasScanned: true, scannedValue: 170),
+                    WorkingHand(memberId: host, displayName: "Host", workingHand: 0, pointsBalance: 1_260, hasScanned: true, scannedValue: 260),
+                    WorkingHand(memberId: alex, displayName: "Alex", workingHand: 0, pointsBalance: 1_020, hasScanned: true, scannedValue: 240),
+                    WorkingHand(memberId: sam, displayName: "Sam", workingHand: 0, pointsBalance: 710, hasScanned: true, scannedValue: 170),
                 ],
                 transactions: [
                     EventTransaction(id: UUID(), memberId: host, memberDisplayName: "Host", kind: "casino_settlement", amountPoints: 60, createdAt: Date().addingTimeInterval(-2_000)),

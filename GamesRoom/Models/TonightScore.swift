@@ -29,13 +29,12 @@ extension WorkingHand {
     /// This member took chips tonight (they are in the game).
     var tookChips: Bool { workingHand > 0 || hasScanned }
 
-    /// This member has scanned their chips back in and has taken none
-    /// since. `workingHand` is the latest scan plus every withdrawal
-    /// after it (migration 074), so a fresh top-up after a scan makes
-    /// the two differ and the member is playing again.
+    /// Cashed out = scanned, and no chips on the table since. The
+    /// hand (migration 123) is the chips taken since the last
+    /// cash-out, so a buy-back-in makes it positive again.
     var isCashedOut: Bool {
-        guard hasScanned, let scannedValue else { return false }
-        return scannedValue == workingHand
+        guard hasScanned, scannedValue != nil else { return false }
+        return workingHand == 0
     }
 }
 

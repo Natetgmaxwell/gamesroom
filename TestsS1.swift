@@ -115,7 +115,8 @@ func runS1Tests(_ runner: TestRunner) {
     runner.run("S1.3: a member who cashed out has nothing to tap and is told what happens next") {
         let plan = NightPlan.plan(for: nightInput(myChips: .cashedOut, othersPlaying: ["Sam"]))
         runner.assertNil(plan.primary)
-        runner.assertEqual(plan.secondaries, [])
+        // NYE — a casino has no last hand: buy back in.
+        runner.assertEqual(plan.secondaries, [NightAction.takeChips])
         runner.assertEqual(plan.caption, NightPlan.cashedOutCaption)
     }
 
@@ -130,14 +131,13 @@ func runS1Tests(_ runner: TestRunner) {
         runner.assertEqual(plan.secondaries, [NightAction.takeChips])
     }
 
-    runner.run("S1.3: settle is never the primary while anyone is still playing") {
+    runner.run("NYE: the host can settle with players still at the table; the confirm names them") {
         let plan = NightPlan.plan(for: nightInput(
             isHost: true, myChips: .cashedOut, othersPlaying: ["Sam", "Jo"], othersCashedOut: true
         ))
-        runner.assertEqual(plan.primary, NightAction.waitingForCashOut(names: ["Sam", "Jo"]))
-        // NYE — the host's way out when the camera can't read a stack.
-        runner.assertEqual(plan.secondaries, [NightAction.typeCount, NightAction.settleNight])
-        runner.assertEqual(NightPlan.waitingCaption(names: ["Sam", "Jo"]), "Waiting on Sam and Jo to cash out")
+        runner.assertEqual(plan.primary, NightAction.settleNight)
+        runner.assertEqual(plan.secondaries, [NightAction.typeCount])
+        runner.assertEqual(NightPlan.settleEarlyWarning(names: ["Sam", "Jo"]), "Sam and Jo haven't cashed out. Settle the night anyway?")
     }
 
     runner.run("S1.3: everyone cashed out means the host settles") {
@@ -150,7 +150,7 @@ func runS1Tests(_ runner: TestRunner) {
         let done = NightPlan.plan(for: nightInput(isHost: true, othersCashedOut: true))
         runner.assertEqual(done.primary, NightAction.settleNight)
         let waiting = NightPlan.plan(for: nightInput(isHost: true, othersPlaying: ["Sam"], othersCashedOut: true))
-        runner.assertEqual(waiting.primary, NightAction.waitingForCashOut(names: ["Sam"]))
+        runner.assertEqual(waiting.primary, NightAction.settleNight)
     }
 
     runner.run("S1.3: settling early names who has not cashed out") {
@@ -323,8 +323,8 @@ func runS1SeedTests(_ runner: TestRunner) {
             othersPlaying: others.filter { $0.status == .playing }.map(\.name),
             othersCashedOut: others.contains { $0.net != nil }
         ))
-        runner.assertEqual(plan.primary, .waitingForCashOut(names: ["Sam"]))
-        runner.assertEqual(plan.secondaries, [.typeCount, .settleNight])
+        runner.assertEqual(plan.primary, .settleNight)
+        runner.assertEqual(plan.secondaries, [.typeCount])
     }
 
     runner.runAsync("S1.8: night-settled seeds a night settled inside the recap window") {
