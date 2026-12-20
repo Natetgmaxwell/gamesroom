@@ -249,7 +249,7 @@ struct ManualCountSheet: View {
             .foregroundStyle(Theme.Palette.secondaryText)
             .padding(.top, 14)
 
-            Text("Your host typed this because the camera couldn't read it. The book marks it as typed.")
+            Text("The host typed this count because the camera could not read it. The book marks it as typed.")
                 .font(Theme.Typography.footnote)
                 .foregroundStyle(Theme.Palette.tertiaryText)
                 .multilineTextAlignment(.center)

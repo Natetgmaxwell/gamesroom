@@ -58,7 +58,7 @@ struct StatsSheet: View {
             Text("No nights played yet")
                 .font(Theme.Typography.display)
                 .foregroundStyle(Theme.Palette.primaryText)
-            Text("Your numbers appear here after your first night, once everyone's cashed out.")
+            Text("Your numbers show here after your first night.")
                 .font(Theme.Typography.body)
                 .foregroundStyle(Theme.Palette.secondaryText)
                 .multilineTextAlignment(.center)

@@ -50,9 +50,7 @@ struct CreateRoomSheet: View {
     @State private var mascotIdeology: MascotPoliticalIdeology = .order
     @State private var joinStartingBonus: Int = 200
 
-    @State private var showCustomise: Bool = false
     @State private var isSaving: Bool = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var errorMessage: String?
 
     var body: some View {
@@ -67,54 +65,11 @@ struct CreateRoomSheet: View {
                     .textInputAutocapitalization(.words)
                 } header: {
                     Text("Name")
-                } footer: {
-                    Text("Anyone with the join code sees this. Keep it human-typable.")
                 }
 
-                // v1.1 — one screen: the defaults work, so the
-                // starting bonus and the join hint fold into "Customise".
-                Section {
-                    Button {
-                        withAnimation(reduceMotion ? nil : Theme.Motion.fade) {
-                            showCustomise.toggle()
-                        }
-                    } label: {
-                        HStack {
-                            Text("Customise")
-                                .foregroundStyle(Theme.Palette.primaryText)
-                            Spacer()
-                            Text("\(joinStartingBonus) pts to start")
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.secondaryText)
-                            Image(systemName: Theme.Icon.chevronRight)
-                                .font(Theme.Typography.caption.weight(.semibold))
-                                .foregroundStyle(Theme.Palette.tertiaryText)
-                                .rotationEffect(.degrees(showCustomise ? 90 : 0))
-                                .accessibilityHidden(true)
-                        }
-                    }
-                    .accessibilityValue(Text(showCustomise ? "Expanded" : "Collapsed"))
-                } footer: {
-                    if !showCustomise {
-                        Text("Starting bonus for new members. Change it any time in Room settings.")
-                    }
-                }
-
-                if showCustomise {
-                    Section {
-                        Stepper(
-                            "Starting bonus: \(joinStartingBonus) pts",
-                            value: $joinStartingBonus,
-                            in: 0...1000,
-                            step: 50
-                        )
-                    } header: {
-                        Text("Operations")
-                    } footer: {
-                        Text("Points each new member starts with. You can edit later from Room Settings.")
-                    }
-                }
-
+                // NYE — the defaults work, so there is nothing to
+                // customise at creation: a name, then Create. The
+                // starting bonus lives in Chips & points.
                 if let errorMessage {
                     Section {
                         Text(errorMessage)

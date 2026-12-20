@@ -98,7 +98,7 @@ struct DrowningBadge: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Share with the room")
                     .font(Theme.Typography.caption.weight(.semibold))
-                Text("Members who opt in can see this row. Off by default.")
+                Text("Only members who turn this on see the row. It is off by default.")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.secondaryText)
             }
@@ -109,7 +109,7 @@ struct DrowningBadge: View {
 
     @ViewBuilder
     private var viewerFootnote: some View {
-        Text("Visible because you've opted in to Drowning shares.")
+        Text("You see this because you turned on Drowning shares.")
             .font(Theme.Typography.caption)
             .foregroundStyle(Theme.Palette.secondaryText)
             .padding(.leading, Theme.Layout.rowIconWidth + Theme.Layout.cardInset)

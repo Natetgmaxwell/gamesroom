@@ -95,10 +95,10 @@ final class iPadEmptyRoomContentTests: XCTestCase {
         // And the host path surfaces the CTA so the user can
         // immediately schedule the first night. Belt-and-braces:
         // proves the empty state isn't just placeholder text.
-        let addEventCTA = app.buttons["Add an event"].firstMatch
+        let addEventCTA = app.buttons["Add a night"].firstMatch
         XCTAssertTrue(
             addEventCTA.waitForExistence(timeout: 3),
-            "Host empty state rendered but the 'Add an event' CTA is missing. " +
+            "Host empty state rendered but the 'Add a night' CTA is missing. " +
             "The V0.100 .readStandings host branch is incomplete."
         )
     }

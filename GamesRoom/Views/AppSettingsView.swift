@@ -64,7 +64,7 @@ struct AppSettingsView: View {
                     Button(role: .destructive) {
                         showLogoutConfirm = true
                     } label: {
-                        Text("Log out")
+                        Text("Sign out")
                             .font(Theme.Typography.body.weight(.semibold))
                     }
                     Button(role: .destructive) {
@@ -114,7 +114,7 @@ struct AppSettingsView: View {
                 #endif
             }
             .confirmationDialog("Log out?", isPresented: $showLogoutConfirm, titleVisibility: .visible) {
-                Button("Log out", role: .destructive) { Task { await logout() } }
+                Button("Sign out", role: .destructive) { Task { await logout() } }
                 Button("Cancel", role: .cancel) { }
             } message: {
                 Text("You'll sign in again next time.")
@@ -123,7 +123,7 @@ struct AppSettingsView: View {
                 Button("Delete permanently", role: .destructive) { Task { await deleteAccount() } }
                 Button("Cancel", role: .cancel) { }
             } message: { _ in
-                Text("Every room you host, your chips and scores, and your nights go with it. We cannot bring them back.")
+                Text("This removes your rooms, chips, scores and nights. We cannot bring them back.")
             }
         }
     }

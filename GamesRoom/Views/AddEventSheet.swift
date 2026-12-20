@@ -113,7 +113,7 @@ struct AddEventSheet: View {
                     )
                     .textInputAutocapitalization(.words)
                 } header: {
-                    Text("Event name")
+                    Text("Night name")
                 } footer: {
                     Text("Leave blank to use \"\(defaultEventName)\".")
                 }

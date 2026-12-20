@@ -315,7 +315,7 @@ struct RoomDetailView: View {
                         Image(systemName: Theme.Icon.chairFill)
                             .foregroundStyle(Theme.Palette.primaryText)
                     }
-                    .accessibilityLabel(Text("Add an event"))
+                    .accessibilityLabel(Text("Add a night"))
                     .accessibilityHint(Text("Schedule the next games night in \(room.name)"))
                 }
             }
@@ -1013,7 +1013,7 @@ struct RoomDetailView: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: Theme.Icon.plus)
-                Text("Add an event")
+                Text("Add a night")
             }
         }
         .buttonStyle(PrimaryButtonStyle())
@@ -2576,7 +2576,7 @@ private struct RoomSwitcherMenu: View {
                             if activeEventByRoom[currentRoom.id] != nil {
                                 Text("•")
                                     .foregroundStyle(Theme.Palette.accent)
-                                    .accessibilityLabel(Text("Active session"))
+                                    .accessibilityLabel(Text("Live now"))
                             }
                             Spacer()
                             Image(systemName: Theme.Icon.checkmark)
@@ -2598,7 +2598,7 @@ private struct RoomSwitcherMenu: View {
                                 if activeEventByRoom[room.id] != nil {
                                     Text("•")
                                         .foregroundStyle(Theme.Palette.accent)
-                                        .accessibilityLabel(Text("Active session"))
+                                        .accessibilityLabel(Text("Live now"))
                                 }
                             }
                         } icon: {

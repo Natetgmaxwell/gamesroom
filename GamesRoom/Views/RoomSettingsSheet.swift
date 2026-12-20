@@ -287,9 +287,9 @@ struct RoomSettingsSheet: View {
             } message: { action in
                 switch action {
                 case .declareSeason:
-                    Text("Awards will be computed and season scores reset. This cannot be undone.")
+                    Text("This closes the season. Awards are made and the scores start again. This cannot be undone.")
                 case .deleteRoom:
-                    Text("All join codes for this room expire immediately. This cannot be undone.")
+                    Text("Every code for this room stops working. This cannot be undone.")
                 case .leaveRoom:
                     Text("Your season history stays with the room.")
                 }
@@ -731,7 +731,7 @@ struct RoomSettingsSocialSheet: View {
                                          : Theme.Palette.tertiaryText)
                 }
             } footer: {
-                Text("A short note visible only to hosts: venue quirks, recurring house rules, who's hosting next.")
+                Text("Only hosts see this. Venue quirks, house rules, who hosts next.")
             }
         }
         .scrollContentBackground(.hidden)
@@ -798,7 +798,7 @@ struct RoomSettingsMembersSheet: View {
                 } header: {
                     Text("Seats")
                 } footer: {
-                    Text("How many chairs are round the table. Each person who taps I'm in takes one.")
+                    Text("Chairs round the table. Each I'm in takes one.")
                 }
             }
             // NYE — invite block; empty sections render as blank boxes.

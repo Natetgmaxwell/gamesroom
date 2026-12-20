@@ -170,7 +170,7 @@ struct EditEventSheet: View {
                 }
                 Button("Keep it", role: .cancel) {}
             } message: {
-                Text("Everyone's seat and deposit goes back.")
+                Text("Everyone's seat opens again.")
             }
         }
         .presentationDetents([.medium, .large])

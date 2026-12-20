@@ -122,7 +122,7 @@ struct RoomNotifSettingsRows: View {
                     Text("Remind me about this room's nights")
                         .font(Theme.Typography.body)
                         .foregroundStyle(Theme.Palette.primaryText)
-                    Text("When a night is set, a week before, a few days before and the morning of.")
+                    Text("A week before, a few days before, and the morning of the night.")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                 }
@@ -182,7 +182,7 @@ private struct AnchorPushRow: View {
                     Text("Remind me when someone I brought is coming")
                         .font(Theme.Typography.body)
                         .foregroundStyle(Theme.Palette.primaryText)
-                    Text("A nudge when they claim a seat and you haven't — while they're new.")
+                    Text("A nudge when they claim a seat and you have not. Only while they are new.")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                 }
