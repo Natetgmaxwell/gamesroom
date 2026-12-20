@@ -2461,22 +2461,6 @@ private struct CeremonialCard: View {
     /// V0.84 C5 — local UI state for the one-line drop text field.
     @State private var memberNoteDraft: String = ""
 
-    /// Settled date and next-episode teaser on ONE caption tier,
-    /// so the header stops saying the same thing in two type sizes.
-    /// `nil` when the event has neither.
-    private var settledCaption: String? {
-        // The recap only lives for a day, so "settled 30 minutes ago"
-        // was bookkeeping. It says whose night it was instead.
-        var parts: [String] = []
-        if let hostedBy {
-            parts.append("Hosted by \(hostedBy)")
-        }
-        if let teaser = chapterLine?.nextEpisodeTeaser, !teaser.isEmpty {
-            parts.append("Next: \(teaser)")
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-
     /// V0.84 C2 — host-only. `nil` unless the host actually has a
     /// pick to make; drives whether "Make a call" renders at all.
     private var canMakeACall: Bool {
@@ -2630,22 +2614,33 @@ private struct CeremonialCard: View {
     }
 
     var body: some View {
-        // v1.2.2 S6 T7 — the card rhythm `BriefingSlot` uses (S6 T2):
-        // groups (header block, Tonight's Star, the one-line drop,
-        // the mascot foot line) sit `cardGroupGap` apart, and the
-        // lines that belong together inside the header block sit
-        // `cardLineGap` apart. The ad-hoc `20` / `6` are gone — this
-        // stack's spacing is the only gap a group boundary gets.
+        // Card rhythm: groups sit `cardGroupGap` apart; lines that
+        // belong together sit `cardLineGap` apart.
         VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-            // (1) header block — title and the settled-date / teaser
-            // caption, which read as one caption tier.
+            // (1) header — the night named as a memory.
             VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
+                // NYE — the mock's recap hero: the night named as a
+                // memory, not a record. "Last night" in gold.
                 Text(chapterLine?.title ?? event.name)
-                    .font(Theme.Typography.title)
+                    .font(Theme.Typography.display)
                     .foregroundStyle(Theme.Palette.primaryText)
 
-                if let settledCaption {
-                    Text(settledCaption)
+                HStack(spacing: Theme.Layout.cardLineGap) {
+                    if let when = NightWhen.label(playedAt: event.playedAt, now: Date()) {
+                        Text(when)
+                            .font(Theme.Typography.caption.weight(.semibold))
+                            .foregroundStyle(Theme.Palette.gold)
+                        Text("·")
+                            .font(Theme.Typography.caption)
+                            .foregroundStyle(Theme.Palette.secondaryText)
+                            .accessibilityHidden(true)
+                    }
+                    Text("\(event.playedAt, format: .dateTime.weekday().day().month())")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                }
+                if let teaser = chapterLine?.nextEpisodeTeaser, !teaser.isEmpty {
+                    Text("Next: \(teaser)")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                 }
