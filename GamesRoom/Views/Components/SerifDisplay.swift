@@ -27,11 +27,13 @@ enum SerifDisplay {
         // never reach the hairline display end.
         let opsz = min(max(size, 9), 48)
         let axes: [(String, CGFloat)] = [("opsz", opsz), ("wght", weight), ("SOFT", soft), ("WONK", 1)]
-        let variations = Dictionary(uniqueKeysWithValues: axes.map { (UIFontDescriptor.VariationKey($0.0), NSNumber(value: Double($0.1))) })
-        let descriptor = UIFontDescriptor(fontAttributes: [
-            .name: postScript,
-            .variation: variations
-        ])
-        return Font(UIFont(descriptor: descriptor, size: size))
+        var descriptor = CTFontDescriptorCreateWithNameAndSize(postScript as CFString, size)
+        for (tag, value) in axes {
+            var code: UInt32 = 0
+            for byte in tag.utf8 { code = (code << 8) | UInt32(byte) }
+            descriptor = CTFontDescriptorCreateCopyWithVariation(descriptor, code as CFNumber, value as CFNumber) ?? descriptor
+        }
+        // CTFont and UIFont are toll-free bridged.
+        return Font(CTFontCreateWithFontDescriptor(descriptor, size, nil) as UIFont)
     }
 }
