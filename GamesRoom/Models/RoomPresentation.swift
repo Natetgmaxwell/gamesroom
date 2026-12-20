@@ -36,6 +36,8 @@ enum RoomPresentation: Identifiable, Equatable {
     case createRoom
     /// NYE — the member's own stats page.
     case nerds
+    /// NYE — the ledger screen (season scores + who you've sat with).
+    case ledger
     /// NYE — the in-person invite: a QR of the invite link.
     case inviteQR(code: String)
 
@@ -57,6 +59,8 @@ enum RoomPresentation: Identifiable, Equatable {
             return "createRoom"
         case .nerds:
             return "nerds"
+        case .ledger:
+            return "ledger"
         case .inviteQR(let code):
             return "inviteQR:\(code)"
         }

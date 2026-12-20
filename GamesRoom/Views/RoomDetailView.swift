@@ -190,13 +190,6 @@ struct RoomDetailView: View {
         return event
     }
 
-    /// V0.62 — single source of truth for the caller's working hand,
-    /// derived from `workingHands` (loaded via `get_event_working_hands`,
-    /// migration 065). Replaces the old `casinoWithdrawn` derivation
-    /// from `get_my_open_withdrawal`, which returned empty on the live
-    /// DB and stranded the state machine at `.tonightEvent`. `workingHands`
-    /// is keyed by `WorkingHand.memberId: UUID`; `currentUserId` is
-    /// `UUID?`; Swift allows `UUID? == UUID` for the lookup.
     private var myWorkingHand: Int {
         workingHands.first(where: { $0.memberId == currentUserId })?.workingHand ?? 0
     }
@@ -583,6 +576,22 @@ struct RoomDetailView: View {
 
         case .inviteQR(let code):
             InviteQRSheet(code: code, roomName: liveRoom.name)
+        case .ledger:
+            NavigationStack {
+                LedgerScreen(
+                    entries: leaderboard,
+                    currentUserId: currentUserId,
+                    grid: roomService.cachedSeasonGrid(roomId: room.id, seasonId: nil),
+                    seasonSubtitle: roomService.cachedCurrentSeason(roomId: room.id).map { "Season \($0.ordinal)" },
+                    onOpenNerds: { presenting = .nerds }
+                )
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { presenting = nil }
+                    }
+                }
+            }
+            .tint(Theme.Palette.accent)
         case .nerds:
             if let me = currentUserId,
                let grid = roomService.cachedSeasonGrid(roomId: room.id, seasonId: nil) {
@@ -717,15 +726,13 @@ struct RoomDetailView: View {
                     .sectionCard(.standard)
                 }
 
-                // THE LEDGER — the season by name, then your private
-                // who-you've-sat-with grid, then Stats.
-                if !leaderboard.isEmpty {
-                    LedgerSection(
-                        entries: leaderboard,
-                        currentUserId: currentUserId,
-                        grid: roomService.cachedSeasonGrid(roomId: room.id, seasonId: nil),
-                        seasonSubtitle: roomService.cachedCurrentSeason(roomId: room.id).map { "Season \($0.ordinal)" },
-                        onOpenNerds: { presenting = .nerds }
+                // NYE — the night page ends on the mock's two compact
+                // rows; the ledger is its own screen behind them.
+                if !leaderboard.isEmpty || activeEvent != nil {
+                    NightGlance(
+                        seasonLine: ledgerSeasonLine,
+                        comingLine: ledgerComingLine,
+                        onOpenLedger: { presenting = .ledger }
                     )
                 }
             }
@@ -734,6 +741,32 @@ struct RoomDetailView: View {
         }
         .scrollEdgeEffectStyle(.hard, for: .top)
         .contentMargins(.bottom, 64, for: .scrollContent)
+    }
+
+    // MARK: - Night page's two compact ledger rows
+
+    private var ledgerSeasonLine: String {
+        let sorted = leaderboard.sorted { $0.seasonScore > $1.seasonScore }
+        if sorted.count <= 4 {
+            return sorted
+                .map { "\($0.userId == currentUserId ? "You" : $0.displayName) \(Int($0.seasonScore))" }
+                .joined(separator: " · ")
+        }
+        guard let top = sorted.first else { return "" }
+        if let me = sorted.firstIndex(where: { $0.userId == currentUserId }) {
+            return "\(top.displayName) \(Int(top.seasonScore)) · you \(me + 1) of \(sorted.count)"
+        }
+        return "\(top.displayName) \(Int(top.seasonScore))"
+    }
+
+    private var ledgerComingLine: String? {
+        guard let event = activeEvent, event.maxSeats > 0 else { return nil }
+        let claimed = roomService.cachedEventRSVPs(eventId: event.id).filter { $0.state == .claimed }
+        if claimed.isEmpty { return "\(event.maxSeats) seats · nobody in yet" }
+        let names = claimed.prefix(3).map(\.displayName).joined(separator: ", ")
+        let more = claimed.count > 3 ? " + more" : ""
+        let open = max(0, event.maxSeats - claimed.count)
+        return "\(claimed.count) of \(event.maxSeats) · \(names)\(more)" + (open > 0 ? " · \(open) open" : "")
     }
 
     // MARK: - State resolution
@@ -1450,15 +1483,6 @@ struct RoomDetailView: View {
         await roomService.loadArrivalCandidates(eventId: event.id, force: force)
     }
 
-    /// V0.85 — host-only. Routes a single candidate's button-tap
-    /// to either `forfeit_seat_deposit` or `waive_seat_deposit`
-    /// (migration 085). On failure the body-level `.alert`
-    /// (`showSeatActionError`) presents the localized message; on
-    /// success the service removes the candidate from the cached
-    /// list so the arrival card re-renders without the resolved
-    /// row. Reloads candidates + leaderboard so the public
-    /// ledger rows the forfeit path writes show up on the next
-    /// refresh.
     ///
     /// S3.7 — the two Skip buttons are one "Give it back", and
     /// both did the same thing on the server, so the reason is
@@ -1495,15 +1519,6 @@ struct RoomDetailView: View {
 
     // MARK: - Action handlers (wired to the service layer)
 
-    /// Fires `RoomService.claimSeat(eventId)` for the active
-    /// event. When the room runs the deposit escrow
-    /// (`seatDepositTrigger == .escrow`) the service routes
-    /// through `claim_seat_with_deposit` (migration 085) so the
-    /// deposit leaves the balance into escrow atomically with
-    /// the RSVP claim; otherwise the plain RSVP upsert runs. On
-    /// failure the previous state is preserved and the
-    /// body-level `.alert` (`showSeatActionError`) presents the
-    /// localized message (e.g. the 42501 balance-too-low error).
     ///
     /// S3.3 — a full night is not an error dialog: the server
     /// raises `night_full` (migration 113), the optimistic claim
@@ -1769,15 +1784,6 @@ struct RoomDetailView: View {
         }
     }
 
-    /// V0.84 C5 — whether the one-line drop prompt is visible for
-    /// this event. Driven by the local `UserDefaults` flag under
-    /// `StorageKeys.memberNotePromptDismissed(eventId:)` plus a
-    /// re-render trigger (`memberNotePromptDismissedFlip`) so
-    /// SwiftUI observes the change. The prompt is local-only:
-    /// "one tap to dismiss, no nagging, never returns until next
-    /// recap". The window itself is gated separately by
-    /// `memberNoteWindowOpen(for:)` — the per-event window here
-    /// only answers "did this member already dismiss?".
     private func memberNotePromptVisible(for eventId: UUID) -> Bool {
         _ = memberNotePromptDismissedFlip
         return UserDefaults.standard.string(

@@ -331,65 +331,17 @@ private struct NightBars: View {
 
 /// The room page's ledger: the season's scores by name, then the
 /// viewer's private "who you've sat with" grid, then a Stats row.
-struct LedgerSection: View {
-    let entries: [LeaderboardEntry]
-    let currentUserId: UUID?
-    let grid: SeasonGrid?
-    let seasonSubtitle: String?
-    let onOpenNerds: () -> Void
-    /// NYE — the compact "Coming" row on the night page: how many
-    /// seats are claimed out of the total, and the names who said yes.
-    var seatsClaimed: Int = 0
-    var seatsTotal: Int = 0
-    var comingNames: [String] = []
-
-    private var nightCount: Int { grid?.nights.count ?? 0 }
-    private var rows: [SatWithRow] {
-        guard let grid, let me = currentUserId else { return [] }
-        let members = SatWith.rows(grid: grid, viewerId: me)
-        return members.map { m in
-            SatWithRow(id: m.id, name: m.name, together: m.together, points: m.points,
-                       aheadBy: m.aheadBy, neverSat: m.neverSat)
-        }
-    }
-    private var yourPoints: Int {
-        guard let me = currentUserId else { return 0 }
-        return Int(entries.first(where: { $0.userId == me })?.seasonScore ?? 0)
-    }
-
-    /// "Alex 240 · Sam 180 · You 120" — the season by name, you last
-    /// in gold. Names only while the list is short; past four it says
-    /// the top score and how far back you are.
-    private var seasonLine: String {
-        let sorted = entries.sorted { $0.seasonScore > $1.seasonScore }
-        if sorted.count <= 4 {
-            return sorted
-                .map { "\($0.userId == currentUserId ? "You" : $0.displayName) \(Int($0.seasonScore))" }
-                .joined(separator: " · ")
-        }
-        guard let top = sorted.first else { return "" }
-        if let me = sorted.firstIndex(where: { $0.userId == currentUserId }) {
-            return "\(top.displayName) \(Int(top.seasonScore)) · you \(me + 1) of \(sorted.count)"
-        }
-        return "\(top.displayName) \(Int(top.seasonScore))"
-    }
-
-    private var comingLine: String {
-        let open = max(0, seatsTotal - seatsClaimed)
-        if seatsClaimed == 0 {
-            return "\(seatsTotal) seats · nobody in yet"
-        }
-        let names = comingNames.prefix(3).joined(separator: ", ")
-        let more = comingNames.count > 3 ? " + more" : ""
-        return "\(seatsClaimed) of \(seatsTotal) · \(names)\(more)" + (open > 0 ? " · \(open) open" : "")
-    }
+/// NYE — the two compact rows the night page ends with, the mock's
+/// "Season" and "Coming". Both open the ledger screen; the ledger
+/// itself is not dumped under the night.
+struct NightGlance: View {
+    let seasonLine: String
+    let comingLine: String?
+    let onOpenLedger: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // NYE — the mock's two compact rows: the season by name, and
-            // who is coming. One glance answers "who is winning" and
-            // "is this night going ahead" before the ledger below.
-            if let seasonSubtitle {
+            Button(action: onOpenLedger) {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("Season")
                         .font(Theme.Typography.body)
@@ -401,78 +353,117 @@ struct LedgerSection: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
-                }
-                .padding(.vertical, 13)
-                Divider().overlay(Theme.Palette.goldLine)
-            }
-            if seatsTotal > 0 {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text("Coming")
-                        .font(Theme.Typography.body)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                        .frame(width: 74, alignment: .leading)
-                    Text(comingLine)
-                        .font(Theme.Typography.body)
-                        .foregroundStyle(Theme.Palette.primaryText)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .padding(.vertical, 13)
-                Divider().overlay(Theme.Palette.goldLine)
-            }
-
-            Text("The ledger")
-                .font(Theme.Typography.display)
-                .foregroundStyle(Theme.Palette.primaryText)
-                .padding(.top, 18)
-                .padding(.bottom, 2)
-
-            ForEach(Array(entries.enumerated()), id: \.element.id) { idx, e in
-                if idx > 0 { Divider().overlay(Theme.Palette.goldLine) }
-                SeasonLedgerRow(
-                    rank: 0,
-                    name: e.displayName,
-                    points: Int(e.seasonScore),
-                    isYou: e.userId == currentUserId
-                )
-            }
-
-            if !rows.isEmpty, nightCount > 0 {
-                Text("Who you've sat with · only you see this")
-                    .font(Theme.Typography.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.secondaryText)
-                    .padding(.top, 26)
-                    .padding(.bottom, 8)
-                SatWithGrid(rows: rows, yourPoints: yourPoints, nightCount: nightCount)
-                Text("A filled dot is a night you were both there. Points are season chips; you have \(yourPoints).")
-                    .font(Theme.Typography.footnote)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
-                    .padding(.top, 10)
-            }
-
-            Divider().overlay(Theme.Palette.goldLine).padding(.top, 20)
-
-            Button(action: onOpenNerds) {
-                HStack(spacing: 12) {
-                    Text("Stats")
-                        .font(Theme.Typography.body)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                        .frame(width: 74, alignment: .leading)
-                    Text("Your numbers, night by night")
-                        .font(Theme.Typography.body)
-                        .foregroundStyle(Theme.Palette.primaryText)
-                        .multilineTextAlignment(.leading)
-                    Spacer(minLength: 6)
                     Image(systemName: "chevron.right")
                         .font(Theme.Typography.footnote.weight(.semibold))
                         .foregroundStyle(Theme.Palette.tertiaryText)
                 }
-                .padding(.vertical, 15)
+                .padding(.vertical, 13)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Text("Stats for nerds"))
+            Divider().overlay(Theme.Palette.goldLine)
+            if let comingLine {
+                Button(action: onOpenLedger) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text("Coming")
+                            .font(Theme.Typography.body)
+                            .foregroundStyle(Theme.Palette.secondaryText)
+                            .frame(width: 74, alignment: .leading)
+                        Text(comingLine)
+                            .font(Theme.Typography.body)
+                            .foregroundStyle(Theme.Palette.primaryText)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(Theme.Typography.footnote.weight(.semibold))
+                            .foregroundStyle(Theme.Palette.tertiaryText)
+                    }
+                    .padding(.vertical, 13)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The ledger screen (the mock's `ledger`): large title, the season's
+/// scores by name, the private who-you've-sat-with grid, the Stats row.
+struct LedgerScreen: View {
+    let entries: [LeaderboardEntry]
+    let currentUserId: UUID?
+    let grid: SeasonGrid?
+    let seasonSubtitle: String?
+    let onOpenNerds: () -> Void
+
+    private var nightCount: Int { grid?.nights.count ?? 0 }
+    private var rows: [SatWithRow] {
+        guard let grid, let me = currentUserId else { return [] }
+        return SatWith.rows(grid: grid, viewerId: me).map { m in
+            SatWithRow(id: m.id, name: m.name, together: m.together, points: m.points,
+                       aheadBy: m.aheadBy, neverSat: m.neverSat)
+        }
+    }
+    private var yourPoints: Int {
+        guard let me = currentUserId else { return 0 }
+        return Int(entries.first(where: { $0.userId == me })?.seasonScore ?? 0)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(entries.enumerated()), id: \.element.id) { idx, e in
+                    if idx > 0 { Divider().overlay(Theme.Palette.goldLine) }
+                    SeasonLedgerRow(
+                        rank: idx + 1,
+                        name: e.displayName,
+                        points: Int(e.seasonScore),
+                        isYou: e.userId == currentUserId
+                    )
+                }
+
+                if !rows.isEmpty, nightCount > 0 {
+                    Text("Who you've sat with · only you see this")
+                        .font(Theme.Typography.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                        .padding(.top, 26)
+                        .padding(.bottom, 8)
+                    SatWithGrid(rows: rows, yourPoints: yourPoints, nightCount: nightCount)
+                    Text("A filled dot is a night you were both there. Points are season chips; you have \(yourPoints).")
+                        .font(Theme.Typography.footnote)
+                        .foregroundStyle(Theme.Palette.tertiaryText)
+                        .padding(.top, 10)
+                }
+
+                Divider().overlay(Theme.Palette.goldLine).padding(.top, 20)
+
+                Button(action: onOpenNerds) {
+                    HStack(spacing: 12) {
+                        Text("Stats")
+                            .font(Theme.Typography.body)
+                            .foregroundStyle(Theme.Palette.secondaryText)
+                            .frame(width: 74, alignment: .leading)
+                        Text("Your numbers, night by night")
+                            .font(Theme.Typography.body)
+                            .foregroundStyle(Theme.Palette.primaryText)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 6)
+                        Image(systemName: "chevron.right")
+                            .font(Theme.Typography.footnote.weight(.semibold))
+                            .foregroundStyle(Theme.Palette.tertiaryText)
+                    }
+                    .padding(.vertical, 15)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Stats for nerds"))
+            }
+            .padding(.horizontal, Theme.Layout.edgePadding)
+            .padding(.vertical, 12)
+        }
+        .background(Theme.Palette.ink.ignoresSafeArea())
+        .navigationTitle("The ledger")
+        .navigationBarTitleDisplayMode(.large)
     }
 }

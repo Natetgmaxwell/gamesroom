@@ -433,15 +433,11 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        // S3 T4: the `member-idle` seed keeps its standings rows, so
-        // `.readStandings` renders nothing in the hero. Wait for the
-        // real Standings header (the room loads async), THEN assert the
-        // empty-state copy is absent. Asserting absence first passed
-        // vacuously on the loading screen and the swipes overshot.
-        let standings = app.staticTexts["The ledger"].firstMatch
+        // The night page renders the Season row; THE LEDGER is on its own screen.
+        let season = app.staticTexts["Season"].firstMatch
         XCTAssertTrue(
-            standings.waitForExistence(timeout: 10),
-            "Member readStandings branch never rendered — the standings section is missing."
+            season.waitForExistence(timeout: 10),
+            "The night page's Season row never rendered."
         )
         XCTAssertFalse(
             app.staticTexts["The ledger fills in after your first night."].firstMatch.exists,
@@ -574,12 +570,14 @@ final class ScreenshotSweepTests: XCTestCase {
             "CeremonialCard (.justSettled) never rendered."
         )
 
-        // Scroll the standings board (mixed green/red deltas,
-        // comeback + blowout rows) into frame under the recap.
-        let standings = app.staticTexts["The ledger"].firstMatch
+        // NYE — the ledger is its own screen: the night page ends on the
+        // Season row, which opens it.
+        let season = app.staticTexts["Season"].firstMatch
+        XCTAssertTrue(scrollUntilHittable(app, element: season), "Season row never became hittable.")
+        season.tap()
         XCTAssertTrue(
-            scrollUntilHittable(app, element: standings),
-            "Standings section never became hittable — the seeded leaderboard rows are missing."
+            app.navigationBars["The ledger"].firstMatch.waitForExistence(timeout: 10),
+            "The ledger screen never opened."
         )
 
         snap(app, "12-settled-view-with-deltas")
@@ -592,14 +590,16 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        // NYE — the Seasons section folded into the ledger. What was
-        // the "Every night" sheet is now the ledger's own grid: one row
-        // per member with a mark per season night. Assert the ledger
-        // and the SatWith header render, then snap.
-        let ledger = app.staticTexts["The ledger"].firstMatch
+        // NYE — the ledger is its own screen behind the Season row.
+        let season = app.staticTexts["Season"].firstMatch
         XCTAssertTrue(
-            scrollIntoFrame(app, element: ledger),
-            "The ledger never scrolled into view."
+            scrollIntoFrame(app, element: season),
+            "The Season row never scrolled into view."
+        )
+        season.tap()
+        XCTAssertTrue(
+            app.navigationBars["The ledger"].firstMatch.waitForExistence(timeout: 10),
+            "The ledger screen never opened."
         )
         let satWith = app.staticTexts.containing(
             NSPredicate(format: "label CONTAINS %@", "Who you've sat with")
