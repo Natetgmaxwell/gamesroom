@@ -407,17 +407,17 @@ struct RoomSettingsSheet: View {
     /// are theirs: notifications, calendar, the roster (read-only),
     /// the pack list (read-only) and Leave room. Everyone can leave
     /// a room, so the Leave row sits at the bottom for both roles.
-    // NYE — the mock's three groups: what you get told · the room · you.
+    // NYE — three groups: what you get told · the room · you. The
+    // season close and delete room are the room's, not yours.
     @ViewBuilder
     private var hubSections: some View {
         Section("What you get told") { notifAndCalendarRows }
         if isHost {
-            Section("The room") { hostRoomRows }
-            Section("You") { statusAndSeasonSections; leaveRoomSection }
+            Section("The room") { hostRoomRows; statusAndSeasonSections }
         } else {
             Section("The room") { memberNavLinkSection }
-            Section("You") { leaveRoomSection }
         }
+        Section { leaveRoomSection }
     }
 
     /// S3.5 — the caller's role in this room.
@@ -470,34 +470,9 @@ struct RoomSettingsSheet: View {
     @ViewBuilder
     private var hostRoomRows: some View {
                     NavigationLink {
-                        RoomSettingsSocialSheet(hostJournal: $hostJournal)
-                    } label: {
-                        settingsRow(
-                            icon: Theme.Icon.bubbleLeftAndBubbleRightFill,
-                            title: "House notes",
-                            detail: "Private notes for hosts"
-                        )
-                    }
-
-                    NavigationLink {
                         RoomSettingsOperationsSheet(
                             roomId: room.id,
-                            // V0.107 — the brought-by switch is host
-                            // only; the sheet itself is member-reachable
-                            // (V0.79 made the gear member-visible), so
-                            // the gate is passed down explicitly.
-                            isHost: room.userRole == .host,
-                            maxSeats: $maxSeats,
-                            memberInviteQuota: $memberInviteQuota,
-                            joinStartingBonus: $joinStartingBonus,
-                            briefing48hEnabled: $briefing48hEnabled,
-                            socialPreferencesEnabled: $socialPreferencesEnabled,
-                            showBroughtBy: $showBroughtBy,
-                            autoCloseHours: $autoCloseHours,
-                            seatDepositAmount: $seatDepositAmount,
-                            seatDepositTrigger: $seatDepositTrigger,
-                            seatDepositGraceMinutes: $seatDepositGraceMinutes,
-                            shareCode: $shareCode
+                            maxSeats: $maxSeats
                         )
                     } label: {
                         settingsRow(
@@ -535,7 +510,6 @@ struct RoomSettingsSheet: View {
                         .accessibilityIdentifier("settings-questions-link")
                     }
 
-                    packStoreLink
     }
 
     /// S3.5 — the member's links. The roster and the pack list are
@@ -545,7 +519,6 @@ struct RoomSettingsSheet: View {
     @ViewBuilder
     private var memberNavLinkSection: some View {
                 membersLink
-                packStoreLink
     }
 
     /// The roster link. Members see the list; hosts see the list plus
@@ -562,56 +535,8 @@ struct RoomSettingsSheet: View {
         }
     }
 
-    /// The pack list and how-tos. Read-only for a member.
-    private var packStoreLink: some View {
-        NavigationLink {
-            PackStoreView(roomId: room.id)
-                .environmentObject(roomService)
-        } label: {
-            settingsRow(
-                icon: Theme.Icon.infoCircle,
-                title: "Pack store",
-                detail: "Browse packs, how-to guides, installed state"
-            )
-        }
-    }
-
     @ViewBuilder
     private var statusAndSeasonSections: some View {
-                // V0.81 — autosave status row.
-                Group {
-                    HStack {
-                        switch writeStatus.state {
-                        case .idle:
-                            Text("Edits save automatically")
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.secondaryText)
-                        case .saving:
-                            ProgressView()
-                                .controlSize(.small)
-                                .tint(Theme.Palette.accent)
-                            Text("Saving…")
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.secondaryText)
-                        case .saved:
-                            Image(systemName: Theme.Icon.checkmarkCircleFill)
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.accent)
-                            Text("Saved")
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.secondaryText)
-                        case .failed(_, let message):
-                            Image(systemName: Theme.Icon.exclamationmarkTriangleFill)
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(.red.opacity(0.85))
-                            Text(message)
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(.red.opacity(0.85))
-                        }
-                        Spacer()
-                    }
-                }
-
                 // W1.5 — host-only season-close CTA. Hidden once the
                 // current season has ended (the awards card owns
                 // that state on the room page).
@@ -1030,287 +955,30 @@ struct RoomSettingsSocialSheet: View {
 /// NavigationLink in the member-visible section.
 struct RoomSettingsOperationsSheet: View {
     let roomId: UUID
-    /// V0.107 — the brought-by switch is host only (spec §3). The
-    /// sheet is member-reachable, so the hub passes the resolved role
-    /// down rather than the sub-sheet reading it back off the room.
-    let isHost: Bool
     @Binding var maxSeats: Int
-    @Binding var memberInviteQuota: Int
-    @Binding var joinStartingBonus: Int
-    @Binding var briefing48hEnabled: Bool
-    @Binding var socialPreferencesEnabled: Bool
-    /// V0.107 — hoisted to the hub so its autosave write rides the
-    /// same debounce as every other field.
-    @Binding var showBroughtBy: Bool
-    @Binding var autoCloseHours: Int
-    @Binding var seatDepositAmount: Int
-    @Binding var seatDepositTrigger: SeatDepositTrigger
-    @Binding var seatDepositGraceMinutes: Int
-    @Binding var shareCode: String?
 
     @EnvironmentObject private var roomService: RoomService
 
-    @State private var enabledPackSlugs: Set<String> = []
-    @State private var packsLoaded: Bool = false
-    /// D9 — the invite-code mint reports next to its own button. It used to
-    /// write the hub's settings status row, which is a section away and
-    /// behind this sub-sheet, so a failure looked like nothing happening.
-    @State private var shareState: WriteState = .idle
-
-    // V0.9 Wave 2 Slice 2.1 - the pack the user tapped to view the
-    // how-to body. nil = no detail sheet presented.
-    @State private var packDetailType: (any PackDefinition.Type)?
-
-    init(
-        roomId: UUID = UUID(),
-        isHost: Bool = false,
-        maxSeats: Binding<Int>,
-        memberInviteQuota: Binding<Int>,
-        joinStartingBonus: Binding<Int>,
-        briefing48hEnabled: Binding<Bool>,
-        socialPreferencesEnabled: Binding<Bool>,
-        showBroughtBy: Binding<Bool>,
-        autoCloseHours: Binding<Int>,
-        seatDepositAmount: Binding<Int>,
-        seatDepositTrigger: Binding<SeatDepositTrigger>,
-        seatDepositGraceMinutes: Binding<Int>,
-        shareCode: Binding<String?>
-    ) {
-        self.roomId = roomId
-        self.isHost = isHost
-        _maxSeats = maxSeats
-        _memberInviteQuota = memberInviteQuota
-        _joinStartingBonus = joinStartingBonus
-        _briefing48hEnabled = briefing48hEnabled
-        _socialPreferencesEnabled = socialPreferencesEnabled
-        _showBroughtBy = showBroughtBy
-        _autoCloseHours = autoCloseHours
-        _seatDepositAmount = seatDepositAmount
-        _seatDepositTrigger = seatDepositTrigger
-        _seatDepositGraceMinutes = seatDepositGraceMinutes
-        _shareCode = shareCode
-    }
-
     var body: some View {
         Form {
-            Section("Operations") {
-                Stepper("Max seats: \(maxSeats)", value: $maxSeats, in: 2...20)
-                Stepper("Invite quota: \(memberInviteQuota)", value: $memberInviteQuota, in: 0...20)
-                Stepper("Starting bonus: \(joinStartingBonus) pts", value: $joinStartingBonus, in: 0...1000, step: 50)
-                // V0.83 — auto-close window. The lazy close stamps
-                // settled_at on an un-finalized event this many hours
-                // after played_at. Bounded 1...72 server-side.
-                Stepper("Auto-close event after: \(autoCloseHours)h", value: $autoCloseHours, in: 1...72)
-            }
-
-            // V0.85 — seat deposit settings (migration 085). The
-            // deposit reframes the tax: it leaves the balance at
-            // claim and returns on the member's "I'm here" tap.
-            // The four values ride the autosave wire identical to
-            // autoCloseHours (each edit restarts the V0.81 600ms
-            // debounce inside the saver). `amount` is 0...1000
-            // server-side, `grace` is 0...120; the picker raw
-            // values match the migration's CHECK constraint
-            // members exactly so the RPC never rejects the write.
             Section {
-                Stepper(
-                    "Seat deposit: \(seatDepositAmount) pts",
-                    value: $seatDepositAmount, in: 0...1000, step: 50
-                )
-                Picker("Deposits", selection: $seatDepositTrigger) {
-                    ForEach(SeatDepositTrigger.allCases, id: \.self) { t in
-                        Text(t.displayName).tag(t)
-                    }
-                }
-                Stepper(
-                    "Grace window: \(seatDepositGraceMinutes) min",
-                    value: $seatDepositGraceMinutes, in: 0...120
-                )
-            } header: {
-                Text("Seat deposit")
-            } footer: {
-                Text("Escrow holds each member's deposit from claim until they tap I'm here. A no-show is yours to call at session start. Forfeit it and the deposit is gone, or hand it back.")
-            }
-
-            Section("Features") {
-                Toggle("Mid-week reminder push", isOn: $briefing48hEnabled)
-                Toggle("Members can set preferences", isOn: $socialPreferencesEnabled)
-            }
-
-            // V0.107 — who brought newcomers. Its own section so the
-            // footer reads as this switch's caption and not the two
-            // feature toggles' (spec §3: beside the social-preferences
-            // switch). Off hides the anchor and first-night text on
-            // every surface in this room (A7); `cachedShowBroughtBy`
-            // is the single gate those surfaces read.
-            if isHost {
-                Section {
-                    Toggle("Show who brought newcomers", isOn: $showBroughtBy)
-                        .accessibilityIdentifier("show-brought-by-toggle")
-                } footer: {
-                    Text("Shows \"with Alex\" under a newcomer's name so the room knows who they came with.")
-                }
-            }
-
-            Section {
-                ForEach(Array(PackRegistry.shared.allPacks.enumerated()), id: \.offset) { _, pack in
-                    Toggle(isOn: Binding(
-                        get: { enabledPackSlugs.contains(pack.slug) },
-                        set: { isOn in
-                            Task { await togglePack(pack.slug, isOn: isOn) }
-                        }
-                    )) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(pack.displayName)
-                                .font(Theme.Typography.body)
-                                .foregroundStyle(Theme.Palette.primaryText)
-                            Text(pack.scoringType.displayLabel)
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.secondaryText)
-                        }
-                    }
-                    // V0.9 Wave 2 Slice 2.1 - drill into the how-to
-                    // body. The button is rendered as a swipeAction-style
-                    // disclosure at the row's trailing edge.
-                    Button {
-                        packDetailType = pack
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: Theme.Icon.infoCircle)
-                                .accessibilityHidden(true)
-                            Text("How to play")
-                        }
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.accent)
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.leading, 4)
-                }
-            } header: {
-                Text("Packs")
-            } footer: {
-                Text("Toggles which game packs are available in this room. All packs ship pre-installed.")
-            }
-
-            Section {
-                HStack {
-                    if shareState.isBusy {
-                        ProgressView()
-                            .tint(Theme.Palette.accent)
-                        Text("Generating…")
-                            .font(Theme.Typography.body)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                    } else if let shareCode {
-                        Text(shareCode)
-                            .font(Theme.Typography.titleMono)
+                Stepper(value: $maxSeats, in: 2...20) {
+                    HStack {
+                        Text("Seats at the table")
+                        Spacer()
+                        Text("\(maxSeats)")
+                            .font(Theme.Typography.monoSemibold)
                             .foregroundStyle(Theme.Palette.primaryText)
-                            .tracking(2)
-                    } else {
-                        Text("Tap to mint a fresh code")
-                            .font(Theme.Typography.body)
-                            .foregroundStyle(Theme.Palette.secondaryText)
                     }
-                    Spacer()
-                    Button {
-                        Task { await mintShareCode() }
-                    } label: {
-                        Image(systemName: shareCode == nil ? Theme.Icon.plusCircle : Theme.Icon.arrowClockwise)
-                            .foregroundStyle(Theme.Palette.accent)
-                    }
-                    .disabled(shareState.isBusy)
-                    .accessibilityLabel(Text("Generate fresh join code"))
                 }
-                // D9 — the failure renders under the button that caused it.
-                if let shareError = shareState.failureMessage {
-                    Text(shareError)
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(.red.opacity(0.85))
-                }
-            } header: {
-                Text("Invite code")
             } footer: {
-                Text("Share the six-character code with a friend. Codes are one-use; mint a fresh one for each new member.")
+                Text("How many chairs are round the table. Everyone who taps I'm in takes one.")
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Theme.Palette.background)
-        .navigationTitle("Operations")
+        .background(Theme.Palette.ink)
+        .navigationTitle("The night")
         .navigationBarTitleDisplayMode(.inline)
-        .alert(
-            "Couldn't update packs",
-            isPresented: Binding(
-                get: { toggleError != nil },
-                set: { if !$0 { toggleError = nil } }
-            )
-        ) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(toggleError ?? "")
-        }
-        .task {
-            guard !packsLoaded else { return }
-            let slugs = await roomService.loadRoomPacks(roomId: roomId)
-            enabledPackSlugs = slugs.isEmpty
-                ? Set(PackRegistry.shared.allPacks.map { $0.slug })
-                : Set(slugs)
-            packsLoaded = true
-        }
-        // V0.9 Wave 2 Slice 2.1 - pack how-to body.
-        .sheet(item: Binding<AnyPackType?>(
-            get: { packDetailType.map(AnyPackType.init) },
-            set: { packDetailType = $0?.type }
-        )) { wrapped in
-            PackDetailView(
-                pack: wrapped.type,
-                onDismiss: { packDetailType = nil }
-            )
-        }
-    }
-
-    /// Toggle a pack on/off for this room. Persists immediately via
-    /// `RoomService.updateRoomPacks` so the change is durable even if
-    /// the host navigates away without hitting Save.
-    /// V0.98 — failures surface instead of silently reverting (the
-    /// created_by-guard bug class failed invisibly here for weeks).
-    @State private var toggleError: String?
-
-    private func togglePack(_ slug: String, isOn: Bool) async {
-        if isOn {
-            enabledPackSlugs.insert(slug)
-        } else {
-            enabledPackSlugs.remove(slug)
-        }
-        let slugs = PackRegistry.shared.allPacks
-            .map { $0.slug }
-            .filter { enabledPackSlugs.contains($0) }
-        do {
-            try await roomService.updateRoomPacks(roomId: roomId, slugs: slugs)
-            toggleError = nil
-        } catch {
-            // Revert the local toggle on failure — and TELL the host
-            // (silent revert looked like "settings don't save").
-            if isOn {
-                enabledPackSlugs.remove(slug)
-            } else {
-                enabledPackSlugs.insert(slug)
-            }
-            toggleError = (error as NSError).localizedDescription
-        }
-    }
-
-    /// Mints a fresh six-character join code via
-    /// `RoomService.generateJoinCode(roomId:)` and writes it to the hoisted
-    /// binding the invite-code row renders. The outcome stays local so a
-    /// failure lands under this button and not in the hub's status row (D9).
-    private func mintShareCode() async {
-        guard !shareState.isBusy else { return }
-        shareState = shareState.reduce(.begin(.shareCode))
-        do {
-            shareCode = try await roomService.generateJoinCode(roomId: roomId)
-            shareState = shareState.reduce(.succeed(at: Date()))
-        } catch {
-            shareState = shareState.reduce(.fail(.shareCode, (error as NSError).localizedDescription))
-        }
     }
 }
 
