@@ -137,7 +137,7 @@ func runS1Tests(_ runner: TestRunner) {
         ))
         runner.assertEqual(plan.primary, NightAction.settleNight)
         runner.assertEqual(plan.secondaries, [NightAction.typeCount])
-        runner.assertEqual(NightPlan.settleEarlyWarning(names: ["Sam", "Jo"]), "Sam and Jo haven't cashed out. Settle the night anyway?")
+        runner.assertEqual(NightPlan.settleEarlyWarning(names: ["Sam", "Jo"]), "Sam and Jo haven't cashed out.")
     }
 
     runner.run("S1.3: everyone cashed out means the host settles") {
@@ -154,8 +154,8 @@ func runS1Tests(_ runner: TestRunner) {
     }
 
     runner.run("S1.3: settling early names who has not cashed out") {
-        runner.assertEqual(NightPlan.settleEarlyWarning(names: ["Sam"]), "Sam hasn't cashed out. Settle the night anyway?")
-        runner.assertEqual(NightPlan.settleEarlyWarning(names: ["Sam", "Jo"]), "Sam and Jo haven't cashed out. Settle the night anyway?")
+        runner.assertEqual(NightPlan.settleEarlyWarning(names: ["Sam"]), "Sam hasn't cashed out.")
+        runner.assertEqual(NightPlan.settleEarlyWarning(names: ["Sam", "Jo"]), "Sam and Jo haven't cashed out.")
     }
 
     runner.run("S1.3: the host plans the next night once the night is settled") {

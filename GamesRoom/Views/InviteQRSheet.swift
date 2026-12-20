@@ -62,7 +62,7 @@ struct InviteQRSheet: View {
 
                 Text("Each code lets one person in.")
                     .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.secondaryText)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Theme.Layout.edgePadding)

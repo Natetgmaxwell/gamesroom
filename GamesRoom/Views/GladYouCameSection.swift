@@ -184,7 +184,7 @@ struct GladYouCameSheet: View {
                             row(seat)
                         }
                     } footer: {
-                        Text("Only they'll see it.")
+                        Text("Only the people you pick see this.")
                             .font(Theme.Typography.caption)
                             .foregroundStyle(Theme.Palette.secondaryText)
                     }

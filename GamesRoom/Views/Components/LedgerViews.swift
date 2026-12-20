@@ -86,7 +86,7 @@ struct SatWithGrid: View {
                 }
                 Text("Points")
                     .font(Theme.Typography.monoFootnote)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.labelText)
                     .frame(width: 84, alignment: .trailing)
             }
             .padding(.bottom, 6)

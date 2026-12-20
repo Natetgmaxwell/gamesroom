@@ -67,9 +67,9 @@ enum GladYouCame {
     /// The batched sentence, exactly as the push and the recap say it:
     ///
     ///     1  "Connor was glad you came."
-    ///     2  "Connor and Sam were glad you came."
-    ///     3  "Connor, Sam and Jo were glad you came."
-    ///     4+ "Connor, Sam and 2 others were glad you came."
+    ///     2  "Connor and Sam are glad you came."
+    ///     3  "Connor, Sam and Jo are glad you came."
+    ///     4+ "Connor, Sam and 2 others are glad you came."
     ///
     /// nil for no senders. Names are used in the order given (the
     /// server's send order), blanks are dropped.
@@ -83,10 +83,10 @@ enum GladYouCame {
         case 1:
             return "\(names[0]) was glad you came."
         case 2...namedBeforeFolding:
-            return "\(NameList.joined(names)) were glad you came."
+            return "\(NameList.joined(names)) are glad you came."
         default:
             let rest = names.count - 2
-            return "\(names[0]), \(names[1]) and \(rest) \(rest == 1 ? "other" : "others") were glad you came."
+            return "\(names[0]), \(names[1]) and \(rest) \(rest == 1 ? "other" : "others") are glad you came."
         }
     }
 

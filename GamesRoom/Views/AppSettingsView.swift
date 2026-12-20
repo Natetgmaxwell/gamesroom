@@ -139,12 +139,12 @@ struct AppSettingsView: View {
             Text(network.title)
                 .font(Theme.Typography.body)
                 .foregroundStyle(Theme.Palette.primaryText)
-            TextField(network.hint, text: Binding(
+            TextField(network.title, text: Binding(
                 get: { links[network] ?? "" },
                 set: { links[network] = $0 }
-            ))
+            ), prompt: Text(network.hint).foregroundStyle(Theme.Palette.labelText))
             .font(Theme.Typography.body)
-            .foregroundStyle(Theme.Palette.secondaryText)
+            .foregroundStyle(Theme.Palette.primaryText)
             .keyboardType(.URL)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()

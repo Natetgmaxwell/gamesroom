@@ -166,13 +166,13 @@ struct TableAroundView: View {
             VStack(spacing: Theme.Layout.cardLineGap) {
                 Image(systemName: Theme.Icon.chair)
                     .font(Theme.Typography.body)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.secondaryText)
                     .frame(width: 42, height: 42)
                     .background(Circle().stroke(Theme.Palette.hairline, lineWidth: 0.5))
                     .accessibilityHidden(true)
                 Text("Open")
                     .font(Theme.Typography.footnote)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.labelText)
             }
             .accessibilityElement()
             .accessibilityLabel(Text("open seat"))

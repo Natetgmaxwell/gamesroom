@@ -42,7 +42,7 @@ struct RoomCard: View {
                         seatDots
                         Text(seatLine)
                             .font(Theme.Typography.footnote)
-                            .foregroundStyle(Theme.Palette.tertiaryText)
+                            .foregroundStyle(Theme.Palette.secondaryText)
                     }
                     .padding(.top, 2)
                 }
@@ -77,14 +77,14 @@ struct RoomCard: View {
         .accessibilityHidden(true)
     }
 
-    /// "4 of 6 sitting in" — or just "4 sitting in" when the night
+    /// "4 of 6 in" — the same three words the night page's Coming row
     /// has more people than seats booked.
     private var seatLine: String {
         let total = seats.count
         guard total > 0 else { return "" }
         if total == taken {
-            return taken == 1 ? "1 seat, taken" : "Full · \(taken) sitting in"
+            return taken == 1 ? "1 seat, taken" : "Full · \(taken) in"
         }
-        return "\(taken) of \(total) sitting in"
+        return "\(taken) of \(total) in"
     }
 }

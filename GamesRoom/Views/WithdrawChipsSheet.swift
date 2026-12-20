@@ -145,7 +145,7 @@ struct WithdrawChipsSheet: View {
 
                 Text("Nothing is spent. At the end, the camera counts what you bring back. You keep what you started with, plus what you won.")
                     .font(Theme.Typography.footnote)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.secondaryText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 14)

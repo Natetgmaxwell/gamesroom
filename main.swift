@@ -4807,9 +4807,8 @@ runner.run("V0.106 anonymity: get_question_box_state shape has no author id, ask
     let turn = try decoder.decode(QuestionTurn.self, from: Data(json.utf8))
     runner.assertNil(turn.askedBy)
     runner.assertTrue(turn.isReader)
-    runner.assertEqual(turn.answerFirstLine, "Pick who answers first, maybe Alex?")
+    runner.assertEqual(turn.answerFirstLine, "Alex answers first.")
     runner.assertEqual(QuestionTurn.ritualLine, "Question from the box:")
-    // The member-facing RPC contract must not carry any author identifier.
     let keys = Set(Mirror(reflecting: turn).children.compactMap(\.label))
     runner.assertFalse(keys.contains("authorId"), "QuestionTurn must not model author_id")
     runner.assertFalse(json.contains("author_id"))
@@ -4915,14 +4914,14 @@ runner.run("BroughtBy.caption joins all three parts in order") {
     runner.assertEqual(
         BroughtBy.caption(anchorName: "Alex", firstNight: true,
                           currentlyInto: "bouldering", enabled: true),
-        "with Alex · first night · into bouldering")
+        "Invited by Alex · first night · into bouldering")
 }
 
 runner.run("BroughtBy.caption anchor only") {
     runner.assertEqual(
         BroughtBy.caption(anchorName: "Alex", firstNight: false,
                           currentlyInto: nil, enabled: true),
-        "with Alex")
+        "Invited by Alex")
 }
 
 runner.run("BroughtBy.caption first night only (no inviter)") {
@@ -4959,7 +4958,7 @@ runner.run("BroughtBy.caption never doubles a member's own into prefix") {
     runner.assertEqual(
         BroughtBy.caption(anchorName: "Alex", firstNight: false,
                           currentlyInto: "  into bouldering ", enabled: true),
-        "with Alex · into bouldering")
+        "Invited by Alex · into bouldering")
 }
 
 runner.run("BroughtBy.caption drops a separator with its part") {
@@ -4967,7 +4966,7 @@ runner.run("BroughtBy.caption drops a separator with its part") {
     runner.assertEqual(
         BroughtBy.caption(anchorName: "Alex", firstNight: false,
                           currentlyInto: "bouldering", enabled: true),
-        "with Alex · into bouldering")
+        "Invited by Alex · into bouldering")
     // No anchor (inviter gone): first night carries the line alone.
     runner.assertEqual(
         BroughtBy.caption(anchorName: nil, firstNight: true,
@@ -4990,7 +4989,7 @@ runner.run("BroughtBy.seatLabel appends the anchor behind a name") {
 runner.run("BroughtBy.viaLabel names the inviter under a pending invite") {
     runner.assertEqual(
         BroughtBy.viaLabel(anchorName: "Alex", enabled: true),
-        "via Alex")
+        "Invited by Alex")
     runner.assertEqual(
         BroughtBy.viaLabel(anchorName: nil, enabled: true),
         nil)

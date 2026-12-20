@@ -176,12 +176,12 @@ struct QuestionTurn: Identifiable, Codable, Hashable {
         case answerFirstDisplayName = "answer_first_display_name"
     }
 
-    /// Ritual opener above the question (spec §1.4 / §1.5).
+    /// Not drawn; the card's top-right line says it.
     static let ritualLine = "Question from the box:"
 
     var answerFirstLine: String? {
         guard let name = answerFirstDisplayName, !name.isEmpty else { return nil }
-        return "Pick who answers first, maybe \(name)?"
+        return "\(name) answers first."
     }
 }
 

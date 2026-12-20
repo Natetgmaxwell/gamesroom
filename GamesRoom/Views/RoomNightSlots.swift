@@ -106,7 +106,7 @@ struct TonightBoard: View {
             if row.typed {
                 Text("typed")
                     .font(Theme.Typography.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.secondaryText)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
                     .background(Capsule().stroke(Theme.Palette.hairline, lineWidth: 0.5))
@@ -125,7 +125,7 @@ struct TonightBoard: View {
             case .noChips:
                 Text("No chips yet")
                     .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.secondaryText)
             }
         }
         .padding(.vertical, 8)

@@ -304,7 +304,7 @@ struct TonightStarSection: View {
     var onMakeACall: (() -> Void)?
 
     var body: some View {
-        // NYE — the mock's star block: a gold eyebrow, the name in
+        // NYE — the mock's star block: gold eyebrow, the name in
         // serif (a person, not a row), the quote under it. Hairline on
         // top separates it from the hero.
         VStack(alignment: .leading, spacing: 0) {
@@ -392,7 +392,7 @@ struct MemberNotePromptSection: View {
                 "",
                 text: $draft,
                 prompt: Text("One line for the host")
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.secondaryText)
             )
             .textFieldStyle(.plain)
             .font(Theme.Typography.caption)

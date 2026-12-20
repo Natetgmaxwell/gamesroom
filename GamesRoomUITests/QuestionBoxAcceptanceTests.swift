@@ -92,7 +92,7 @@ final class QuestionBoxAcceptanceTests: XCTestCase {
         // Opener: this device's user is the host, so the reader card is theirs.
         let title = app.staticTexts["reader-card-title"]
         XCTAssertTrue(title.waitForExistence(timeout: 10), "Host must get the opener at start time")
-        XCTAssertTrue(app.staticTexts["Question from the box:"].exists, "Ritual opener line missing")
+        XCTAssertTrue(app.staticTexts["from the box"].exists, "Source line missing")
         XCTAssertTrue(app.staticTexts["reader-card-question"].exists)
         app.buttons["reader-card-done"].tap()
         XCTAssertTrue(title.waitForNonExistence(timeout: 5), "Done must close the reader card")

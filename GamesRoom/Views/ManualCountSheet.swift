@@ -159,7 +159,7 @@ struct ManualCountSheet: View {
 
                 Text("They check the number and tap once. Then it goes in the book.")
                     .font(Theme.Typography.footnote)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .foregroundStyle(Theme.Palette.secondaryText)
                     .multilineTextAlignment(.center)
                     .padding(.top, 14)
             }
@@ -251,7 +251,7 @@ struct ManualCountSheet: View {
 
             Text("The host typed this count because the camera could not read it. The book marks it as typed.")
                 .font(Theme.Typography.footnote)
-                .foregroundStyle(Theme.Palette.tertiaryText)
+                .foregroundStyle(Theme.Palette.secondaryText)
                 .multilineTextAlignment(.center)
                 .padding(.top, 14)
         }

@@ -35,7 +35,7 @@ struct JoinRoomSheet: View {
                     Text(isRedeeming ? "Opening the room…" : "Your invite code")
                         .font(Theme.Typography.title)
                         .foregroundStyle(Theme.Palette.primaryText)
-                    Text("Six characters from the person who invited you.")
+                    Text("Type the six characters from your invite.")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                         .multilineTextAlignment(.center)

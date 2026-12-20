@@ -94,7 +94,7 @@ struct MemberProfileSheet: View {
                 if member.links.isEmpty {
                     Text("No links yet. Ask them.")
                         .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.tertiaryText)
+                        .foregroundStyle(Theme.Palette.secondaryText)
                         .padding(.top, 8)
                 }
 

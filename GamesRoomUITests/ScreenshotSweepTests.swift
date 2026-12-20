@@ -365,7 +365,7 @@ final class ScreenshotSweepTests: XCTestCase {
         // The recipient's line, quietly, under Tonight's Star.
         let received = app.staticTexts["glad-received"].firstMatch
         XCTAssertTrue(received.waitForExistence(timeout: 5), "The recipient's glad line never rendered.")
-        XCTAssertEqual(received.label, "Alex and Sam were glad you came.")
+        XCTAssertEqual(received.label, "Alex and Sam are glad you came.")
         XCTAssertTrue(scrollIntoFrame(app, element: received))
         snap(app, "06b-glad-you-came-line")
 
@@ -473,7 +473,7 @@ final class ScreenshotSweepTests: XCTestCase {
         settle.tap()
 
         XCTAssertTrue(
-            app.staticTexts["Sam hasn't cashed out. Settle the night anyway?"].firstMatch.waitForExistence(timeout: 5),
+            app.staticTexts["Sam hasn't cashed out."].firstMatch.waitForExistence(timeout: 5),
             "Settling early did not warn about Sam."
         )
         XCTAssertTrue(
@@ -502,7 +502,7 @@ final class ScreenshotSweepTests: XCTestCase {
             "Reader card never presented — the host opener turn did not fire."
         )
         XCTAssertTrue(
-            app.staticTexts["Question from the box:"].firstMatch.exists,
+            app.staticTexts["from the box"].firstMatch.exists,
             "Ritual opener line missing on the reader card."
         )
         // 118: the table never sees a depth label. The opener is light and
@@ -775,7 +775,7 @@ final class ScreenshotSweepTests: XCTestCase {
             "Tapping Sam's claimed seat did not open the seat popover (S6 T4)."
         )
         XCTAssertTrue(
-            popoverCaption.label.contains("with Alex"),
+            popoverCaption.label.contains("Invited by Alex"),
             "Seat popover lost the anchor: got '\(popoverCaption.label)'."
         )
         XCTAssertTrue(
@@ -804,7 +804,7 @@ final class ScreenshotSweepTests: XCTestCase {
             app.staticTexts["Pending invites"].firstMatch.waitForExistence(timeout: 10),
             "Pending invites never rendered."
         )
-        let via = app.staticTexts["via Alex"].firstMatch
+        let via = app.staticTexts["Invited by Alex"].firstMatch
         XCTAssertTrue(via.waitForExistence(timeout: 5), "Pending invite missing via Alex.")
 
         _ = scrollIntoFrame(app, element: via)

@@ -244,7 +244,7 @@ struct MemberRosterReadOnly: View {
                         } label: {
                             Text("Remove")
                                 .font(Theme.Typography.caption.weight(.semibold))
-                                .foregroundStyle(Theme.Palette.accent)
+                                .foregroundStyle(Theme.Palette.labelText)
                         }
                         .buttonStyle(.plain)
                     }
@@ -349,9 +349,13 @@ struct MemberRosterReadOnly: View {
                 Text(member.displayName)
                     .font(Theme.Typography.body.weight(.semibold))
                     .foregroundStyle(Theme.Palette.primaryText)
-                Text(member.role == .host ? "Host" : "Member")
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
+                // The host is the one role worth a line; "Member" on
+                // every other row said nothing.
+                if member.role == .host {
+                    Text("Host")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                }
             }
             Spacer(minLength: 8)
         }

@@ -72,15 +72,6 @@ struct QuestionReaderCard: View {
 
             Spacer(minLength: 0)
 
-            // The ritual line stays (the acceptance tests pin it);
-            // it now sits as a quiet eyebrow above the question.
-            Text(QuestionTurn.ritualLine)
-                .font(Theme.Typography.footnote.weight(.semibold))
-                .textCase(.uppercase)
-                .tracking(1.2)
-                .foregroundStyle(Theme.Palette.secondaryText)
-                .padding(.bottom, 10)
-
             Text(turn.questionText)
                 .font(SerifDisplay.font(30, weight: 560))
                 .lineSpacing(4)
@@ -101,10 +92,10 @@ struct QuestionReaderCard: View {
             HStack {
                 Text("Phones face down")
                 Spacer()
-                Text("this one's the table's")
+                Text("This one's the table's")
             }
             .font(Theme.Typography.footnote)
-            .foregroundStyle(Theme.Palette.tertiaryText)
+            .foregroundStyle(Theme.Palette.secondaryText)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

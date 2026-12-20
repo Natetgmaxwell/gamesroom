@@ -194,7 +194,7 @@ struct BriefingSlot: View {
                         Button(action: onEdit) {
                             Text("Edit")
                                 .font(Theme.Typography.caption.weight(.semibold))
-                                .foregroundStyle(Theme.Palette.accent)
+                                .foregroundStyle(Theme.Palette.labelText)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(Text("Edit details"))

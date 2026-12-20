@@ -54,7 +54,7 @@ enum BroughtBy {
 
         var parts: [String] = []
         if let anchor = nonEmpty(anchorName) {
-            parts.append("with \(anchor)")
+            parts.append("Invited by \(anchor)")
         }
         if firstNight {
             parts.append("first night")
@@ -80,7 +80,7 @@ enum BroughtBy {
     /// rather than rendering an empty one.
     static func viaLabel(anchorName: String?, enabled: Bool) -> String? {
         guard enabled, let anchor = nonEmpty(anchorName) else { return nil }
-        return "via \(anchor)"
+        return "Invited by \(anchor)"
     }
 
     // MARK: - First night

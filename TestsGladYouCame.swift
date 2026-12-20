@@ -38,10 +38,10 @@ func runGladYouCameTests(_ runner: TestRunner) {
         let table: [([String], String?)] = [
             ([], nil),
             (["Connor"], "Connor was glad you came."),
-            (["Connor", "Sam"], "Connor and Sam were glad you came."),
-            (["Connor", "Sam", "Jo"], "Connor, Sam and Jo were glad you came."),
-            (["Connor", "Sam", "Jo", "Max"], "Connor, Sam and 2 others were glad you came."),
-            (["Connor", "Sam", "Jo", "Max", "Ali"], "Connor, Sam and 3 others were glad you came."),
+            (["Connor", "Sam"], "Connor and Sam are glad you came."),
+            (["Connor", "Sam", "Jo"], "Connor, Sam and Jo are glad you came."),
+            (["Connor", "Sam", "Jo", "Max"], "Connor, Sam and 2 others are glad you came."),
+            (["Connor", "Sam", "Jo", "Max", "Ali"], "Connor, Sam and 3 others are glad you came."),
         ]
         for (input, expected) in table {
             eq(GladYouCame.line(senderNames: input), expected, "\(input)")
@@ -169,7 +169,7 @@ func runGladYouCameTests(_ runner: TestRunner) {
         ]
         runner.assertEqual(
             GladYouCame.receivedLine(notes: notes, eventId: event, viewerId: me, names: names),
-            "Connor and Sam were glad you came."
+            "Connor and Sam are glad you came."
         )
         // Jo sees only the row addressed to Jo; a third party sees nothing.
         runner.assertEqual(

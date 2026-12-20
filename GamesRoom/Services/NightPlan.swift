@@ -162,7 +162,7 @@ struct NightPlan: Equatable {
     static func settleEarlyWarning(names: [String]) -> String {
         let who = NameList.joined(names)
         let verb = names.count == 1 ? "hasn't" : "haven't"
-        return "\(who) \(verb) cashed out. Settle the night anyway?"
+        return "\(who) \(verb) cashed out."
     }
 }
 

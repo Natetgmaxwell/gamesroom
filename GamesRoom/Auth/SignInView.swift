@@ -44,9 +44,9 @@ struct SignInView: View {
                     .padding(.bottom, 26)
 
                 Text(inviteCode == nil
-                     ? "A games room for people you actually know"
+                     ? "A games room for people you know"
                      : "You're invited to a games night")
-                    .font(.system(size: 32, weight: .regular, design: .serif))
+                    .font(SerifDisplay.font(32, weight: 560))
                     .foregroundStyle(Theme.Palette.primaryText)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 28)
