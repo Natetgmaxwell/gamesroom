@@ -133,15 +133,14 @@ struct InviteSheet: View {
                     .accessibilityIdentifier("invite-code")
 
                 HStack(spacing: 10) {
-                    Button {
-                        ShareLink(item: InviteLink.webURL(code: c),
-                                  subject: Text("Join \(room.name)"),
-                                  message: Text(InviteLink.message(code: c, roomName: room.name))) {
-                            Text("Share")
-                        }
-                        .buttonStyle(GhostButtonStyle())
-                        .accessibilityIdentifier("invite-share-code")
+                    ShareLink(item: InviteLink.webURL(code: c),
+                              subject: Text("Join \(room.name)"),
+                              message: Text(InviteLink.message(code: c, roomName: room.name))) {
+                        Text("Share")
+                            .frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(GhostButtonStyle())
+                    .accessibilityIdentifier("invite-share-code")
                     Button {
                         UIPasteboard.general.string = c
                     } label: {
