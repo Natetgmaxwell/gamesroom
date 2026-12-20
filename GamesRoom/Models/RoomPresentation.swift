@@ -32,6 +32,9 @@ enum RoomPresentation: Identifiable, Equatable {
     case withdraw(Event)
     /// Vision chip scan: the cash-out.
     case settleScan(Event)
+    /// NYE — the host types a count by hand when the camera can't
+    /// read a stack. `memberId` nil = pick from the night's players.
+    case manualCount(Event, memberId: UUID?)
     /// Inline "+" on the room switcher.
     case createRoom
     /// NYE — the member's own stats page.
@@ -55,6 +58,8 @@ enum RoomPresentation: Identifiable, Equatable {
             return "withdraw:\(event.id.uuidString)"
         case .settleScan(let event):
             return "settleScan:\(event.id.uuidString)"
+        case .manualCount(let event, let memberId):
+            return "manualCount:\(event.id.uuidString):\(memberId?.uuidString ?? "pick")"
         case .createRoom:
             return "createRoom"
         case .nerds:

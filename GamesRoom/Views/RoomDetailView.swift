@@ -550,6 +550,15 @@ struct RoomDetailView: View {
             .environmentObject(casinoService)
             .environmentObject(authService)
 
+        case .manualCount(let event, let memberId):
+            ManualCountSheet(
+                event: event,
+                players: tonightScore(for: event).playing,
+                preselected: memberId,
+                onDone: { Task { await refresh(force: true) } }
+            )
+            .environmentObject(casinoService)
+
         case .settleScan(let event):
             // V0.50 — vision-first cash-out. Hosts AND members land
             // here from "Cash out: scan your chips", the same surface
@@ -561,6 +570,8 @@ struct RoomDetailView: View {
                 eventId: event.id,
                 roomId: room.id,
                 withdrawn: casinoWithdrawn,
+                isHost: isHost,
+                onTypeManually: { presenting = .manualCount(event, memberId: currentUserId) },
                 onDone: { Task { await refresh(force: true) } }
             )
             .environmentObject(casinoService)
@@ -1441,13 +1452,6 @@ struct RoomDetailView: View {
     /// failure, so an empty read renders the section in its
     /// hidden state rather than an error path.
     ///
-    /// V0.62.1 — guards on the active-event cache the same way
-    /// `loadHostWithdrawalsIfNeeded` does. Without this, a
-    /// `refresh` tick where `loadWorkingHandsIfNeeded` runs
-    /// before `loadActiveIfNeeded` sees `activeEvent == nil`,
-    /// blanks `workingHands`, and pins the casino state machine
-    /// at `.tonightEvent` even though the DB shows a non-zero
-    /// `working_hand` for the current user.
     ///
     /// V1.24 (audit F1) — a forced refresh re-reads the active
     /// event here too, so the pack check reads tonight's event.
@@ -1790,14 +1794,6 @@ struct RoomDetailView: View {
         memberNotePromptDismissedFlip.toggle()
     }
 
-    /// Chip-withdraw CTA on the at-play Witness Slot. P0.5 virtual-
-    /// only Casino: presents `.withdraw(event)` so the
-    /// `WithdrawChipsSheet` renders. The sheet loads the member's
-    /// current balance and submits through
-    /// `CasinoService.withdraw(...)`. The full camera/Vision
-    /// pipeline is intentionally out of scope for this MVP slice
-    /// — see plan section 3 P0.5 for the accepted virtual-only
-    /// Casino path.
     private func openWithdraw(event: Event) async {
         presenting = .withdraw(event)
     }
@@ -1873,6 +1869,12 @@ struct RoomDetailView: View {
             )
         case .waitingForCashOut(let names):
             return WitnessSlot.Line(title: NightPlan.waitingCaption(names: names), style: .caption)
+        case .typeCount:
+            return WitnessSlot.Line(
+                title: "Type a count",
+                style: .button,
+                action: { presenting = .manualCount(event, memberId: nil) }
+            )
         case .settleNight:
             let stillPlaying = tonightScore(for: event).playing
                 .filter { $0.memberId != currentUserId }

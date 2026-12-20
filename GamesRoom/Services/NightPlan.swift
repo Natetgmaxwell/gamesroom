@@ -58,6 +58,8 @@ enum NightAction: Equatable {
     case takeChips
     /// Scan the chips in front of you: the cash-out.
     case cashOut
+    /// NYE — the host types a count when the camera can't read a stack.
+    case typeCount
     /// The host is waiting on these players to cash out. Caption only.
     case waitingForCashOut(names: [String])
     /// Close the night out.
@@ -155,7 +157,7 @@ struct NightPlan: Equatable {
         }
         return NightPlan(
             primary: .waitingForCashOut(names: input.othersPlaying),
-            secondaries: [.settleNight]
+            secondaries: [.typeCount, .settleNight]
         )
     }
 

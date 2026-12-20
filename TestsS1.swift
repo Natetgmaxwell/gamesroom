@@ -135,7 +135,8 @@ func runS1Tests(_ runner: TestRunner) {
             isHost: true, myChips: .cashedOut, othersPlaying: ["Sam", "Jo"], othersCashedOut: true
         ))
         runner.assertEqual(plan.primary, NightAction.waitingForCashOut(names: ["Sam", "Jo"]))
-        runner.assertEqual(plan.secondaries, [NightAction.settleNight])
+        // NYE — the host's way out when the camera can't read a stack.
+        runner.assertEqual(plan.secondaries, [NightAction.typeCount, NightAction.settleNight])
         runner.assertEqual(NightPlan.waitingCaption(names: ["Sam", "Jo"]), "Waiting on Sam and Jo to cash out")
     }
 
@@ -299,7 +300,7 @@ func runS1SeedTests(_ runner: TestRunner) {
             othersCashedOut: others.contains { $0.net != nil }
         ))
         runner.assertEqual(plan.primary, .waitingForCashOut(names: ["Sam"]))
-        runner.assertEqual(plan.secondaries, [.settleNight])
+        runner.assertEqual(plan.secondaries, [.typeCount, .settleNight])
     }
 
     runner.runAsync("S1.8: night-settled seeds a night settled inside the recap window") {

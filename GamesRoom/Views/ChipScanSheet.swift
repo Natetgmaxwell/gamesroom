@@ -36,7 +36,10 @@ struct ChipScanSheet: View {
     let eventId: UUID
     let roomId: UUID
     let withdrawn: Int
-    let onDone: () -> Void
+    /// NYE — the host may type a count when the camera can't read.
+    var isHost: Bool = false
+    var onTypeManually: (() -> Void)? = nil
+    var onDone: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -81,6 +84,9 @@ struct ChipScanSheet: View {
     // here — caption style only).
     @State private var errorMessage: String?
     @State private var scanError: ScanSettleService.ScanSettleError?
+    /// NYE — how many reads have failed this visit. Two and the way
+    /// out shows: the host types it, a member hands the phone over.
+    @State private var failedReads: Int = 0
 
     private var netDelta: Int {
         if let result { return result.totalPoints - withdrawn }
@@ -178,6 +184,24 @@ struct ChipScanSheet: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 24)
                         .padding(.bottom, 8)
+                }
+
+                // NYE — the way out. Two failed reads is the camera's
+                // answer; say what to do next instead of a third try.
+                if failedReads >= 2 {
+                    if isHost, let onTypeManually {
+                        Button("Type the count", action: onTypeManually)
+                            .font(Theme.Typography.body.weight(.semibold))
+                            .foregroundStyle(Theme.Palette.goldHi)
+                            .padding(.bottom, 10)
+                    } else {
+                        Text("Hand the phone to your host. They can type the count.")
+                            .font(Theme.Typography.caption)
+                            .foregroundStyle(.white.opacity(0.85))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 24)
+                            .padding(.bottom, 10)
+                    }
                 }
 
                 Button {
@@ -399,9 +423,11 @@ struct ChipScanSheet: View {
         } catch let error as ScanSettleService.ScanSettleError {
             self.scanError = error
             self.errorMessage = error.errorDescription
+            self.failedReads += 1
             Haptics.warning()
         } catch {
             self.errorMessage = (error as NSError).localizedDescription
+            self.failedReads += 1
             Haptics.warning()
         }
     }

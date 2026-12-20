@@ -48,17 +48,17 @@ final class ScanSettleService: ObservableObject {
             case .offline:
                 return "You're offline. Check your connection and try again."
             case .rateLimited(let attemptsUsed):
-                return "Scan limit reached (\(attemptsUsed) per night). Wait for the next night's event or ask your host to record it server-side."
+                return "Five scans a night, and you've used them. Ask your host to type the count."
             case .modelDeclined, .unreadable:
-                return "Couldn't read the table. Improve lighting and retake."
+                return "Couldn't read the stack. Move somewhere brighter and try again."
             case .serviceDown:
-                return "Scanning is briefly unavailable. Try again in a moment."
+                return "The scanner is down right now. Try again in a minute."
             case .unauthorized:
                 return "Please sign in again."
             case .invalidResponse:
-                return "Couldn't read the scan service response."
+                return "The scanner sent back something unreadable. Try again."
             case .server(let msg):
-                return "Scan failed: \(msg)."
+                return "The scan didn't record: \(msg)."
             }
         }
     }

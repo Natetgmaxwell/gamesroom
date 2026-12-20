@@ -138,6 +138,14 @@ final class ScanCameraController: NSObject, ObservableObject {
             if session.canAddOutput(output) {
                 session.addOutput(output)
             }
+            // NYE bug — the data output hands back sensor-native frames
+            // (landscape). The preview layer rotates for the screen; the
+            // pixel buffers never were, so every JPEG the model saw had
+            // the table on its side. Portrait for the back camera.
+            if let connection = output.connection(with: .video),
+               connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
+            }
 
             configured = true
             session.commitConfiguration()
