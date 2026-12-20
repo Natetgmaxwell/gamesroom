@@ -69,6 +69,31 @@ struct RoomNotifSettingsSection: View {
     @EnvironmentObject private var auth: AuthService
     let room: Room
 
+    var body: some View {
+        Section {
+            RoomNotifSettingsRows(room: room)
+        } header: {
+            Text("My notifications")
+        } footer: {
+            Text(footerLine)
+        }
+    }
+
+    private var footerLine: String {
+        let live = roomService.rooms.first(where: { $0.id == room.id }) ?? room
+        return live.notificationsEnabled
+            ? "Mute a single night below. Declining a seat also mutes that night."
+            : "Turn on to get a nudge when \(live.name) schedules a night."
+    }
+}
+
+/// NYE — the rows alone, so the settings hub's "What you get told"
+/// group can hold them inside one Section.
+struct RoomNotifSettingsRows: View {
+    @EnvironmentObject private var roomService: RoomService
+    @EnvironmentObject private var auth: AuthService
+    let room: Room
+
     /// Live room from the service cache — the opt-in RPC mirrors into
     /// it, so the toggle reflects server truth instead of the frozen
     /// snapshot captured when the sheet opened. Same source of truth
@@ -82,7 +107,6 @@ struct RoomNotifSettingsSection: View {
     }
 
     var body: some View {
-        Section {
             Toggle(isOn: Binding(
                 get: { liveRoom.notificationsEnabled },
                 set: { newValue in
@@ -121,13 +145,6 @@ struct RoomNotifSettingsSection: View {
                 room: room,
                 notificationsOn: liveRoom.notificationsEnabled
             )
-        } header: {
-            Text("My notifications")
-        } footer: {
-            Text(liveRoom.notificationsEnabled
-                 ? "Mute a single night below. Declining a seat also mutes that night."
-                 : "Turn on to get a nudge when \(liveRoom.name) schedules a night. The reminder for someone you brought waits behind it.")
-        }
     }
 }
 

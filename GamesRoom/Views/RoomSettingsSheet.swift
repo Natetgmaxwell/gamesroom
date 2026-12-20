@@ -407,16 +407,17 @@ struct RoomSettingsSheet: View {
     /// are theirs: notifications, calendar, the roster (read-only),
     /// the pack list (read-only) and Leave room. Everyone can leave
     /// a room, so the Leave row sits at the bottom for both roles.
+    // NYE — the mock's three groups: what you get told · the room · you.
     @ViewBuilder
     private var hubSections: some View {
-        notifAndCalendarSections
+        Section("What you get told") { notifAndCalendarRows }
         if isHost {
-            navLinkSection
-            statusAndSeasonSections
+            Section("The room") { hostRoomRows }
+            Section("You") { statusAndSeasonSections; leaveRoomSection }
         } else {
-            memberNavLinkSection
+            Section("The room") { memberNavLinkSection }
+            Section("You") { leaveRoomSection }
         }
-        leaveRoomSection
     }
 
     /// S3.5 — the caller's role in this room.
@@ -428,21 +429,13 @@ struct RoomSettingsSheet: View {
     // V0.95b — hubSections split further: Xcode 26.6 (iOS 26.5 SDK)
     // still blows the type-checker budget on the whole hub. Three
     // independent @ViewBuilder units, composed below.
+    /// NYE — the "What you get told" group. Rows only: the host's
+    /// hub wraps them in one Section so the mock's three groups read
+    /// as three blocks, not a list of ten.
     @ViewBuilder
-    private var notifAndCalendarSections: some View {
-                // V0.79 — member-visible notification preferences.
-                // All roles: the host is a member too. The section
-                // owns the durable opt-in + per-event mute controls
-                // that left the briefing card.
-                RoomNotifSettingsSection(room: room)
+    private var notifAndCalendarRows: some View {
+                RoomNotifSettingsRows(room: room)
 
-                // V0.86 — member-facing calendar surface. The
-                // toggle is per-USER (applies to every room the
-                // caller is in), so it lives on the member's own
-                // settings, NOT inside any room. Rendered as a
-                // sheet trigger next to "My notifications" so the
-                // user already managing their prefs finds the
-                // calendar toggle in the same mental slot.
                 Button {
                     showCalendarSettings = true
                 } label: {
@@ -475,8 +468,7 @@ struct RoomSettingsSheet: View {
     /// (social, operations, questions, casino chips) plus the two
     /// read-only links a member also gets.
     @ViewBuilder
-    private var navLinkSection: some View {
-                Section {
+    private var hostRoomRows: some View {
                     NavigationLink {
                         RoomSettingsSocialSheet(hostJournal: $hostJournal)
                     } label: {
@@ -544,8 +536,6 @@ struct RoomSettingsSheet: View {
                     }
 
                     packStoreLink
-                }
-
     }
 
     /// S3.5 — the member's links. The roster and the pack list are
@@ -554,10 +544,8 @@ struct RoomSettingsSheet: View {
     /// of the controls that would only error for them.
     @ViewBuilder
     private var memberNavLinkSection: some View {
-                Section {
-                    membersLink
-                    packStoreLink
-                }
+                membersLink
+                packStoreLink
     }
 
     /// The roster link. Members see the list; hosts see the list plus
@@ -590,13 +578,8 @@ struct RoomSettingsSheet: View {
 
     @ViewBuilder
     private var statusAndSeasonSections: some View {
-                // V0.81 — autosave status. Replaces the manual
-                // Save button: edits write themselves after a
-                // 600ms pause; this row only reports state.
-                // D10 — this row reports the settings write and nothing
-                // else. Season-close, delete and share-code outcomes each
-                // render under their own control now.
-                Section {
+                // V0.81 — autosave status row.
+                Group {
                     HStack {
                         switch writeStatus.state {
                         case .idle:
@@ -712,7 +695,7 @@ struct RoomSettingsSheet: View {
     /// button, because the server refuses that leave (`last_host`).
     @ViewBuilder
     private var leaveRoomSection: some View {
-                Section {
+                Group {
                     if isHost && !rosterReady {
                         HStack {
                             ProgressView()
