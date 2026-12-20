@@ -63,8 +63,6 @@ struct RoomCard: View {
             RoundedRectangle(cornerRadius: Theme.Layout.cardRadius, style: .continuous)
                 .stroke(isLive ? Theme.Palette.goldLine : Theme.Palette.hairline.opacity(0.6), lineWidth: 1)
         )
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("Opens the room"))
     }
 
     /// The table, made small: up to ten dots.
