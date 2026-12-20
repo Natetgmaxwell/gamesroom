@@ -687,10 +687,10 @@ final class ScreenshotSweepTests: XCTestCase {
             "RoomSettingsSheet never presented."
         )
 
-        let opsRow = app.staticTexts["Operations"].firstMatch
+        let opsRow = app.staticTexts["The night"].firstMatch
         XCTAssertTrue(
             opsRow.waitForExistence(timeout: 5),
-            "Operations row missing in Room settings."
+            "The night row missing in Room settings."
         )
         opsRow.tap()
 
