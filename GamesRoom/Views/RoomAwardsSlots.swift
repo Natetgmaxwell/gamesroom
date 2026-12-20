@@ -6,6 +6,17 @@
 //
 
 import SwiftUI
+import UIKit
+
+struct ShareableImage: Transferable {
+    let image: UIImage
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .png) { item in
+            item.image.pngData() ?? Data()
+        }
+    }
+}
 
 struct TonightStarCallSheet: View {
     let members: [Member]
