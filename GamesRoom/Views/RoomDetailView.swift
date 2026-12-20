@@ -235,19 +235,6 @@ struct RoomDetailView: View {
     /// migration 073) instead of a local `@State` set that forgot
     /// every acknowledgement on relaunch.
     ///
-    /// Only chips someone may still be waiting on: never the host's own
-    /// (nobody hands chips to themself), and never a player who has
-    /// already cashed out (they had the chips in hand to scan).
-    private var pendingWithdrawals: [EventTransaction] {
-        guard isHost else { return [] }
-        let cashedOut = Set(workingHands.filter(\.isCashedOut).map(\.memberId))
-        return eventTransactions.filter {
-            $0.kind == "casino_withdrawal"
-                && !$0.isDispensed
-                && $0.memberId != currentUserId
-                && !cashedOut.contains($0.memberId)
-        }
-    }
 
     /// A night is being played right now. While it is, the page is
     /// about the game: one-time asks (notifications) wait until after.
@@ -672,18 +659,6 @@ struct RoomDetailView: View {
                    ) {
                     QuestionBoxLiveSection(event: event, isHost: isHost)
                 }
-                if isNightLive, !pendingWithdrawals.isEmpty {
-                    HostWithdrawalsSection(
-                        withdrawals: pendingWithdrawals,
-                        onDispense: { id in
-                            Task {
-                                _ = await casinoService.markWithdrawalDispensed(transactionId: id)
-                                await loadEventTransactionsIfNeeded()
-                            }
-                        }
-                    )
-                    .sectionCard(.standard)
-                }
                 if let event = activeEvent,
                    isHost,
                    nightPhase(for: event) == .live,
@@ -732,7 +707,9 @@ struct RoomDetailView: View {
 
                 // NYE — the night page ends on the mock's two compact
                 // rows; the ledger is its own screen behind them.
-                if !leaderboard.isEmpty || activeEvent != nil {
+                // NYE — while the night is on, the page is the game:
+                // no season/coming glance under it.
+                if !isNightLive, !leaderboard.isEmpty || activeEvent != nil {
                     NightGlance(
                         seasonLine: ledgerSeasonLine,
                         comingLine: ledgerComingLine,
@@ -2485,62 +2462,6 @@ private struct SystemBanner: View {
 }
 
 // MARK: - Host withdrawals section (V0.47)
-
-/// Host-only list of pending chip withdrawals to physically
-/// dispense. One row per `casino_withdrawal` transaction
-/// (member name + absolute amount, since the RPC returns the
-/// amount as a negative ledger entry) with a tap-to-dismiss
-/// "Dispensed" acknowledgement. Local state only — the ledger
-/// is never mutated by this surface.
-private struct HostWithdrawalsSection: View {
-    let withdrawals: [EventTransaction]
-    let onDispense: (UUID) -> Void
-
-    var body: some View {
-        // v1.2.4 S4.6 — one header style for every section: the title
-        // is the app's `SectionTitle`, and it sits `roomHeaderGap`
-        // above its first row.
-        VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(text: "Hand out chips")
-                .padding(.bottom, Theme.Layout.roomHeaderGap)
-
-            VStack(spacing: 0) {
-                ForEach(withdrawals) { txn in
-                    row(txn: txn)
-                        .transition(.move(edge: .trailing).combined(with: .opacity))
-                }
-            }
-            .animation(Theme.Motion.fade, value: withdrawals.map(\.id))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// One quiet line per player waiting on chips: "Alex 200" and a
-    /// plain "Handed over" the host taps once the chips are in their
-    /// hands. It sits under the live card, so it never out-shouts it.
-    private func row(txn: EventTransaction) -> some View {
-        HStack(spacing: Theme.Layout.cardInset) {
-            Text(txn.memberDisplayName)
-                .font(Theme.Typography.body)
-                .foregroundStyle(Theme.Palette.primaryText)
-            Text("\(abs(txn.amountPoints))")
-                .font(Theme.Typography.mono)
-                .foregroundStyle(Theme.Palette.secondaryText)
-            Spacer()
-            Button {
-                Haptics.light()
-                onDispense(txn.id)
-            } label: {
-                Text("Handed over")
-                    .font(Theme.Typography.caption.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.accent)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Handed \(txn.memberDisplayName) \(abs(txn.amountPoints)) in chips"))
-        }
-        .padding(.vertical, Theme.Layout.cardLineGap)
-    }
-}
 
 // MARK: - Standings section (always-on, below the slot)
 

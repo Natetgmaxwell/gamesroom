@@ -244,7 +244,6 @@ final class ScreenshotSweepTests: XCTestCase {
             app.staticTexts["Alex is up 40"].firstMatch.waitForExistence(timeout: 10),
             "The Tonight board never named who is up."
         )
-        XCTAssertTrue(app.staticTexts["2 of 3 cashed out"].firstMatch.exists)
         XCTAssertTrue(app.staticTexts["Sam"].firstMatch.exists, "The board lost the player still at the table.")
         XCTAssertTrue(
             app.buttons["Settle the night (host)"].firstMatch.exists,

@@ -71,7 +71,8 @@ func runTonightTests(_ runner: TestRunner) {
         runner.assertEqual(score.rows.map(\.name), ["Alex", "Sam", "Jo", "Host"])
         runner.assertEqual(score.rows.map(\.status), [.cashedOut(net: 40), .cashedOut(net: -50), .playing, .noChips])
         runner.assertEqual(score.headline, "Alex is up 40")
-        runner.assertEqual(score.progressCaption, "2 of 3 cashed out")
+        // NYE — the rows say who is still playing; no progress caption.
+        runner.assertNil(score.progressCaption)
     }
 
     runner.run("Tonight: a re-scan's correction row nets out") {

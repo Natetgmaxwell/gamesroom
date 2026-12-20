@@ -104,13 +104,9 @@ struct TonightScore: Equatable {
         return "Everyone takes chips to start"
     }
 
-    /// "2 of 5 cashed out". Nothing until the first cash-out: "0 of 3
-    /// cashed out" tells nobody anything.
-    var progressCaption: String? {
-        let total = inTheGame.count
-        guard total > 0, !cashedOut.isEmpty else { return nil }
-        return "\(cashedOut.count) of \(total) cashed out"
-    }
+    /// NYE — the rows say who is still playing, so the board carries
+    /// no "2 of 3 cashed out" caption. Kept nil for the callers.
+    var progressCaption: String? { nil }
 
     /// The tally from the night's reads.
     ///
