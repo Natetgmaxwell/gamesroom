@@ -155,6 +155,17 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .sheet .grp{font:400 12px var(--sans);color:var(--t55);text-transform:uppercase;letter-spacing:.06em;margin:20px 4px 6px}
 .form{background:rgba(255,255,255,.035);border-radius:14px;overflow:hidden}
 .frow{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:.5px solid var(--hair);font:400 16px var(--sans);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:inherit;font-family:inherit}
+.rcard{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:16px;margin:0 16px 12px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font-family:inherit;color:inherit;align-self:stretch;width:auto;box-sizing:border-box}
+.rcard.live{border-color:var(--gold-line)}
+.rcard h3{margin:0;font:400 20px/1.15 var(--serif);color:var(--t85)}
+.rcard .when{font:400 13px var(--sans);color:var(--t55);margin-top:3px}
+.rcard.live .when{color:var(--gold)}
+.rcard .seats{display:flex;gap:4px;margin-top:10px}
+.rcard .seats i{width:7px;height:7px;border-radius:50%;background:var(--hair);display:inline-block}
+.rcard .seats i.on{background:var(--gold)}
+.rcard .who{font:400 11px var(--sans);color:var(--t40);margin-left:8px}
+.frow input{background:none;border:0;color:var(--t55);font:400 16px var(--sans);text-align:right;flex:1;outline:none;font-family:inherit}
+.frow .ic svg{width:18px;height:18px;stroke:var(--gold);fill:none;stroke-width:1.8}
 .frow:first-child{border-top:0}
 .frow .ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--accent);color:#161208;font:600 13px var(--sans);flex:none}
 .frow .tx{flex:1}
@@ -595,6 +606,65 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
   </section>
 
   <!-- 7. SETTINGS -->
+  <section class="screen" data-s="rooms">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav"><span></span><span></span><span></span></div>
+    <h1 class="large-title">Rooms</h1>
+    <div class="scroll">
+      <button class="rcard live" onclick="go('night')">
+        <span style="flex:1">
+          <h3>Carwoola Crew</h3>
+          <div class="when">Live now</div>
+          <div class="seats"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><span class="who">4 of 6 sitting in</span></div>
+        </span>
+        <svg class="chev" viewBox="0 0 7 13" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg>
+      </button>
+      <button class="rcard" onclick="go('night')">
+        <span style="flex:1">
+          <h3>Friday Night Hold'em</h3>
+          <div class="when">Fri 7:30pm</div>
+          <div class="seats"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><span class="who">2 of 5 sitting in</span></div>
+        </span>
+        <svg class="chev" viewBox="0 0 7 13" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg>
+      </button>
+      <button class="rcard" onclick="go('night')">
+        <span style="flex:1">
+          <h3>The Felt Faction</h3>
+          <div class="when">No night booked yet</div>
+        </span>
+        <svg class="chev" viewBox="0 0 7 13" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="screen" data-s="you">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav"><span></span><span></span><span></span></div>
+    <h1 class="large-title">You</h1>
+    <div class="scroll">
+      <div class="grp">Your name</div>
+      <div class="form">
+        <div class="frow"><span class="tx">Nathan Maxwell</span></div>
+      </div>
+      <div class="note" style="padding:6px 4px 8px;font:400 12px var(--sans);color:var(--t40)">This is the name the table sees.</div>
+
+      <div class="grp">Where people can find you</div>
+      <div class="form">
+        <div class="frow"><span class="ic">@</span><span class="tx">X</span><input value="@nathanmaxwell" /></div>
+        <div class="frow"><span class="ic">in</span><span class="tx">LinkedIn</span><input value="in/nathanmaxwell" /></div>
+        <div class="frow"><span class="ic">◎</span><span class="tx">Instagram</span><input placeholder="@handle" /></div>
+        <div class="frow"><span class="ic">⌘</span><span class="tx">Website</span><input value="nathanmaxwell.co" /></div>
+      </div>
+      <div class="note" style="padding:6px 4px 8px;font:400 12px var(--sans);color:var(--t40)">Only people in your rooms see these. Leave one blank to keep it private.</div>
+
+      <div class="grp">&nbsp;</div>
+      <div class="form">
+        <button class="frow" style="color:#FF453A" onclick="toast('Log out')"><span class="tx">Log out</span></button>
+        <button class="frow" style="color:#FF453A" onclick="toast('Delete account')"><span class="tx">Delete account</span></button>
+      </div>
+    </div>
+  </section>
+
   <section class="screen" data-s="settings">
     <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
     <div class="nav">
@@ -652,12 +722,14 @@ const SCREENS = {
   talk:    ['The table card', 'The question box, made literal: one phone face-up in the middle of the table — a dealt card, 30pt serif, from the box or from someone in the room. The rest of the phones stay face down. Anyone taps for the next.'],
   recap:   ['After', 'The recap closes on a person, then asks the one question that keeps the club going: same time next week?'],
   ledger:  ['The ledger', 'The season score by name — the game owns that record — then one row per person: a dot for every night you were both there, and their season points with the gap to yours spelled out. The dashed + is your first night with Mike, on Friday.'],
+  rooms:   ['Rooms', 'Every room is a card: the name in serif, when the night is, and the table made small — one dot per seat, filled is someone sitting in. Live now is the only gold.'],
+  you:     ['You', 'Your name, then where people can find you after a games night — X, LinkedIn, Instagram, a website. Tap a seat on the room page and the links are there. Blank means private.'],
   settings:['Settings', 'Grouped by what the person owns: what you get told, then the room (host only), then you. Four host rows. No mascot, no journal, no toggles you can\'t explain.'],
   chips:   ['Take chips', 'Pick a stack. One plain sentence: 120 in your hand, 80 stays in the bank. One button.'],
   scan:    ['Cash out', 'Point the camera at your stack. The white-gold frame finds the stacks, names each colour and count, and totals them: 170. Tap once and it is the night.'],
   nerds:   ['Stats for nerds', 'Your own numbers, only yours: a gold line of your season night by night, each night as a bar, then the plain totals underneath.'],
 };
-const ORDER = ['join','night','live','talk','chips','scan','recap','ledger','nerds','settings'];
+const ORDER = ['join','rooms','night','live','talk','chips','scan','recap','ledger','nerds','settings','you'];
 const picker = document.getElementById('picker');
 const demo = document.getElementById('demo');
 let cur = 'night';
