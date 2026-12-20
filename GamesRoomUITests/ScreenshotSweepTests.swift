@@ -173,7 +173,7 @@ final class ScreenshotSweepTests: XCTestCase {
 
     func test_04_room_page_upcoming_event_partial_seats() throws {
         let app = launchSweep(arguments: ["-screenshots-state=upcoming-partial"])
-
+        snap(app, "00-rooms-list")
         openRoom(app, named: "Carwoola Crew")
 
         let claim = app.buttons["I'm in"].firstMatch
@@ -638,7 +638,7 @@ final class ScreenshotSweepTests: XCTestCase {
         let membersRow = app.staticTexts["Seats & people"].firstMatch
         XCTAssertTrue(
             membersRow.waitForExistence(timeout: 5),
-            "Seats & people row missing in Room settings."
+            "Seats & people row missing."
         )
         membersRow.tap()
 
@@ -670,7 +670,7 @@ final class ScreenshotSweepTests: XCTestCase {
             "RoomSettingsSheet never presented."
         )
 
-        // NYE — three groups, four host rows; seats live with the people.
+        // NYE — three groups, four host rows.
         for group in ["What you get told", "The room", "You",
                       "The night", "Seats & people", "Chips & points", "Table talk"] {
             XCTAssertTrue(app.staticTexts[group].firstMatch.exists, "\(group) missing.")
@@ -804,7 +804,7 @@ final class ScreenshotSweepTests: XCTestCase {
         XCTAssertTrue(gear.waitForExistence(timeout: 10), "Room-settings gear missing.")
         gear.tap()
         let membersRow = app.staticTexts["Seats & people"].firstMatch
-        XCTAssertTrue(membersRow.waitForExistence(timeout: 10), "Seats & people row missing in Room settings.")
+        XCTAssertTrue(membersRow.waitForExistence(timeout: 10), "Seats & people row missing.")
         membersRow.tap()
 
         XCTAssertTrue(
