@@ -141,11 +141,9 @@ struct AwardsCard: View {
                 Text("Season \(season.ordinal) is closed")
                     .font(Theme.Typography.title.weight(.semibold))
                     .foregroundStyle(Theme.Palette.primaryText)
-                if !season.subtitle.isEmpty {
-                    Text(season.subtitle)
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
+                // NYE — the heading already names the season; a
+                // "Room, Season N" subtitle under it is the same fact.
+
             }
 
             // D2 — the awards list. The container is rendered even
