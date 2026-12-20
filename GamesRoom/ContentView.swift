@@ -329,7 +329,7 @@ struct ContentView: View {
         .onAppear { selectedTab = initialTab }
         #endif
         .sheet(isPresented: signInBinding) {
-            SignInView(authService: auth)
+            SignInView(authService: auth, inviteCode: PendingJoin.shared.code)
         }
     }
 
@@ -346,7 +346,7 @@ struct ContentView: View {
         RoomPage()
             .tint(Theme.Palette.accent)
             .sheet(isPresented: signInBinding) {
-                SignInView(authService: auth)
+                SignInView(authService: auth, inviteCode: PendingJoin.shared.code)
             }
             // A tapped notification opens the room over the split
             // view. The room detail owns no dismiss control of its
