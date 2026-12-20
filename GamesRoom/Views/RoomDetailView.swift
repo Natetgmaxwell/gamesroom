@@ -676,10 +676,9 @@ struct RoomDetailView: View {
                     .sectionCard(.standard)
                 }
 
-                // NYE — the night page ends on the mock's two compact
-                // rows; the ledger is its own screen behind them.
                 // NYE — while the night is on, the page is the game:
-                // no season/coming glance under it.
+                // no season/coming glance under it. (On a recap the
+                // Season row is the door to the ledger.)
                 if !isNightLive, !leaderboard.isEmpty || activeEvent != nil {
                     NightGlance(
                         seasonLine: ledgerSeasonLine,

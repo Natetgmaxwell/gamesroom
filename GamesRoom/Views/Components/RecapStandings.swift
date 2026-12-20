@@ -42,7 +42,7 @@ struct RecapStandings: View {
         return HStack(spacing: 12) {
             Text("\(rank)")
                 .font(Theme.Typography.monoCaptionSemibold)
-                .foregroundStyle(Theme.Palette.tertiaryText)
+                .foregroundStyle(Theme.Palette.secondaryText)
                 .frame(width: 22, alignment: .leading)
             Text(isYou ? "You" : firstName(row.name))
                 .font(.system(size: 16, weight: isYou || lead ? .semibold : .regular))
