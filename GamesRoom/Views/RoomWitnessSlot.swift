@@ -87,7 +87,7 @@ struct WitnessSlot: View {
                     .tracking(1.6)
                     .foregroundStyle(Theme.Palette.gold)
                 Text(event.name)
-                    .font(Theme.Typography.display)
+                    .font(.system(size: 32, weight: .bold))
                     .foregroundStyle(Theme.Palette.primaryText)
                 if let venue = event.venue, !venue.isEmpty {
                     Text(venue)

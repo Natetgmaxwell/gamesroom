@@ -164,7 +164,7 @@ struct BriefingSlot: View {
             // belong together, so they sit `cardLineGap` apart.
             VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
                 Text(event.name)
-                    .font(Theme.Typography.display)
+                    .font(.system(size: 28, weight: .semibold))
                     .foregroundStyle(Theme.Palette.primaryText)
 
                 // v1.2 S2 — seat count lives in the tile grid below.
