@@ -706,7 +706,7 @@ struct RoomDetailView: View {
         guard let taken = nightsTaken, nightsTotal > taken else { return nil }
         let open = nightsTotal - taken
         if isHost || room.memberInviteQuota > 0 {
-            return "There's a seat going. Ask a friend"
+            return "Ask a friend"
         }
         return nil
     }

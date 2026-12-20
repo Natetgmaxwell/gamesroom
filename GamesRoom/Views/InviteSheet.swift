@@ -77,6 +77,8 @@ struct InviteSheet: View {
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
             .background(Theme.Palette.background)
             .navigationTitle("Invite")
             .navigationBarTitleDisplayMode(.inline)
