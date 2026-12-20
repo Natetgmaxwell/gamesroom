@@ -695,7 +695,7 @@ struct RoomDetailView: View {
     private var nightsTaken: Int? {
         guard activeEvent != nil else { return nil }
         guard let event = activeEvent else { return 0 }
-        return roomService.cachedEventRSVPs(eventId: event.id).filter { $0.state == .in }.count
+        return roomService.cachedEventRSVPs(eventId: event.id).filter { $0.state == .claimed }.count
     }
     private var nightsTotal: Int { activeEvent?.maxSeats ?? 0 }
 
@@ -1288,13 +1288,6 @@ struct RoomDetailView: View {
             roomId: room.id, force: force
         )
         // Notification-etiquette fix (2026-11-04) — reconcile this
-        // device's briefing requests for the room's active event
-        // against the caller's CURRENT seat state on every room open:
-        // claimed members never see claim-your-seat language, declined
-        // members get silence, and the on-create prompt fires at most
-        // once per (event, user) per install. This replaces the old
-        // per-room on-create catch-up (scheduleActiveEventOnCreateIfMissing),
-        // which fanned a roster of local requests out on one phone.
         if event != nil {
             await roomService.reconcileBriefing(roomId: room.id)
         }
