@@ -190,14 +190,10 @@ struct BriefingSlot: View {
                     Text(venue)
                         .font(Theme.Typography.body)
                         .foregroundStyle(Theme.Palette.labelText)
+                        .padding(.top, 8)
                 }
                 if !nightPackCaption.isEmpty {
                     Text(nightPackCaption)
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
-                if let hostedBy {
-                    Text("Hosted by \(hostedBy)")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                 }
@@ -210,21 +206,16 @@ struct BriefingSlot: View {
                     .foregroundStyle(Theme.Palette.bodyMuted)
             }
 
-            // (3) "Edit details" — W2.4 member-side event edit.
-            // Host-only: the parent passes `onEdit` for the host
-            // and nil for everyone else. The affordance sits with
-            // the briefing content, not in a settings tab.
+            // (3) Host edit: one quiet word beside the night, not a row
+            // of its own (the mock has no row for it).
             if let onEdit {
                 Button(action: onEdit) {
-                    HStack(spacing: Theme.Layout.cardLineGap) {
-                        Image(systemName: Theme.Icon.infoCircle)
-                            .accessibilityHidden(true)
-                        Text("Edit details")
-                    }
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.accent)
+                    Text("Edit")
+                        .font(Theme.Typography.caption.weight(.semibold))
+                        .foregroundStyle(Theme.Palette.accent)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Text("Edit details"))
             }
 
             // 2026-08-10 feedback round — the seat grid is the
