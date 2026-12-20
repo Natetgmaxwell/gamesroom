@@ -669,6 +669,18 @@ struct RoomDetailView: View {
                     )
                 }
 
+                // NYE — the live night's score strip (the mock's three
+                // cells: who's up, who's level, you). Tappable: opens
+                // the ledger.
+                if isNightLive, let event = activeEvent {
+                    let score = tonightScore(for: event)
+                    if !score.inTheGame.isEmpty {
+                        NightScoreStrip(score: score, currentUserId: currentUserId) {
+                            presenting = .ledger
+                        }
+                    }
+                }
+
                 // The live ritual: table talk, the chips to dispense, arrivals.
                 if let event = questionBoxLiveEvent,
                    QuestionBoxLiveSection.hasContent(
@@ -1708,14 +1720,6 @@ struct RoomDetailView: View {
         }
     }
 
-    /// V0.54 — fires the `set_event_notifications_muted` RPC
-    /// (migration 066) when the BriefingSlot's "Mute this event"
-    /// toggle flips. The service mirrors the new value into the
-    /// caller's cached `eventRSVPsByEvent` row and cancels the
-    /// event's pending briefing-trio pushes so the muted member
-    /// doesn't receive the previously-scheduled logistics pushes
-    /// for this event. Errors surface via `lastError` like the
-    /// other toggles.
     private func setEventNotificationsMuted(eventId: UUID, muted: Bool) async {
         do {
             try await roomService.setEventNotificationsMuted(
@@ -1791,14 +1795,6 @@ struct RoomDetailView: View {
         ) == nil
     }
 
-    /// V0.84 C5 — whether the one-line drop window is open for this
-    /// event. Per the locked spec the drop arrives the NEXT MORNING
-    /// with the recap, NOT on the post-session screen. The window
-    /// opens once `event.settledAt` is at least 12h before now —
-    /// the member reflects in private, then writes one line when
-    /// the recap surfaces on the next-morning open. False before
-    /// settle (no row to attach to) and during the 12h cool-down
-    /// after settle.
     private func memberNoteWindowOpen(for event: Event) -> Bool {
         guard let settledAt = event.settledAt else { return false }
         return settledAt <= Date().addingTimeInterval(-12 * 3600)
