@@ -66,6 +66,9 @@ struct Member: Identifiable, Codable, Hashable {
     /// Surfaced via `get_room_members` (migration 068) so the roster
     /// can show who vouched for whom.
     let invitedBy: UUID?
+    /// NYE — X, LinkedIn, Instagram, website (migration 122). Blank
+    /// means not shared; only room-mates see them.
+    let links: SocialLinks
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -80,6 +83,10 @@ struct Member: Identifiable, Codable, Hashable {
         case notificationsEnabled = "notifications_enabled"
         case inviteTier = "invite_tier"
         case invitedBy = "invited_by"
+        case xURL = "x_url"
+        case linkedinURL = "linkedin_url"
+        case instagramURL = "instagram_url"
+        case websiteURL = "website_url"
     }
 
     init(
@@ -94,7 +101,8 @@ struct Member: Identifiable, Codable, Hashable {
         team: String? = nil,
         notificationsEnabled: Bool = false,
         inviteTier: Int = 3,
-        invitedBy: UUID? = nil
+        invitedBy: UUID? = nil,
+        links: SocialLinks = SocialLinks()
     ) {
         self.id = id
         self.roomId = roomId
@@ -108,6 +116,7 @@ struct Member: Identifiable, Codable, Hashable {
         self.notificationsEnabled = notificationsEnabled
         self.inviteTier = inviteTier
         self.invitedBy = invitedBy
+        self.links = links
     }
 
     init(from decoder: Decoder) throws {
@@ -129,5 +138,30 @@ struct Member: Identifiable, Codable, Hashable {
         notificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? false
         inviteTier = try c.decodeIfPresent(Int.self, forKey: .inviteTier) ?? 3
         invitedBy = try c.decodeIfPresent(UUID.self, forKey: .invitedBy)
+        links = SocialLinks(
+            x: try c.decodeIfPresent(String.self, forKey: .xURL),
+            linkedIn: try c.decodeIfPresent(String.self, forKey: .linkedinURL),
+            instagram: try c.decodeIfPresent(String.self, forKey: .instagramURL),
+            website: try c.decodeIfPresent(String.self, forKey: .websiteURL)
+        )
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(userId, forKey: .userId)
+        try c.encodeIfPresent(roomId, forKey: .roomId)
+        try c.encode(role, forKey: .role)
+        try c.encode(joinedAt, forKey: .joinedAt)
+        try c.encodeIfPresent(lastSeenAt, forKey: .lastSeenAt)
+        try c.encode(displayName, forKey: .displayName)
+        try c.encode(socialPreference, forKey: .socialPreference)
+        try c.encodeIfPresent(team, forKey: .team)
+        try c.encode(notificationsEnabled, forKey: .notificationsEnabled)
+        try c.encode(inviteTier, forKey: .inviteTier)
+        try c.encodeIfPresent(invitedBy, forKey: .invitedBy)
+        try c.encodeIfPresent(links.x, forKey: .xURL)
+        try c.encodeIfPresent(links.linkedIn, forKey: .linkedinURL)
+        try c.encodeIfPresent(links.instagram, forKey: .instagramURL)
+        try c.encodeIfPresent(links.website, forKey: .websiteURL)
     }
 }

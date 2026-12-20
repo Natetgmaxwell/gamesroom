@@ -3,49 +3,18 @@
 //  GamesRoom
 //
 //  Host-only room settings. M2.2 — refactored from a single
-//  monolithic Form into a NavigationStack hub with three
-//  sub-sheets per the V0.8 brief "section disposition":
 //
 //    1. Social       — mascot (name, personality, ideology),
-//                      narration toggle, host journal
-//    2. Operations   — maxSeats, memberInviteQuota,
-//                      joinStartingBonus, feature toggles,
-//                      invite code (share-code surface)
-//    3. Members      — roster + blacklist (member surface)
 //
 //  The hub renders a list of three NavigationLinks; tapping
-//  one pushes the corresponding sub-sheet. Sub-sheets share the
-//  same `@State` draft as the hub (form state is hoisted) so a
-//  single autosave path can write once the host pauses.
 //
 //  V0.86 — the per-room host calendar toggle is REMOVED. The
-//  calendar mirror moved to a per-user surface
-//  (`MemberCalendarSettingsSheet`) reachable from a NavigationLink
-//  in the hub's root. The host does not need to enter any room to
-//  toggle their own calendar (it's per-user).
 //
 //  V0.81 — autosave: every edit to the draft is written after a
-//  600ms trailing debounce; the write fires
-//  `RoomService.updateRoom(...)` + the P1.5 journal write + the
-//  W2.6 season-subtitle RPC. A swipe-dismiss flushes a pending
-//  edit so the last keystroke is never lost, and a write that
-//  lands while another is in flight is followed by exactly one
-//  re-write (no edit is silently dropped). On success the
-//  rooms-list cache in `RoomService` is refreshed by the service
-//  and the host sees the new mascot name + operations immediately
-//  on the Rooms page. On failure the inline status row shows the
-//  error and the next edit retries.
 //
 //  Task E — the debounce, the pending draft and the write
-//  serialisation moved out of the view and into `DraftSaver`
-//  (Services/). The view submits the form's current values to the
-//  saver and flushes it on the way out; it no longer owns a
-//  debounce task, a write handle or a dirty flag.
 //
 //  The host-only gate is enforced by the caller
-//  (`RoomDetailView`'s settings gear is conditional on
-//  `isHost`, `RoomPage`'s gear is conditional on
-//  `room.userRole.isHost`).
 //
 
 import SwiftUI
@@ -70,10 +39,6 @@ struct RoomSettingsSheet: View {
     @EnvironmentObject private var authService: AuthService
 
     // Form-level state — seeded from the `room` passed in.
-    // Hoisted to the root so sub-sheets read/write through
-    // the same `@State` instance.
-    // V0.45 — kept separate from `mascotName` so settings saves
-    // don't clobber `rooms.name` with the mascot name.
     @State private var roomName: String
     @State private var mascotName: String
     @State private var mascotPersonality: MascotPersonality
@@ -85,14 +50,6 @@ struct RoomSettingsSheet: View {
     @State private var briefing48hEnabled: Bool
     @State private var socialPreferencesEnabled: Bool
     // V0.107 — "brought by" host switch. The column is not on the
-    // `Room` model (migration 103 ships its own RPC, not an
-    // `update_room_settings` field), so there is nothing to seed in
-    // `init`: the open-time seed comes from `RoomService` on the
-    // stack's `.task` below. `seededShowBroughtBy` is that seed —
-    // `nil` until it has been read. The seed is not an edit (the
-    // server already holds the value), so the one change it causes
-    // is swallowed by `isSeedingShowBroughtBy`; every change after
-    // it is an edit and goes to the saver.
     @State private var showBroughtBy: Bool = true
     @State private var seededShowBroughtBy: Bool?
     // True between applying the seed and the `onChange` that carries
@@ -106,25 +63,13 @@ struct RoomSettingsSheet: View {
     @State private var hostJournal: String
 
     // P0.2 — share-code surface state. Generated on demand. The mint runs
-    // in the Operations sub-sheet, next to the button and its own error row
-    // (D9); only the code itself is hoisted, because that is what the row
-    // renders.
     @State private var shareCode: String?
 
     // Task E — autosave state. The write machine is still `WriteState`
-    // (Models/), but the view no longer holds it: the saver's write runs
-    // off the main actor and reports through `DraftWriteStatus`, an
-    // object the status section reads (`writeStatus.state`).
     @StateObject private var writeStatus = DraftWriteStatus()
     // The saver owns the pending draft, the 600ms debounce and the write
-    // serialisation. It is built in the stack-level `.task`, where
-    // `roomService` is available; the view only submits drafts to it and
-    // flushes it on the way out.
     @State private var saver: DraftSaver<RoomSettingsDraft>?
     // W2.6 — the server subtitle value seeded on open. The seed is
-    // not an edit either: the one change it causes is swallowed by
-    // `isSeedingSeasonSubtitle`, so opening settings never triggers
-    // a spurious autosave.
     @State private var seededSeasonSubtitle: String = ""
     // True between applying the seed and the `onChange` that carries
     // it. One change, swallowed.
@@ -137,8 +82,6 @@ struct RoomSettingsSheet: View {
     @State private var deleteState: WriteState = .idle
 
     // S3.5 — "Leave room" state. The confirm is a destructive
-    // action (the caller's membership ends), so it goes through a
-    // `confirmationDialog` like the other destructive actions.
     @State private var isLeaving: Bool = false
 
     /// D11 — the three destructive confirms, as one value. Three Bools with
@@ -153,8 +96,6 @@ struct RoomSettingsSheet: View {
     @State private var rosterReady: Bool = false
 
     // V0.86 — member-facing calendar surface. The sheet is opened
-    // from the hub (member-visible), lives outside any specific
-    // room — the toggle is per-user.
 
     // W2.6 — season-subtitle host-approval beat. Seeded from the
     // current season; saved via set_season_subtitle on Save.
@@ -202,13 +143,8 @@ struct RoomSettingsSheet: View {
             hubForm
         }
         // Task E — the flush lives on the NavigationStack, not the
-        // Form: pushing into a sub-sheet disappears the Form (and
-        // everything attached to it), but the stack survives the push.
         .onDisappear {
             // The saver owns the pending draft and the write on the
-            // wire. Flushing here means a swipe-away never loses the
-            // last edit: the write in flight is awaited and the
-            // pending draft is written immediately.
             guard let saver else { return }
             Task { @MainActor in await saver.flush() }
         }
@@ -219,9 +155,6 @@ struct RoomSettingsSheet: View {
                 saver = makeSaver()
             }
             // W2.6 — seed the subtitle field from the current
-            // season once the environment object is available.
-            // The seed is not an edit: the one change it causes is
-            // swallowed, so opening settings never writes.
             if seasonSubtitle.isEmpty {
                 seededSeasonSubtitle = roomService.cachedCurrentSeason(roomId: room.id)?.subtitle ?? ""
                 if seededSeasonSubtitle != seasonSubtitle {
@@ -230,9 +163,6 @@ struct RoomSettingsSheet: View {
                 }
             }
             // V0.107 — seed the brought-by switch. `cachedShowBroughtBy`
-            // defaults to true so a cold open (the RPC has not landed
-            // yet) still shows the switch where the column default
-            // says it should be. The seed is not an edit either.
             if seededShowBroughtBy == nil {
                 let on = await roomService.loadShowBroughtBy(roomId: room.id)
                 seededShowBroughtBy = on
@@ -242,17 +172,11 @@ struct RoomSettingsSheet: View {
                 }
             }
             // S3.5 — read the roster so the Leave row knows whether
-            // another host remains. A host may only leave when one
-            // does (the live `leave_room` refuses the last host).
             _ = await roomService.loadRoomMembers(roomId: room.id)
             rosterReady = true
         }
         .tint(Theme.Palette.accent)
         // V0.86 — member-facing calendar surface. The toggle is
-        // per-USER; this sheet is the place where the
-        // CalendarService.requestAccess() prompt fires (the
-        // BriefingSlot mascot voice line accompanies the system
-        // prompt on first launch).
     }
 
     /// V0.95b — the Form plus its full modifier chain, as ONE
@@ -277,16 +201,11 @@ struct RoomSettingsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     // V0.81 — autosave means there is nothing to
-                    // cancel; Done dismisses after any pending write
-                    // has flushed.
                     Button("Done") { dismiss() }
                         .foregroundStyle(Theme.Palette.labelText)
                 }
             }
             // Task E — autosave bumpers. Every persisted field submits
-            // the form's current values to the saver. Attached at the
-            // hub so edits made inside the sub-sheets (hoisted bindings)
-            // fire the same path.
     }
 
     /// V0.95b — autosave bumpers (every persisted field submits to the
@@ -305,8 +224,6 @@ struct RoomSettingsSheet: View {
             .onChange(of: socialPreferencesEnabled) { _, _ in submitDraft() }
             .onChange(of: showBroughtBy) { _, _ in
                 // The open-time seed is not an edit — the server already
-                // holds that value — so that one change is swallowed.
-                // Every change after it is an edit.
                 if isSeedingShowBroughtBy {
                     isSeedingShowBroughtBy = false
                     return
@@ -340,8 +257,6 @@ struct RoomSettingsSheet: View {
                 )
             }
             // D11 — one destructive confirm for the whole sheet: declare
-            // season end, delete room, leave room. One dialog, one value, so
-            // two can never be up at once.
             .confirmationDialog(
                 confirmTitle,
                 isPresented: Binding(
@@ -669,12 +584,8 @@ struct RoomSettingsSheet: View {
     /// the newest values.
     private func submitDraft() {
         // D8 — an edit retires the last outcome: "Saved" stops claiming the
-        // current draft is on the wire, and a stale failure clears as the
-        // retry is already queued.
         writeStatus.edited()
         // The saver is built by the stack-level `.task`, which runs when
-        // the sheet appears. This is the belt to that braces: an edit
-        // must never be dropped because the saver was not there yet.
         let saver = saver ?? makeSaver()
         self.saver = saver
         let draft = currentDraft()
@@ -770,9 +681,6 @@ private func persistRoomSettings(
         seatDepositGraceMinutes: draft.seatDepositGraceMinutes
     )
     // V0.107 — the brought-by switch rides this write.
-    // `update_room_settings` does not own the column (migration 103
-    // added a host-only RPC for it), so call it alongside; skipping it
-    // would leave the switch visibly off with nothing persisted.
     try await service.setShowBroughtBy(roomId: roomId, on: draft.showBroughtBy)
     // P1.5 — the host journal.
     let trimmedJournal = draft.hostJournal.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -788,10 +696,6 @@ private func persistRoomSettings(
         subtitle: trimmedSubtitle.isEmpty ? nil : trimmedSubtitle
     )
     // V0.86 — calendar permission is a per-member surface, fired by the
-    // `MemberCalendarSettingsSheet` (not the room's host settings). The
-    // host's own calendar row is written when the host has the toggle on
-    // (host = user, same toggle applies — no special-case for hosts).
-    // This branch is empty intentionally; kept here to mark the migration.
 }
 
 // MARK: - Social sub-sheet
@@ -871,6 +775,8 @@ struct RoomSettingsMembersSheet: View {
     /// was dismissing. One alert, one value.
     @State private var alert: RoleAlert?
     @State private var inviteCode: String?
+    /// NYE — the member card (name, links), opened from a row.
+    @State private var profileMember: Member?
 
     private var isHost: Bool {
         room.userRole == .host
@@ -914,12 +820,21 @@ struct RoomSettingsMembersSheet: View {
                 } else {
                     ForEach(roster, id: \.id) { member in
                         memberRow(member)
+                            .contentShape(Rectangle())
+                            .onTapGesture { profileMember = member }
                     }
                 }
             }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.Palette.background)
+        .sheet(item: $profileMember) { member in
+            MemberProfileSheet(
+                member: member,
+                broughtBy: roomService.anchorName(for: member, roomId: room.id)
+            )
+            .environmentObject(roomService)
+        }
         .navigationTitle("Seats & people")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -927,21 +842,11 @@ struct RoomSettingsMembersSheet: View {
             defer { isRosterLoading = false }
             roster = await roomService.loadRoomMembers(roomId: room.id)
             // Resolve the caller id once so the self-row hides
-            // its manage menu. The session lookup is local + fast;
-            // we don't refetch on every render.
             if currentUserId == nil {
                 currentUserId = await SupabaseClientProvider.currentSession()?.user.id
             }
         }
         // V0.91 — confirm-before-mutate alerts. SwiftUI's `.alert`
-        // lives at the body level (not per-row) because a context
-        // menu's `Button` cannot own a confirmation dialog — the
-        // dialog must be promoted to the sheet so it survives the
-        // menu's dismissal. The pending payload identifies which
-        // row + action the alert is for.
-        // D13 — one alert for both the confirm and the failure it can
-        // produce, so a failed role change can never be dropped behind a
-        // dismissing confirm.
         .alert(
             alertTitle,
             isPresented: Binding(
@@ -988,8 +893,6 @@ struct RoomSettingsMembersSheet: View {
         let isSelf = member.userId == currentUserId
         if isHost && member.role != .host && !isSelf {
             // Member row (host viewing a non-host member): name +
-            // role + a V0.98 visible "···" trailing menu with the
-            // actions the caller can take (promote, kick).
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(member.displayName)
@@ -1019,10 +922,6 @@ struct RoomSettingsMembersSheet: View {
             }
         } else if isSelf && member.role == .host {
             // Caller's own row, when the caller is the host.
-            // Display name + "Host (you)" with no menu — per the
-            // spec, hosts can't self-promote or self-demote. The
-            // leave-room affordance lives below the roster (see
-            // the footer note in the host section).
             HStack {
                 Text(member.displayName)
                     .font(Theme.Typography.body)
@@ -1034,9 +933,6 @@ struct RoomSettingsMembersSheet: View {
             }
         } else {
             // Either: member viewing the room, OR caller is a
-            // host viewing a member whose role lookup raced
-            // (`isHost && member.role != .host && isSelf` is a
-            // contradiction; this branch covers the rest).
             HStack {
                 Text(member.displayName)
                     .font(Theme.Typography.body)
@@ -1328,8 +1224,6 @@ struct RoomSettingsCasinoSheet: View {
                 await save()
             }
             // Flush an edit made inside the debounce window when the
-            // page closes. Values are captured now: the view's state
-            // is gone by the time the write runs.
             .onDisappear {
                 guard let loaded = loadedConfig, savedDraftKey != draftKey else { return }
                 let presets = standardPresets

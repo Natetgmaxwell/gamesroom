@@ -88,7 +88,25 @@ final class AuthService: ObservableObject {
         // Mirror the change in the local cache so the UI updates
         // without a network round-trip. User only has id + displayName
         // (per GamesRoom/Models/User.swift v0.8).
-        self.currentUser = User(id: current.id, displayName: trimmed)
+        self.currentUser = User(id: current.id, displayName: trimmed, links: current.links)
+    }
+
+    /// NYE — save the profile's links (migration 122). Blank links
+    /// are stored as NULL so nothing renders for them.
+    func updateLinks(_ links: SocialLinks) async throws {
+        guard let current = currentUser else { return }
+        let trimmed = links.trimmed
+        _ = try await SupabaseClientProvider.shared
+            .from("users")
+            .update([
+                "x_url": trimmed.x,
+                "linkedin_url": trimmed.linkedIn,
+                "instagram_url": trimmed.instagram,
+                "website_url": trimmed.website
+            ])
+            .eq("id", value: current.id.uuidString)
+            .execute()
+        self.currentUser = User(id: current.id, displayName: current.displayName, links: trimmed)
     }
 
     /// Convenience accessor for views and other services that need

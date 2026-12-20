@@ -190,6 +190,30 @@ func runS1Tests(_ runner: TestRunner) {
     }
     runS1SectionTests(runner)
     runS1SeedTests(runner)
+    runner.run("NYE: social links build the right URL from a handle, a path or a full URL") {
+        runner.assertEqual(SocialNetwork.x.url(from: "@sam")?.absoluteString, "https://x.com/sam")
+        runner.assertEqual(SocialNetwork.x.url(from: "sam")?.absoluteString, "https://x.com/sam")
+        runner.assertEqual(SocialNetwork.instagram.url(from: "sam")?.absoluteString, "https://instagram.com/sam")
+        runner.assertEqual(SocialNetwork.linkedin.url(from: "sam")?.absoluteString, "https://linkedin.com/in/sam")
+        runner.assertEqual(SocialNetwork.linkedin.url(from: "https://www.linkedin.com/in/sam")?.absoluteString, "https://www.linkedin.com/in/sam")
+        runner.assertEqual(SocialNetwork.website.url(from: "sam.co")?.absoluteString, "https://sam.co")
+        runner.assertEqual(SocialNetwork.website.url(from: "  ")?.absoluteString, nil)
+        runner.assertEqual(SocialNetwork.x.display("sam"), "@sam")
+        runner.assertEqual(SocialNetwork.linkedin.display("https://linkedin.com/in/sam"), "in/sam")
+        runner.assertEqual(SocialNetwork.website.display("https://www.sam.co/"), "sam.co")
+    }
+
+    runner.run("NYE: blank links are not links") {
+        let raw = SocialLinks(x: "  ", linkedIn: nil, instagram: "@sam", website: "")
+        let trimmed = raw.trimmed
+        runner.assertEqual(trimmed.x, nil)
+        runner.assertEqual(trimmed.website, nil)
+        runner.assertEqual(trimmed.instagram, "@sam")
+        runner.assertEqual(trimmed.entries.count, 1)
+        runner.assertEqual(trimmed.isEmpty, false)
+        runner.assertEqual(SocialLinks().isEmpty, true)
+    }
+
 }
 
 // MARK: - S1.7 season awards + recap sections

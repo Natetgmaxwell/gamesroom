@@ -2,9 +2,6 @@
 //  ScreenshotSweepTests.swift
 //
 //  16-state design-audit sweep (see originals/2026-10-19-games-room-detail-audit).
-//  Each test launches with -screenshots-bypass-auth + -screenshots-state=<key>,
-//  waits for a real element (no thin fixtures), and attaches one full-screen
-//  shot via snap(_:). Runs on iPhone sims; attachments export from the xcresult.
 //
 //
 
@@ -195,9 +192,6 @@ final class ScreenshotSweepTests: XCTestCase {
 
         snap(app, "04-room-page-upcoming-event-partial-seats")
         // S6 T4 — `scrollUp`, not `app.swipeUp()`: the latter does
-        // not move the page here, so this snapshot used to come out
-        // identical to the one above it. The end state must clear
-        // the floating tab bar.
         for _ in 0..<4 { scrollUp(app) }
         snap(app, "04b-upcoming-scrolled-end")
     }
@@ -233,8 +227,6 @@ final class ScreenshotSweepTests: XCTestCase {
 
     func test_05b_chips_night_waiting_on_a_player() throws {
         // The host and Alex have cashed out, Sam is still playing. The
-        // board answers "who's up tonight?", and the host's card waits
-        // on Sam instead of offering to settle over his chips.
         let app = launchSweep(arguments: ["-screenshots-state=night-chips"])
 
         openRoom(app, named: "Carwoola Crew")
@@ -499,11 +491,6 @@ final class ScreenshotSweepTests: XCTestCase {
 
     func test_10_question_box_reader_card() throws {
         // Mirrors QuestionBoxAcceptanceTests' live-seed recipe: the
-        // seeded event starts a minute ago, everyone claimed, and
-        // the scaled cadence args make the opener land within
-        // seconds of entering the room. The host (this device's
-        // user) receives the opener, so the large-type reader card
-        // presents itself app-wide.
         let app = launchSweep(arguments: [
             "-question-box-seed=live",
             "-question-box-minute-seconds=0.25",
@@ -648,14 +635,14 @@ final class ScreenshotSweepTests: XCTestCase {
             "RoomSettingsSheet never presented."
         )
 
-        let membersRow = app.staticTexts["Members"].firstMatch
+        let membersRow = app.staticTexts["Seats & people"].firstMatch
         XCTAssertTrue(
             membersRow.waitForExistence(timeout: 5),
-            "Members row missing in Room settings."
+            "Seats & people row missing in Room settings."
         )
         membersRow.tap()
 
-        let membersBar = app.navigationBars["Members"].firstMatch
+        let membersBar = app.navigationBars["Seats & people"].firstMatch
         XCTAssertTrue(
             membersBar.waitForExistence(timeout: 10),
             "RoomSettingsMembersSheet never pushed."
@@ -709,16 +696,12 @@ final class ScreenshotSweepTests: XCTestCase {
             "BriefingSlot never rendered for the briefing seed."
         )
         // v1.2 S2 — the "N seats left" count row is gone (the seat
-        // grid is the count). The briefing still renders date/venue/
-        // notes; assert the venue line from the briefing seed.
         XCTAssertTrue(
             app.staticTexts["The dining room"].firstMatch.waitForExistence(timeout: 5),
             "Briefing venue line missing (expected 'The dining room' from the briefing seed)."
         )
 
         // 1.2.5 Task 3 — the host's summary names the newcomer and
-        // suggests a job. The briefing seed gives Sam zero nights and a
-        // claimed seat, so exactly one line renders.
         let newcomerJob = app.descendants(matching: .any)["newcomer-job"].firstMatch
         XCTAssertTrue(
             newcomerJob.waitForExistence(timeout: 5),
@@ -773,16 +756,8 @@ final class ScreenshotSweepTests: XCTestCase {
         openRoom(app, named: "Carwoola Crew")
 
         // v1.2.2 S6 T4 — the "Who's coming" list is gone from the event
-        // card, so who claimed a seat AND who brought them is read off
-        // the seat grid: the cell keeps its chair label ("Sam's seat,
-        // with Alex, claimed") and tapping it opens the popover that
-        // carries the grey caption the list used to show. The briefing
-        // seed anchors Sam to Alex at zero sessions, so the caption
-        // reads "with Alex · first night · into Bouldering".
         //
         // Query by identifier over any element type: the cell is a
-        // button whose identifier is the seat it is, so this test does
-        // not depend on how XCUITest types the container.
         let samSeat = app.descendants(matching: .any)["seat-Sam"].firstMatch
         XCTAssertTrue(
             samSeat.waitForExistence(timeout: 10),
@@ -801,8 +776,6 @@ final class ScreenshotSweepTests: XCTestCase {
         samSeat.tap()
 
         // Match the tail of the caption: the assertion is that both
-        // optional parts render, not that the Currently Into part
-        // renders a particular way.
         let popoverCaption = app.descendants(matching: .any)["seat-popover-Sam"].firstMatch
         XCTAssertTrue(
             popoverCaption.waitForExistence(timeout: 10),
@@ -830,8 +803,8 @@ final class ScreenshotSweepTests: XCTestCase {
         let gear = app.buttons["Room settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: 10), "Room-settings gear missing.")
         gear.tap()
-        let membersRow = app.staticTexts["Members"].firstMatch
-        XCTAssertTrue(membersRow.waitForExistence(timeout: 10), "Members row missing in Room settings.")
+        let membersRow = app.staticTexts["Seats & people"].firstMatch
+        XCTAssertTrue(membersRow.waitForExistence(timeout: 10), "Seats & people row missing in Room settings.")
         membersRow.tap()
 
         XCTAssertTrue(

@@ -180,18 +180,27 @@ struct TableAroundView: View {
     }
 
     private func seatPopover(for rsvp: EventRSVP) -> some View {
-        VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-            Text(rsvp.displayName)
-                .font(Theme.Typography.body.weight(.semibold))
-                .foregroundStyle(Theme.Palette.primaryText)
-            if let line = caption(for: rsvp) {
-                Text(line)
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
-                    .accessibilityIdentifier("seat-popover-\(rsvp.displayName)")
+        VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
+            VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
+                Text(rsvp.displayName)
+                    .font(Theme.Typography.body.weight(.semibold))
+                    .foregroundStyle(Theme.Palette.primaryText)
+                if let line = caption(for: rsvp) {
+                    Text(line)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                        .accessibilityIdentifier("seat-popover-\(rsvp.displayName)")
+                }
             }
+            // NYE — the week after: where to find the person in this seat.
+            SocialLinkButtons(links: links(for: rsvp))
         }
         .padding(Theme.Layout.cardInset)
+    }
+
+    private func links(for rsvp: EventRSVP) -> SocialLinks {
+        roomService.cachedMembers(roomId: roomId)
+            .first(where: { $0.userId == rsvp.memberId })?.links ?? SocialLinks()
     }
 
     private func caption(for rsvp: EventRSVP) -> String? {
