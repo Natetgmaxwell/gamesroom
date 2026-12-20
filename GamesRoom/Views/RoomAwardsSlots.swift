@@ -141,9 +141,11 @@ struct AwardsCard: View {
                 Text("Season \(season.ordinal) is closed")
                     .font(Theme.Typography.title.weight(.semibold))
                     .foregroundStyle(Theme.Palette.primaryText)
-                // NYE — the heading already names the season; a
-                // "Room, Season N" subtitle under it is the same fact.
-
+                if let endedAt = season.endedAt {
+                    Text("Closed \(endedAt, format: .relative(presentation: .named))")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                }
             }
 
             // D2 — the awards list. The container is rendered even
@@ -192,11 +194,6 @@ struct AwardsCard: View {
                 }
             }
 
-            if let endedAt = season.endedAt {
-                Text("\(endedAt, format: .relative(presentation: .named))")
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // NYE — the awards are the page, not a card on it.

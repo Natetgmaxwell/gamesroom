@@ -591,9 +591,9 @@ struct RoomDetailView: View {
                         )
                         Button { dismissSeasonAwards(season) } label: {
                             Text("Done")
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.secondaryText)
-                                .multilineTextAlignment(.center)
+                                .font(Theme.Typography.body.weight(.semibold))
+                                .foregroundStyle(Theme.Palette.labelText)
+                                .padding(.vertical, 10)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.plain)
@@ -957,46 +957,27 @@ struct RoomDetailView: View {
                 // surfaces; members get the legacy "wait for the
                 // host to schedule" copy.
                 //
-                // S3 T4 — that copy is only true while the room is
-                // empty. `StandingsSection` sits further down the
-                // same page, so a populated leaderboard rendered the
-                // empty-state block ABOVE a real table: "No nights
-                // on the books yet" on a room with nights, and the
-                // member caption contradicting the rows under it.
-                // Now: empty leaderboard keeps today's block; a
-                // populated one drops the copy entirely for members
-                // (the standings table IS the content) and keeps only
-                // the host's "Add an event" action, which stays true
-                // at any night count.
-                if leaderboard.isEmpty {
-                    // v1.2.4 S4.6 — one header style and one rhythm. The
-                    // heading is now the app's `SectionTitle`, and the
-                    // member's grey line rides the header's accessibility
-                    // hint instead of printing under it as a second
-                    // hierarchy level. The card's groups sit
-                    // `cardGroupGap` apart.
+                // Empty ledger: the host gets the "add a night" card, a
+                // member gets one sentence. A populated ledger IS the
+                // content for a member (no copy above it).
+                if leaderboard.isEmpty, isHost {
                     VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-                        SectionTitle(text: isHost ? "No nights on the books yet" : "Standings")
+                        SectionTitle(text: "No nights on the books yet")
                             .padding(.bottom, Theme.Layout.roomHeaderGap)
-                            .accessibilityHint(isHost ? "" : "The ledger fills in after your first night.")
-                        if isHost {
-                            hostHeroActions
-                        }
+                        hostHeroActions
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .sectionCard(.hero)
-                } else if isHost {
-                    addEventCTA
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .sectionCard(.hero)
-                } else {
-                    // NYE — a member in a room with no nights yet gets
-                    // one sentence instead of a blank page.
-                    Text("Nothing on the books yet.")
+                } else if leaderboard.isEmpty {
+                    Text("Nothing on the books yet.\n\(room.name) will show the next night here.")
                         .font(Theme.Typography.body)
                         .foregroundStyle(Theme.Palette.secondaryText)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
+                } else if isHost {
+                    addEventCTA
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .sectionCard(.hero)
                 }
             }
         }
