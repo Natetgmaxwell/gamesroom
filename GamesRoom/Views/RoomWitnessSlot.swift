@@ -141,7 +141,11 @@ struct WitnessSlot: View {
                 }
             }
 
-            if let tonight {
+            // NYE — the board appears once someone is actually in the
+            // game. Before any chips are taken it was a second heading
+            // ("Tonight / Everyone takes chips to start") above the
+            // one thing to do.
+            if let tonight, !tonight.inTheGame.isEmpty {
                 TonightBoard(score: tonight, currentUserId: currentUserId)
             }
 

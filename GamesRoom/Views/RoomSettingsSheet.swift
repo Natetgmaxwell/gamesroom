@@ -1355,10 +1355,8 @@ struct RoomSettingsMembersSheet: View {
 
     var body: some View {
         Form {
-            Section {
-                MemberRosterReadOnly(room: room, showsRoster: false, inviteCode: $inviteCode)
-            }
-            .listRowBackground(Theme.Palette.surface)
+            // NYE — invite block; empty sections render as blank boxes.
+            MemberRosterReadOnly(room: room, showsRoster: false, inviteCode: $inviteCode)
 
             Section("Members") {
                 if isRosterLoading && roster.isEmpty {

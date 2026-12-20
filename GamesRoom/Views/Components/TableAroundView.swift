@@ -44,14 +44,21 @@ struct TableAroundView: View {
             let w = geo.size.width
             let h = geo.size.height
             ZStack {
-                // The table itself: the icon's brass rounded square,
-                // dimmed so the people carry the colour.
+                // The table itself: a lit brass slab, the mock's table.
+                // Warm fill, a soft gold ring and a top-down sheen so it
+                // reads as the thing the people are sitting round.
                 RoundedRectangle(cornerRadius: min(w, h) * 0.16, style: .continuous)
-                    .fill(Theme.Palette.accent.opacity(0.16))
+                    .fill(
+                        LinearGradient(
+                            colors: [Theme.Palette.gold.opacity(0.28), Theme.Palette.accent.opacity(0.10)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        )
+                    )
                     .overlay(
                         RoundedRectangle(cornerRadius: min(w, h) * 0.16, style: .continuous)
-                            .stroke(Theme.Palette.accent.opacity(0.35), lineWidth: 0.5)
+                            .stroke(Theme.Palette.gold.opacity(0.55), lineWidth: 1)
                     )
+                    .shadow(color: Theme.Palette.gold.opacity(0.18), radius: 18, y: 6)
                     .frame(width: w * 0.46, height: h * 0.46)
                     .accessibilityHidden(true)
 
