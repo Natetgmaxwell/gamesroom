@@ -1054,7 +1054,13 @@ struct RoomDetailView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .sectionCard(.hero)
                 } else {
-                    EmptyView()
+                    // NYE — a member in a room with no nights yet gets
+                    // one sentence instead of a blank page.
+                    Text("Nothing on the books yet.\n\(room.name) will show the next night here.")
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                 }
             }
         }
@@ -1693,13 +1699,6 @@ struct RoomDetailView: View {
         }
     }
 
-    /// V0.54 — fires the `set_notifications_enabled` RPC (migration
-    /// 066) when the BriefingSlot's "Remind me about this room's
-    /// nights" toggle flips. The service mirrors the new value
-    /// into the cached Room and cancels the room's pending
-    /// briefing-trio pushes so a member who just opted out stops
-    /// receiving the previously-scheduled logistics pushes. Errors
-    /// surface via `lastError` like the other toggles.
     private func setNotificationsEnabled(_ newValue: Bool) async {
         do {
             try await roomService.setNotificationsEnabled(
