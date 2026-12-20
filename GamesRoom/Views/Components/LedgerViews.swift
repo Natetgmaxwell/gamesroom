@@ -337,6 +337,11 @@ struct LedgerSection: View {
     let grid: SeasonGrid?
     let seasonSubtitle: String?
     let onOpenNerds: () -> Void
+    /// NYE — the compact "Coming" row on the night page: how many
+    /// seats are claimed out of the total, and the names who said yes.
+    var seatsClaimed: Int = 0
+    var seatsTotal: Int = 0
+    var comingNames: [String] = []
 
     private var nightCount: Int { grid?.nights.count ?? 0 }
     private var rows: [SatWithRow] {
@@ -352,18 +357,75 @@ struct LedgerSection: View {
         return Int(entries.first(where: { $0.userId == me })?.seasonScore ?? 0)
     }
 
+    /// "Alex 240 · Sam 180 · You 120" — the season by name, you last
+    /// in gold. Names only while the list is short; past four it says
+    /// the top score and how far back you are.
+    private var seasonLine: String {
+        let sorted = entries.sorted { $0.seasonScore > $1.seasonScore }
+        if sorted.count <= 4 {
+            return sorted
+                .map { "\($0.userId == currentUserId ? "You" : $0.displayName) \(Int($0.seasonScore))" }
+                .joined(separator: " · ")
+        }
+        guard let top = sorted.first else { return "" }
+        if let me = sorted.firstIndex(where: { $0.userId == currentUserId }) {
+            return "\(top.displayName) \(Int(top.seasonScore)) · you \(me + 1) of \(sorted.count)"
+        }
+        return "\(top.displayName) \(Int(top.seasonScore))"
+    }
+
+    private var comingLine: String {
+        let open = max(0, seatsTotal - seatsClaimed)
+        if seatsClaimed == 0 {
+            return "\(seatsTotal) seats · nobody in yet"
+        }
+        let names = comingNames.prefix(3).joined(separator: ", ")
+        let more = comingNames.count > 3 ? " + more" : ""
+        return "\(seatsClaimed) of \(seatsTotal) · \(names)\(more)" + (open > 0 ? " · \(open) open" : "")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            // NYE — the mock's two compact rows: the season by name, and
+            // who is coming. One glance answers "who is winning" and
+            // "is this night going ahead" before the ledger below.
+            if let seasonSubtitle {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text("Season")
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                        .frame(width: 74, alignment: .leading)
+                    Text(seasonLine)
+                        .font(Theme.Typography.mono)
+                        .foregroundStyle(Theme.Palette.primaryText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 13)
+                Divider().overlay(Theme.Palette.goldLine)
+            }
+            if seatsTotal > 0 {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text("Coming")
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                        .frame(width: 74, alignment: .leading)
+                    Text(comingLine)
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.Palette.primaryText)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 13)
+                Divider().overlay(Theme.Palette.goldLine)
+            }
+
             Text("The ledger")
                 .font(Theme.Typography.display)
                 .foregroundStyle(Theme.Palette.primaryText)
+                .padding(.top, 18)
                 .padding(.bottom, 2)
-            if let seasonSubtitle {
-                Text(seasonSubtitle)
-                    .font(Theme.Typography.footnote)
-                    .foregroundStyle(Theme.Palette.secondaryText)
-                    .padding(.bottom, 10)
-            }
 
             ForEach(Array(entries.enumerated()), id: \.element.id) { idx, e in
                 if idx > 0 { Divider().overlay(Theme.Palette.goldLine) }
