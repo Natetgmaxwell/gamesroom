@@ -1866,7 +1866,6 @@ struct RoomDetailView: View {
             return WitnessSlot.Line(
                 title: "I'm here",
                 style: .button,
-                lead: "Tap when you walk in to get your deposit back.",
                 action: { Task { await checkInSeat(eventId: event.id) } }
             )
         case .takeChips:
@@ -1877,14 +1876,12 @@ struct RoomDetailView: View {
             return WitnessSlot.Line(
                 title: "Take chips",
                 style: .button,
-                lead: "Start here. Play anything tonight. Winners get paid in chips.",
                 action: { presenting = .withdraw(event) }
             )
         case .cashOut:
             return WitnessSlot.Line(
                 title: "Cash out: scan your chips",
                 style: .button,
-                lead: "Done for the night? Scan everything in front of you.",
                 action: { presenting = .settleScan(event) }
             )
         case .waitingForCashOut(let names):
