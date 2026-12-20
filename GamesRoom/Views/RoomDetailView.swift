@@ -593,18 +593,12 @@ struct RoomDetailView: View {
             }
             .tint(Theme.Palette.accent)
         case .nerds:
-            if let me = currentUserId,
-               let grid = roomService.cachedSeasonGrid(roomId: room.id, seasonId: nil) {
-                NavigationStack {
-                    NerdsView(grid: grid, yourId: me, yourName: authService.currentUser?.displayName ?? "You")
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button("Done") { presenting = nil }
-                            }
-                        }
-                }
-                .tint(Theme.Palette.accent)
-            }
+            StatsSheet(
+                roomId: room.id,
+                currentUserId: currentUserId,
+                onDone: { presenting = nil },
+                onOpenLedger: { presenting = .ledger }
+            )
         }
     }
 
