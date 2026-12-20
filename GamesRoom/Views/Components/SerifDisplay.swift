@@ -31,7 +31,7 @@ enum SerifDisplay {
         for (tag, value) in axes {
             var code: UInt32 = 0
             for byte in tag.utf8 { code = (code << 8) | UInt32(byte) }
-            descriptor = CTFontDescriptorCreateCopyWithVariation(descriptor, code as CFNumber, value as CFNumber) ?? descriptor
+            descriptor = CTFontDescriptorCreateCopyWithVariation(descriptor, code as CFNumber, value) ?? descriptor
         }
         // CTFont and UIFont are toll-free bridged.
         return Font(CTFontCreateWithFontDescriptor(descriptor, size, nil) as UIFont)
