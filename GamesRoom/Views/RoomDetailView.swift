@@ -1883,7 +1883,7 @@ struct RoomDetailView: View {
                 return WitnessSlot.Line(title: "Take more chips", style: .button, action: { presenting = .withdraw(event) })
             }
             return WitnessSlot.Line(
-                title: "Take your chips",
+                title: "Take chips",
                 style: .button,
                 lead: "Start here. Play anything tonight. Winners get paid in chips.",
                 action: { presenting = .withdraw(event) }
@@ -2500,7 +2500,7 @@ private struct BriefingSlot: View {
                             .frame(maxWidth: .infinity)
                     } else {
                         Button(action: onClaim) {
-                            Text("Claim seat")
+                            Text("I'm in")
                                 .font(Theme.Typography.body.weight(.semibold))
                                 .foregroundStyle(Theme.Palette.background)
                                 .frame(maxWidth: .infinity)
@@ -2891,10 +2891,24 @@ private struct WitnessSlot: View {
         // width, leading-aligned, exactly where a multi-line
         // header block would start.
         VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-            Text(headerTitle)
-                .font(Theme.Typography.display)
-                .foregroundStyle(Theme.Palette.primaryText)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // NYE — the mock's live hero: an eyebrow, then the night
+            // itself as the title, so the page says WHAT is on rather
+            // than announcing a state.
+            VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
+                Text(headerMode == .tonightEvent ? "TONIGHT" : "IN PLAY")
+                    .font(Theme.Typography.footnote.weight(.semibold))
+                    .tracking(1.6)
+                    .foregroundStyle(Theme.Palette.gold)
+                Text(event.name)
+                    .font(Theme.Typography.display)
+                    .foregroundStyle(Theme.Palette.primaryText)
+                if let venue = event.venue, !venue.isEmpty {
+                    Text(venue)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             // V0.46 — working-hand badge. Renders only when the
             // member has chips withdrawn (casino, post-withdraw);
@@ -3062,16 +3076,6 @@ private struct WitnessSlot: View {
         .animation(Theme.Motion.fade, value: secondaries.map(\.title))
     }
 
-    /// M1.1 — copy variant for the witness header. Each variant
-    /// carries the V0.8 brief's intent: `.tonightEvent` is
-    /// play-just-started (no withdrawals yet), `.inPlay` is the
-    /// canonical mid-game copy.
-    private var headerTitle: String {
-        switch headerMode {
-        case .inPlay:       return "The game is on"
-        case .tonightEvent: return "The night has started"
-        }
-    }
 }
 
 // MARK: - Tonight's board (the live card's scoreboard)
@@ -4041,7 +4045,7 @@ private struct ChipRulesSection: View {
     private var isHost: Bool { room.userRole == .host }
 
     private let steps: [(icon: String, title: String, detail: String)] = [
-        (Theme.Icon.handPointUpFill, "Take your chips", "Everyone takes chips from the bank when they arrive."),
+        (Theme.Icon.handPointUpFill, "Take chips", "Everyone takes chips from the bank when they arrive."),
         (Theme.Icon.crownFill, "Play anything", "Any game you like. Winners get paid out in chips."),
         (Theme.Icon.checkmarkCircleFill, "Cash out", "At the end, scan the chips in front of you. What you won or lost goes into the standings."),
     ]
@@ -4463,142 +4467,6 @@ struct MemberRosterReadOnly: View {
 /// the title's row. The grey sentence that used to sit under the title
 /// is gone from the page; it is not deleted — it moved into the
 /// toggle's accessibility hint, so it is still read out.
-private struct CollapsibleSection<Content: View, Accessory: View>: View {
-    let title: String
-    /// v1.2.2 S6 T6 — no longer rendered. Kept as the toggle's
-    /// accessibility hint so the section keeps its one-line
-    /// description for anyone who cannot see the header.
-    let caption: String
-    @Binding var isExpanded: Bool
-    @ViewBuilder let accessory: Accessory
-    @ViewBuilder let content: Content
-
-    init(
-        title: String,
-        caption: String,
-        isExpanded: Binding<Bool>,
-        @ViewBuilder accessory: () -> Accessory = { EmptyView() },
-        @ViewBuilder content: () -> Content
-    ) {
-        self.title = title
-        self.caption = caption
-        self._isExpanded = isExpanded
-        self.accessory = accessory()
-        self.content = content()
-    }
-
-    private func toggle() {
-        withAnimation(.easeInOut(duration: 0.18)) { isExpanded.toggle() }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Layout.roomHeaderGap) {
-            // v1.2.2 S6 T6 — trailing controls sit centred on the
-            // title's row, the same row Standings and Seasons use.
-            // (They used to sit on the title's baseline, which only
-            // lined up while the header still carried a second line.)
-            HStack(alignment: .center, spacing: 12) {
-                Button(action: toggle) {
-                    HStack(alignment: .center) {
-                        SectionTitle(text: title)
-                        Spacer(minLength: 8)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(title))
-                .accessibilityHint(hint)
-
-                accessory
-
-                Button(action: toggle) {
-                    Image(systemName: isExpanded ? Theme.Icon.chevronUp : Theme.Icon.chevronDown)
-                        .font(Theme.Typography.footnote)
-                        .foregroundStyle(Theme.Palette.tertiaryText)
-                        .frame(width: 16)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHidden(true)
-            }
-
-            if isExpanded {
-                content
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// v1.2.2 S6 T6 — "Tap to expand/collapse" was the whole hint,
-    /// which left the caption with nowhere to live once the visible
-    /// line came off. It rides along here instead of being deleted.
-    private var hint: Text {
-        let action = isExpanded ? "Tap to collapse." : "Tap to expand."
-        guard !caption.isEmpty else { return Text(action) }
-        return Text("\(action) \(caption)")
-    }
-}
-
-// MARK: - Members section (v1.2.1)
-
-/// Members with the invite as a plus on the header. Owns the minted
-/// code so the plus can open the section and show it in one tap.
-private struct MembersSection: View {
-    let room: Room
-    @EnvironmentObject private var roomService: RoomService
-    @State private var isExpanded = false
-    @State private var inviteCode: String?
-    @State private var inviteError: String?
-    @State private var showInviteError = false
-
-    var body: some View {
-        CollapsibleSection(
-            title: "Members",
-            caption: "Everyone with a seat at the table.",
-            isExpanded: $isExpanded,
-            accessory: {
-                Button(action: invite) {
-                    Image(systemName: Theme.Icon.plus)
-                        .font(Theme.Typography.body.weight(.semibold))
-                        .foregroundStyle(Theme.Palette.accent)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                // v1.2.2 S6 T6 — still full 44pt tap target, but
-                // only the glyph's height counts toward the header,
-                // so Members' row is as tall as Packs' now that both
-                // are one title line.
-                .padding(.vertical, -16)
-                .accessibilityLabel(Text("Invite a friend"))
-                .accessibilityIdentifier("members-invite")
-            }
-        ) {
-            MemberRosterReadOnly(room: room, inviteCode: $inviteCode)
-        }
-        .alert("Invite failed", isPresented: $showInviteError) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(inviteError ?? "")
-        }
-    }
-
-    /// The pre-1.2.1 "Invite a friend" row's action, unchanged: mint
-    /// a code (tier 1 for the host, tier 2 for a member). Opens the
-    /// section so the code row is on screen.
-    private func invite() {
-        withAnimation(.easeInOut(duration: 0.18)) { isExpanded = true }
-        Task {
-            do {
-                inviteCode = try await roomService.generateInviteCode(roomId: room.id, inviteeUserId: nil)
-            } catch {
-                inviteError = error.localizedDescription
-                showInviteError = true
-            }
-        }
-    }
-}
-
-/// NYE — `.sheet(item:)` wants an Identifiable; a code is one.
 private struct QRPayload: Identifiable {
     let code: String
     var id: String { code }

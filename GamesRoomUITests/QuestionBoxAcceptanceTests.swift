@@ -55,7 +55,7 @@ final class QuestionBoxAcceptanceTests: XCTestCase {
     func test_acceptance1_claimIsStillOneTap_andAcceptance2_atMostOneOptionalField() throws {
         let app = launch(seed: "briefing")
 
-        let claim = app.buttons["Claim seat"].firstMatch
+        let claim = app.buttons["I'm in"].firstMatch
         XCTAssertTrue(claim.waitForExistence(timeout: 10), "Claim seat CTA missing on the upcoming briefing")
         XCTAssertEqual(optionalFieldCount(app), 0, "No optional field before claiming")
 

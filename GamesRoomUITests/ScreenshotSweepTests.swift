@@ -179,7 +179,7 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        let claim = app.buttons["Claim seat"].firstMatch
+        let claim = app.buttons["I'm in"].firstMatch
         XCTAssertTrue(
             claim.waitForExistence(timeout: 10),
             "BriefingSlot never rendered for the upcoming partial event."
@@ -209,17 +209,17 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        let witnessTitle = app.staticTexts["The night has started"].firstMatch
+        let witnessTitle = app.staticTexts["TONIGHT"].firstMatch
         XCTAssertTrue(
             witnessTitle.waitForExistence(timeout: 10),
             "WitnessSlot (.tonightEvent) never rendered."
         )
         // Every night is scored in chips, and the host plays too: with
         // no chips yet, the one thing to do is take them.
-        let take = app.buttons["Take your chips"].firstMatch
+        let take = app.buttons["Take chips"].firstMatch
         XCTAssertTrue(
             take.waitForExistence(timeout: 5),
-            "'Take your chips' primary missing on the live card."
+            "'Take chips' primary missing on the live card."
         )
         XCTAssertFalse(
             app.buttons["Score a round (host)"].exists,
@@ -458,7 +458,7 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        let claim = app.buttons["Claim seat"].firstMatch
+        let claim = app.buttons["I'm in"].firstMatch
         XCTAssertTrue(
             claim.waitForExistence(timeout: 10),
             "Claim-seat CTA never rendered."
@@ -545,10 +545,10 @@ final class ScreenshotSweepTests: XCTestCase {
 
         // The host has no chips yet, so the card's one button takes
         // them, straight to the withdraw sheet (no picker in between).
-        let take = app.buttons["Take your chips"].firstMatch
+        let take = app.buttons["Take chips"].firstMatch
         XCTAssertTrue(
             take.waitForExistence(timeout: 10),
-            "'Take your chips' CTA missing on the live night."
+            "'Take chips' CTA missing on the live night."
         )
         take.tap()
 
@@ -766,7 +766,7 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        let claim = app.buttons["Claim seat"].firstMatch
+        let claim = app.buttons["I'm in"].firstMatch
         XCTAssertTrue(
             claim.waitForExistence(timeout: 10),
             "BriefingSlot never rendered for the briefing seed."
