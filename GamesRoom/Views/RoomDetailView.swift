@@ -772,8 +772,7 @@ struct RoomDetailView: View {
         if claimed.isEmpty { return "\(event.maxSeats) seats · nobody in yet" }
         let names = claimed.prefix(3).map(\.displayName).joined(separator: ", ")
         let more = claimed.count > 3 ? " + more" : ""
-        let open = max(0, event.maxSeats - claimed.count)
-        return "\(claimed.count) of \(event.maxSeats) · \(names)\(more)" + (open > 0 ? " · \(open) open" : "")
+        return "\(claimed.count) of \(event.maxSeats) · \(names)\(more)"
     }
 
     // MARK: - State resolution
@@ -2328,8 +2327,8 @@ private struct UnconsumedMemberNotesSection: View {
             VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
                 ForEach(notes, id: \.id) { note in
                     VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-                        Text("\(note.memberDisplayName) left a note for next time.")
-                            .font(Theme.Typography.caption)
+                        Text(note.memberDisplayName)
+                            .font(Theme.Typography.caption.weight(.semibold))
                             .foregroundStyle(Theme.Palette.secondaryText)
                         Text(note.noteText)
                             .font(Theme.Typography.body)

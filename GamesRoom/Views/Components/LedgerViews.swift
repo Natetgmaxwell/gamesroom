@@ -182,7 +182,7 @@ struct NerdsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Your numbers only · this season")
+                Text("This season, your nights")
                     .font(Theme.Typography.footnote)
                     .foregroundStyle(Theme.Palette.secondaryText)
                     .padding(.top, 4)
@@ -218,7 +218,7 @@ struct NerdsView: View {
 
                 NightBars(points: nights.map(\.points))
 
-                Text("The shape of your game")
+                Text("Totals")
                     .font(Theme.Typography.footnote.weight(.semibold))
                     .foregroundStyle(Theme.Palette.secondaryText)
                     .padding(.top, 26)
@@ -231,11 +231,6 @@ struct NerdsView: View {
                 statRow("Longest run of winning nights", "\(longestWinRun)")
                 statRow("Biggest stack cashed out", "\(biggestStack)")
                 statRow("Average night", signed(average))
-
-                Text("Chips never lie. Nobody else sees this page.")
-                    .font(Theme.Typography.footnote)
-                    .foregroundStyle(Theme.Palette.tertiaryText)
-                    .padding(.top, 18)
             }
             .padding(.horizontal, Theme.Layout.edgePadding)
             .padding(.bottom, 40)
@@ -413,18 +408,13 @@ struct LedgerScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // NYE — the mock's ledger: serif title + season line.
-                Text("The ledger")
-                    .font(Theme.Typography.display)
-                    .foregroundStyle(Theme.Palette.primaryText)
+                // NYE — the nav bar already says "The ledger"; the page
+                // opens on the season line and the scores.
                 if let seasonSubtitle {
                     Text(seasonSubtitle)
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
-                        .padding(.top, 2)
                 }
-                Text(" ")
-                    .font(Theme.Typography.footnote)
                 ForEach(Array(entries.enumerated()), id: \.element.id) { idx, e in
                     if idx > 0 { Divider().overlay(Theme.Palette.goldLine) }
                     SeasonLedgerRow(
@@ -436,30 +426,24 @@ struct LedgerScreen: View {
                 }
 
                 if !rows.isEmpty, nightCount > 0 {
-                    Text("Who you've sat with · only you see this")
+                    // NYE — one heading, no legend, no "only you see
+                    // this": the dots read themselves once you have
+                    // sat a night. (Sweep pins "Who you've sat with".)
+                    Text("Who you've sat with")
                         .font(Theme.Typography.footnote.weight(.semibold))
                         .foregroundStyle(Theme.Palette.secondaryText)
                         .padding(.top, 26)
                         .padding(.bottom, 8)
                     SatWithGrid(rows: rows, yourPoints: yourPoints, nightCount: nightCount)
-                    Text("A filled dot is a night you were both there. Points are season chips; you have \(yourPoints).")
-                        .font(Theme.Typography.footnote)
-                        .foregroundStyle(Theme.Palette.tertiaryText)
-                        .padding(.top, 10)
                 }
 
                 Divider().overlay(Theme.Palette.goldLine).padding(.top, 20)
 
                 Button(action: onOpenNerds) {
                     HStack(spacing: 12) {
-                        Text("Stats")
-                            .font(Theme.Typography.body)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                            .frame(width: 74, alignment: .leading)
-                        Text("Your numbers, night by night")
+                        Text("Your stats")
                             .font(Theme.Typography.body)
                             .foregroundStyle(Theme.Palette.primaryText)
-                            .multilineTextAlignment(.leading)
                         Spacer(minLength: 6)
                         Image(systemName: "chevron.right")
                             .font(Theme.Typography.footnote.weight(.semibold))

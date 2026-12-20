@@ -195,7 +195,7 @@ struct AwardsCard: View {
             }
 
             if let endedAt = season.endedAt {
-                Text("Closed \(endedAt, format: .relative(presentation: .named))")
+                Text("\(endedAt, format: .relative(presentation: .named))")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.secondaryText)
             }
