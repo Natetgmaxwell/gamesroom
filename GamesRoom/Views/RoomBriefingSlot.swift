@@ -51,8 +51,6 @@ struct BriefingSlot: View {
     /// "Hosted by Nathan": the night has a person behind it.
     let hostedBy: String?
     // V0.79 — notification toggle params removed. Preferences moved
-    // to the one-time RoomNotifPromptCard (main room page) and
-    // RoomSettingsSheet's "My notifications" section.
     /// v1.2.2 S6 T3 — the event's Currently Into rows, for the
     /// brought-by caption under a claimed seat (S6 T4). Read from
     /// the root `environmentObject`, as `ClaimedCardAskField` does.
@@ -108,6 +106,14 @@ struct BriefingSlot: View {
     /// the pack names come from the registry, so a retired pack is
     /// dropped. The rule lives in `NightPackOrder` so the picker,
     /// the one-tap booking and this line cannot disagree.
+    /// "Fri 25 Dec, 7:30pm" — the mock's date line.
+    private static func nightDate(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_AU")
+        f.dateFormat = "EEE d MMM, h:mma"
+        return f.string(from: date).replacingOccurrences(of: "AM", with: "am").replacingOccurrences(of: "PM", with: "pm")
+    }
+
     private var nightPackCaption: String {
         NightPackOrder.caption(for: event.packSlugs)
     }
@@ -163,13 +169,13 @@ struct BriefingSlot: View {
             // (1) header block — title, date, place. These lines
             // belong together, so they sit `cardLineGap` apart.
             VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-                Text(event.name)
-                    .font(.system(size: 32, weight: .bold))
-                    .foregroundStyle(Theme.Palette.primaryText)
+                if !EventDefaultName.isStamp(event.name, for: event.playedAt) {
+                    Text(event.name)
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundStyle(Theme.Palette.primaryText)
+                }
 
                 // v1.2 S2 — seat count lives in the tile grid below.
-                // "Tonight", "Tomorrow", "In 3 days" in front of the
-                // date, so nobody has to work out how far away it is.
                 HStack(spacing: Theme.Layout.cardLineGap) {
                     if let when = NightWhen.label(playedAt: event.playedAt, now: Date()) {
                         Text(when)
@@ -180,7 +186,7 @@ struct BriefingSlot: View {
                             .foregroundStyle(Theme.Palette.secondaryText)
                             .accessibilityHidden(true)
                     }
-                    Text(event.playedAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute()))
+                    Text(Self.nightDate(event.playedAt))
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                     Spacer(minLength: 8)
@@ -218,16 +224,8 @@ struct BriefingSlot: View {
             // Host edit sits inside the when line now (see above).
 
             // 2026-08-10 feedback round — the seat grid is the
-            // "chairs coloured in" visual indicator: claimed seats
-            // render filled with the member's initial, open seats
-            // render as outline chairs, the current user's seat is
-            // highlighted. Renders whenever the event has a
-            // maxSeats count, even before the per-member RSVP rows
-            // load (the grid then shows all-open seats).
             if event.maxSeats > 0 {
                 // (4) the seat grid. V0.107 — the room id rides in so a
-                // claimed seat's VoiceOver label can name who brought the
-                // member (spec §2, A8).
                 //
                 // v1.2 S2 — aggregate claimant caption deleted; the
                 // Who's-coming list below names every claimant.
@@ -253,16 +251,10 @@ struct BriefingSlot: View {
             }
 
             // (5) actions — one group per RSVP state. v1.2 S2 — one
-            // primary per card state; the decline is a plain-text
-            // secondary, never an outlined peer.
             switch myRSVP {
             case .unclaimed:
                 VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
                     // S3.3 — a full night says so. The claim
-                    // button is gone (there is no chair to take)
-                    // and a plain grey line takes its place. The
-                    // decline below stays: saying "I can't make it"
-                    // is still the right answer on a full table.
                     if isNightFull {
                         Text("All \(event.maxSeats) seats are taken.")
                             .font(Theme.Typography.caption)
@@ -282,14 +274,6 @@ struct BriefingSlot: View {
                         .pressScale()
                     }
                     // v1.2.2 S6 T2 — the decline is a caption-grey
-                    // text button centred under the full-width
-                    // primary, same action and same accessibility
-                    // label as before. It used to be a
-                    // `TrailingTextAction`, which right-aligned it
-                    // with a chevron while everything else on the
-                    // card was left-aligned. That component stays
-                    // untouched — the other card states still use
-                    // it.
                     Button(action: onDecline) {
                         Text("Can't make it")
                             .font(Theme.Typography.caption)
@@ -313,38 +297,16 @@ struct BriefingSlot: View {
                             .foregroundStyle(Theme.Palette.accent)
                     }
                     // V0.106 — the one optional ask (spec §3): Currently
-                    // Into when stale/empty, else the Question Box field.
-                    // Inline after the claim; claiming never waits on it.
                     if event.playedAt > Date() {
                         ClaimedCardAskField(roomId: room.id, eventId: event.id)
                     }
                     // V0.85 — the reclaim. A held deposit renders
-                    // the "I'm here" button: one tap returns the
-                    // deposit and records attendance itself. The
-                    // member wants their chips back, so no nagging
-                    // is ever needed.
                     //
                     // V0.91 amend — gate on `seatDepositTrigger ==
-                    // .escrow` as well. When the host flips
-                    // deposits off mid-event, an existing held row
-                    // stays in `seat_deposits.status = 'held'` (we
-                    // never auto-return on a toggle), but the
-                    // reclaim UI must disappear — the room is no
-                    // longer running the escrow, the "I'm here" tap
-                    // has nothing to return, and a stuck button on
-                    // a claimed seat is naked debt.
-                    // 2026-09-02 fix — check-in is a PHYSICAL arrival action:
-                    // the button exists only once the event has actually
-                    // started (playedAt <= now). Before that a claimed seat
-                    // shows only "Release my seat" — you can't walk in two
-                    // days early.
                        if case .held(let deposit) = seatPhase,
                        nightPhase == .live,
                        let onCheckIn {
                         // v1.2.4 S4.6 — the explainer and the button it
-                        // explains are one group, so they sit
-                        // `cardLineGap` apart instead of a full
-                        // `cardGroupGap` away from each other.
                         VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
                             Text("Tap when you walk in and your deposit comes straight back.")
                                 .font(Theme.Typography.caption)
@@ -357,10 +319,6 @@ struct BriefingSlot: View {
                         }
                     }
                     // 2026-08-10 feedback round — a claimed seat is
-                    // not terminal: the member can release it and
-                    // the seat returns to the open pool.
-                    // v1.2 S2 — plain-text secondary; the reclaim
-                    // above is this state's only primary.
                     if let onRelease {
                         TrailingTextAction(title: "Release my seat", action: onRelease)
                     }
@@ -377,11 +335,6 @@ struct BriefingSlot: View {
         // NYE — the night is the page: no card chrome around it.
         .appearTransition()
         // v1.2.2 S6 T3 — the "Who's coming" list that used to sit
-        // here also owned the load of the event's Currently Into
-        // rows. The rows still drive the brought-by caption, which
-        // S6 T4 moves into the seat popover, so the load moves up
-        // onto the card that owns the event: `currentlyIntoLine`
-        // then reads the cached dictionary, exactly as before.
         .task(id: event.id) { await questionBox.loadEventCurrentlyInto(eventId: event.id) }
     }
 

@@ -86,9 +86,13 @@ struct WitnessSlot: View {
                     .font(Theme.Typography.footnote.weight(.semibold))
                     .tracking(1.6)
                     .foregroundStyle(Theme.Palette.gold)
-                Text(event.name)
-                    .font(.system(size: 32, weight: .bold))
-                    .foregroundStyle(Theme.Palette.primaryText)
+                // NYE — an unnamed night is not given its own date
+                // back as a headline; the eyebrow says when.
+                if !EventDefaultName.isStamp(event.name, for: event.playedAt) {
+                    Text(event.name)
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundStyle(Theme.Palette.primaryText)
+                }
                 if let venue = event.venue, !venue.isEmpty {
                     Text(venue)
                         .font(Theme.Typography.caption)

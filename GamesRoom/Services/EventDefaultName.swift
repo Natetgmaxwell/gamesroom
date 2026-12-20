@@ -50,4 +50,12 @@ enum EventDefaultName {
     static func name(for date: Date, timeZone: TimeZone = .current) -> String {
         "\(stamp(for: date, timeZone: timeZone)) session"
     }
+
+    /// NYE — true when a night's name is just its own date stamp, so
+    /// a page can stop shouting the time back at the reader.
+    static func isStamp(_ name: String, for date: Date, timeZone: TimeZone = .current) -> Bool {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return trimmed == self.name(for: date, timeZone: timeZone).lowercased()
+            || trimmed == stamp(for: date, timeZone: timeZone).lowercased()
+    }
 }
