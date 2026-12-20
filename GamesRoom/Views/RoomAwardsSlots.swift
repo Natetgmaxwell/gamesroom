@@ -201,7 +201,7 @@ struct AwardsCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .sectionCard(.hero)
+        // NYE — the awards are the page, not a card on it.
     }
 
     /// Renders the stat card to a PNG via `ImageRenderer`. Cached in
