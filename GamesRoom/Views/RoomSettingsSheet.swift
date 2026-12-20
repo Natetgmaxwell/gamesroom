@@ -1372,9 +1372,8 @@ struct RoomSettingsMembersSheet: View {
 
     var body: some View {
         Form {
-            // NYE — the roster + invite code live here now.
             Section {
-                MemberRosterReadOnly(room: room, inviteCode: $inviteCode)
+                MemberRosterReadOnly(room: room, showsRoster: false, inviteCode: $inviteCode)
             }
             .listRowBackground(Theme.Palette.surface)
 
@@ -1397,10 +1396,6 @@ struct RoomSettingsMembersSheet: View {
                     }
                 }
             }
-            // S3.5 — the old host-only copy here ("To leave the room,
-            // ask another host to demote you") is gone: leaving is
-            // now an action every member has, from the settings hub
-            // (and from the rooms list row).
         }
         .scrollContentBackground(.hidden)
         .background(Theme.Palette.background)

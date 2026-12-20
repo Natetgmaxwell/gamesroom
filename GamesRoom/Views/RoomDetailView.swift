@@ -2409,346 +2409,12 @@ private struct UnconsumedMemberNotesSection: View {
 /// cashed out, "Playing" while their chips are on the table.
 // MARK: - Ceremonial card (post-play, ≤24h after settle)
 
-private struct CeremonialCard: View {
-    let event: Event
-    let chapterLine: ChapterLine?
-    /// V0.84 C2 — Tonight's Star card for this event (host pick or
-    /// chip-swing fallback). `nil` when no winner either way —
-    /// the section is hidden in that case (matches the 067 empty
-    /// case).
-    let tonightStarCard: TonightStarCard?
-    /// V0.84 C2 — host-only. Members of the room the host can pick
-    /// from. Empty array means the host can't open the picker
-    /// (the parent gates on `isHost && !members.isEmpty`).
-    let hostPickMembers: [Member]
-    let isHost: Bool
-    /// V0.84 C5 — whether the next-morning drop window is open for
-    /// this event. Per the locked spec the drop arrives the next
-    /// morning with the recap, NOT on the post-session screen, so
-    /// the prompt stays hidden during the 12h cool-down after
-    /// settle. Combined with `memberNotePromptVisible` to decide
-    /// whether the prompt renders.
-    let memberNoteWindowOpen: Bool
-    /// V0.84 C5 — whether the current member has already submitted
-    /// or dismissed the one-line drop for this event. Drives
-    /// whether the prompt renders below the star section (gated
-    /// further by `memberNoteWindowOpen` — the drop only arrives
-    /// the next morning, not the post-session screen).
-    let memberNotePromptVisible: Bool
-    /// V0.84 C2 + C5 — host-only actions for the picker.
-    let onTonightStarPick: ((UUID, TonightStarOverrideCategory, String?) -> Void)?
-    /// V0.84 C5 — member submit/skip for the one-line drop.
-    let onSubmitMemberNote: ((String) -> Void)?
-    let onSkipMemberNote: (() -> Void)?
-    var currentUserId: UUID? = nil
-    /// "Hosted by Nathan".
-    var hostedBy: String? = nil
-    /// How the night went, once anyone cashed out. nil hides it.
-    var results: TonightScore? = nil
-    /// 1.2.5 — how the recap ends: the next night, the host's
-    /// "Same time next Tuesday?", or "Plan the next night".
-    var closing: RecapClosing = .none
-    /// A failed booking's one line, shown over the prompt (the retry).
-    var closingNote: String? = nil
-    var onBookSameTime: ((NextNightOffer) -> Void)? = nil
-    var onPickAnotherTime: ((NextNightOffer) -> Void)? = nil
-    var onPlanNextNight: (() -> Void)? = nil
-    var onClaimNextSeat: (() -> Void)? = nil
-
-    /// V0.84 C2 — host-only. Presents `TonightStarCallSheet`.
-    @State private var showingCallSheet = false
-
-    /// V0.84 C5 — local UI state for the one-line drop text field.
-    @State private var memberNoteDraft: String = ""
-
-    /// V0.84 C2 — host-only. `nil` unless the host actually has a
-    /// pick to make; drives whether "Make a call" renders at all.
-    private var canMakeACall: Bool {
-        isHost && onTonightStarPick != nil && !hostPickMembers.isEmpty
-    }
-
-    /// V0.84 C2 — host-only caption-size action that opens
-    /// `TonightStarCallSheet`. Rendered inside `TonightStarSection`'s
-    /// label row when there is a star, on its own trailing row when
-    /// there isn't. No chrome of its own — same type scale, same grey.
-    ///
-    /// v1.2.4 S4.3 — the trailing chevron is gone and the action is
-    /// the app's one secondary style: a centred grey caption, no
-    /// chrome. The `make-a-call` identifier stays for the UI sweep.
-    private var makeACallAction: (() -> Void)? {
-        guard canMakeACall else { return nil }
-        return { showingCallSheet = true }
-    }
-
-    private var makeACallButton: some View {
-        SecondaryTextAction(title: "Make a call") { showingCallSheet = true }
-            .accessibilityIdentifier("make-a-call")
-    }
-
-    /// V0.84 C5 — the one-line drop renders for a member once the
-    /// next-morning window is open and they have not answered it.
-    private var showsMemberNote: Bool {
-        !isHost && memberNoteWindowOpen && memberNotePromptVisible
-            && onSubmitMemberNote != nil && onSkipMemberNote != nil
-    }
-
-    /// 1.2.5 — the recap's blocks, in order.
-    private var sections: [RecapSection] {
-        RecapLayout.placingGlad(in: RecapLayout.sections(
-            star: RecapLayout.star(for: tonightStarCard),
-            canMakeACall: canMakeACall,
-            hasResults: !(results?.cashedOut.isEmpty ?? true),
-            showsMemberNote: showsMemberNote,
-            closing: closing
-        ))
-    }
-
-    @ViewBuilder
-    private func sectionView(_ section: RecapSection) -> some View {
-        switch section {
-        case .star:
-            // Tonight's Star: the host's pick (or the chip-swing
-            // winner) and their line. The host's "Make a call" rides
-            // the label row so the quote gets the full card width.
-            if let card = tonightStarCard {
-                VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-                    TonightStarSection(card: card, onMakeACall: makeACallAction)
-                    // S3 T3 — the foot line only earns its place when
-                    // it says something the name above it doesn't.
-                    if !card.heroFootLine.contains(card.memberDisplayName) {
-                        Text(card.heroFootLine)
-                            .font(Theme.Typography.caption.italic())
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                    }
-                }
-            }
-        case .makeACall:
-            // v1.2.4 S4.3 — with no star to sit beside, the action is
-            // the app's one secondary style on its own row.
-            makeACallButton
-        case .glad:
-            // 1.2.5 Task 4: "Glad you came", under Tonight's Star.
-            GladYouCameSection(event: event, viewerId: currentUserId)
-        case .results:
-            if let results {
-                TonightBoard(score: results, currentUserId: currentUserId, isFinal: true)
-            }
-        case .memberNote:
-            // V0.84 C5 — member-only, next-morning window (≥12h after
-            // settle), not yet answered. A self-contained subview.
-            if let onSubmitMemberNote, let onSkipMemberNote {
-                MemberNotePromptSection(
-                    draft: $memberNoteDraft,
-                    onSubmit: {
-                        let text = memberNoteDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                        guard !text.isEmpty else { return }
-                        onSubmitMemberNote(text)
-                        memberNoteDraft = ""
-                    },
-                    onSkip: {
-                        onSkipMemberNote()
-                        memberNoteDraft = ""
-                    }
-                )
-            }
-        case .closing:
-            closingView
-        }
-    }
-
-    /// 1.2.5 — the recap's last line. One primary at most, and at most
-    /// one grey caption under it.
-    @ViewBuilder
-    private var closingView: some View {
-        switch closing {
-        case .nextNight(let line, let claim):
-            VStack(spacing: Theme.Layout.cardLineGap) {
-                Text(line)
-                    .font(Theme.Typography.body.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.primaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityIdentifier("recap-next-night")
-                if claim, let onClaimNextSeat {
-                    SecondaryTextAction(title: RecapClosing.claimYourSeat, action: onClaimNextSeat)
-                        .accessibilityIdentifier("recap-claim-seat")
-                }
-            }
-        case .bookSameTime(let offer):
-            VStack(spacing: Theme.Layout.cardLineGap) {
-                if let closingNote {
-                    Text(closingNote)
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                Button { onBookSameTime?(offer) } label: {
-                    Text(offer.prompt)
-                        .font(Theme.Typography.body.weight(.semibold))
-                        .foregroundStyle(Theme.Palette.background)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Theme.Palette.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                .pressScale()
-                .accessibilityIdentifier("same-time-next-week")
-                SecondaryTextAction(title: NextNightOffer.pickAnotherTime) {
-                    onPickAnotherTime?(offer)
-                }
-                .accessibilityIdentifier("pick-another-time")
-            }
-        case .planNextNight:
-            Button { onPlanNextNight?() } label: {
-                Text(RecapClosing.planNextNightTitle)
-                    .font(Theme.Typography.body.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.background)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Theme.Palette.accent)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-            }
-            .pressScale()
-        case .none:
-            EmptyView()
-        }
-    }
-
-    var body: some View {
-        // Card rhythm: groups sit `cardGroupGap` apart; lines that
-        // belong together sit `cardLineGap` apart.
-        VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-            // (1) header — the night named as a memory.
-            VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-                // NYE — the mock's recap hero: the night named as a
-                // memory, not a record. "Last night" in gold.
-                Text(chapterLine?.title ?? event.name)
-                    .font(Theme.Typography.display)
-                    .foregroundStyle(Theme.Palette.primaryText)
-
-                HStack(spacing: Theme.Layout.cardLineGap) {
-                    if let when = NightWhen.label(playedAt: event.playedAt, now: Date()) {
-                        Text(when)
-                            .font(Theme.Typography.caption.weight(.semibold))
-                            .foregroundStyle(Theme.Palette.gold)
-                        Text("·")
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                            .accessibilityHidden(true)
-                    }
-                    Text("\(event.playedAt, format: .dateTime.weekday().day().month())")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
-                if let teaser = chapterLine?.nextEpisodeTeaser, !teaser.isEmpty {
-                    Text("Next: \(teaser)")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
-            }
-            .accessibilityElement(children: .combine)
-
-            // 1.2.5 — the recap's order is `RecapLayout` (peak-end):
-            // the host's Tonight's Star first, the cash-out results as
-            // they are (loss stays real), and the next night last, so
-            // the night is remembered by a person and by what comes
-            // next rather than by a number.
-            // Keyed by section, not position: the Glad section holds a
-            // live Undo and must survive results arriving above it.
-            ForEach(sections, id: \.self) { section in
-                sectionView(section)
-            }
-        }
-        .sheet(isPresented: $showingCallSheet) {
-            if let onTonightStarPick {
-                TonightStarCallSheet(
-                    members: hostPickMembers,
-                    currentCard: tonightStarCard,
-                    onSave: onTonightStarPick
-                )
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        // M2.5 — state-driven hero wash. The CeremonialCard
-        // (.justSettled) is always the active slot in its V0State,
-        // so .hero is correct here. The hard-coded `.hero` on
-        // the original page-level Tonight card (audit §11
-        // finding) is no longer in the tree — the slot renderer
-        // drives the wash via `isHero`.
-        .sectionCard(.hero)
-    }
-}
-
 // MARK: - Tonight's Star section (V0.84 C2)
 
 /// V0.84 C2 — Tonight's Star read section on the ceremonial card.
 /// Renders the winner (display name) plus the host's `custom_text`
 /// when present. The category line (mascot voice, or the plain
 /// chip-swing fallback) sits at the card's foot via `heroFootLine`.
-private struct TonightStarSection: View {
-    let card: TonightStarCard
-    /// V0.84 C2 — host-only. When non-nil, "Make a call" rides
-    /// trailing on the label row so the quote below keeps the full
-    /// card width. `nil` for members and for a host with nobody to
-    /// pick.
-    var onMakeACall: (() -> Void)?
-
-    var body: some View {
-        // v1.2.4 S4.6 — the section's header is now the app's
-        // `SectionTitle` (one header style for every section), and the
-        // card's lines sit `cardLineGap` apart.
-        VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionTitle(text: "Tonight's Star")
-                if let onMakeACall {
-                    Spacer(minLength: 12)
-                    // v1.2.4 S4.3 — the trailing chevron is gone: the
-                    // action wears the app's one secondary look (grey
-                    // caption, no chrome) whether it rides this label
-                    // row or stands on its own.
-                    Button(action: onMakeACall, label: {
-                        Text("Make a call")
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                            .multilineTextAlignment(.center)
-                    })
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("make-a-call")
-                }
-            }
-            HStack(spacing: Theme.Layout.cardLineGap) {
-                Image(systemName: "star.fill")
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.accent)
-                    .accessibilityHidden(true)
-                Text(card.memberDisplayName)
-                    .font(Theme.Typography.body.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.primaryText)
-            }
-            .accessibilityElement(children: .combine)
-            if let custom = card.customText, !custom.isEmpty {
-                Text("“\(custom)”")
-                    .font(Theme.Typography.body)
-                    .foregroundStyle(Theme.Palette.bodyMuted)
-                    .lineLimit(3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        // `.contain` rather than `.combine`: the label row now hosts
-        // the host's "Make a call", and combining would fold that
-        // button out of the accessibility tree.
-        .accessibilityElement(children: .contain)
-    }
-}
-
-private extension TonightStarCard {
-    var heroFootLine: String {
-        if let category = overrideCategory {
-            return category.mascotLine(winnerName: memberDisplayName)
-        }
-        return "The night's biggest swing."
-    }
-}
-
 // MARK: - Member note prompt (V0.84 C5)
 
 /// V0.84 C5 — the one-line drop. Italic mascot-styled prompt above
@@ -2756,144 +2422,16 @@ private extension TonightStarCard {
 /// `onSubmit` with the trimmed draft; Skip ⇒ `onSkip`. Local
 /// state: "one tap to dismiss, no nagging, never returns until
 /// next recap".
-private struct MemberNotePromptSection: View {
-    @Binding var draft: String
-    let onSubmit: () -> Void
-    let onSkip: () -> Void
-
-    var body: some View {
-        // v1.2.4 S4.6 — the prompt's groups sit `cardGroupGap` apart,
-        // the field takes the app's `fieldInset`, and Send is the
-        // app's one primary button with Skip as the grey caption
-        // under it.
-        VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-            Text("Anything you want the room to know next time?")
-                .font(Theme.Typography.body.italic())
-                .foregroundStyle(Theme.Palette.labelText)
-            TextField(
-                "",
-                text: $draft,
-                prompt: Text("One line for the host")
-                    .foregroundStyle(Theme.Palette.tertiaryText)
-            )
-            .textFieldStyle(.plain)
-            .font(Theme.Typography.caption)
-            .foregroundStyle(Theme.Palette.primaryText)
-            .padding(Theme.Layout.fieldInset)
-            .overlay(RoundedRectangle(cornerRadius: Theme.Layout.smallRadius).stroke(Theme.Palette.hairline, lineWidth: 0.5))
-            VStack(spacing: 0) {
-                Button(action: onSubmit) {
-                    Text("Send")
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                // v1.2.4 S4.3 — the skip wears the app's one secondary
-                // look: a grey caption, no chrome.
-                // v1.2.4 S4.6 — it now sits under the primary button,
-                // which is where the app's one secondary-action shape
-                // lives.
-                SecondaryTextAction(title: "Skip", action: onSkip)
-            }
-        }
-    }
-}
-
 // MARK: - Tonight's Star call sheet (V0.84 C2 host)
 
 /// V0.84 C2 — host-only. "Make a call" on the ceremonial card opens
 /// this sheet: pick a member, pick a reason (custom needs a line),
 /// Save. Mirrors `PackPayoutSheet`'s shape (NavigationStack + Form +
 /// Cancel/Save toolbar).
-private struct TonightStarCallSheet: View {
-    let members: [Member]
-    let onSave: (UUID, TonightStarOverrideCategory, String?) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var memberId: UUID?
-    @State private var category: TonightStarOverrideCategory
-    @State private var customText: String
-
-    init(members: [Member], currentCard: TonightStarCard?, onSave: @escaping (UUID, TonightStarOverrideCategory, String?) -> Void) {
-        self.members = members
-        self.onSave = onSave
-        let current = members.first { $0.userId == currentCard?.memberId }
-            ?? members.first { $0.displayName == currentCard?.memberDisplayName }
-        _memberId = State(initialValue: current?.userId)
-        _category = State(initialValue: currentCard?.overrideCategory ?? .bestPlay)
-        _customText = State(initialValue: currentCard?.customText ?? "")
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("Member") {
-                    Picker("Member", selection: $memberId) {
-                        ForEach(members, id: \.userId) { member in
-                            Text(member.displayName).tag(Optional(member.userId))
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                }
-                Section("Reason") {
-                    Picker("Reason", selection: $category) {
-                        ForEach(TonightStarOverrideCategory.allCases, id: \.self) { cat in
-                            Text(cat.shortLabel).tag(cat)
-                        }
-                    }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
-                    if category == .custom {
-                        TextField("Custom line", text: $customText)
-                    }
-                }
-            }
-            .textCase(nil)
-            .scrollContentBackground(.hidden)
-            .background(Theme.Palette.background)
-            .navigationTitle("Tonight's Star")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                        .foregroundStyle(Theme.Palette.primaryText)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        guard let memberId else { return }
-                        onSave(memberId, category, category == .custom ? trimmedCustomText : nil)
-                        dismiss()
-                    }
-                    .disabled(!canSave)
-                }
-            }
-        }
-        .tint(Theme.Palette.accent)
-    }
-
-    private var trimmedCustomText: String {
-        customText.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private var canSave: Bool {
-        memberId != nil && (category != .custom || !trimmedCustomText.isEmpty)
-    }
-}
-
 // MARK: - Awards card (season-close slot, M1.1)
 
 /// V0.53 — ShareLink requires a `Transferable` item; `UIImage` isn't
 /// one. This wrapper exports the rendered stat card as PNG data.
-private struct ShareableImage: Transferable {
-    let image: UIImage
-
-    static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .png) { item in
-            item.image.pngData() ?? Data()
-        }
-    }
-}
-
 /// The season-close awards card. Renders the season's award rows
 /// (Phoenix / Veteran / Whale / Drowning) with the Drowning privacy
 /// rules applied by the caller: the card receives only the rows it
@@ -2901,147 +2439,6 @@ private struct ShareableImage: Transferable {
 /// `DrowningBadge` so the recipient sees an opt-in toggle and
 /// opted-in viewers see a muted "you've opted in" footnote.
 /// Non-drowning rows use the standard `AwardRow`.
-private struct AwardsCard: View {
-    let season: Season
-    let awards: [SeasonAward]
-    let currentUserId: UUID?
-    let isHost: Bool
-    let currentUserOptedIn: Bool
-    /// V0.53 — the current user's shareable stat card, or `nil` when
-    /// they have no season record. When present, a share action is
-    /// offered on the card.
-    let statCard: SeasonStatCard?
-    let onToggleDrowningOptIn: (Bool) -> Void
-
-    /// V0.53 — the rendered stat card PNG, produced lazily on first
-    /// share. `ImageRenderer` is not exercised by the parse-only gate,
-    /// so this is a manual-pass surface on an Xcode host.
-    @State private var shareImage: UIImage?
-
-    /// D2 — reduced motion turns the rows' entrance off entirely:
-    /// the rows are simply there, no fade, no stagger.
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// Stable display order: phoenix, veteran, whale, drowning,
-    /// ironMann, comebackKid, goodSport. `AwardType.CaseIterable`
-    /// defines the order; we sort by it.
-    private var sortedAwards: [SeasonAward] {
-        awards.sorted { lhs, rhs in
-            let lhsIdx = AwardType.allCases.firstIndex(of: lhs.awardType) ?? 0
-            let rhsIdx = AwardType.allCases.firstIndex(of: rhs.awardType) ?? 0
-            return lhsIdx < rhsIdx
-        }
-    }
-
-    var body: some View {
-        // v1.2.4 S4.6 — the card's rhythm. Groups sit `cardGroupGap`
-        // apart (the card's own inset token, `cardInset`, was being
-        // used as a gap and made them 20 apart), the header's two
-        // lines sit `cardLineGap` apart, and the four ad-hoc 4pt
-        // bumps are gone: the stack's spacing owns the rhythm now.
-        VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-            VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-                Text("Season \(season.ordinal) is closed")
-                    .font(Theme.Typography.title.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.primaryText)
-                if !season.subtitle.isEmpty {
-                    Text(season.subtitle)
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
-            }
-
-            // D2 — the awards list. The container is rendered even
-            // while there is nothing to show, so it is already in the
-            // hierarchy when the awards land: its `.animation(value:)`
-            // then turns the rows' insertion into a fade instead of a
-            // pop. Each row carries its own delay (see
-            // `StaggeredAwardRow`), so the rows still cascade in —
-            // declaratively, with no "has this row appeared" flag.
-            VStack(spacing: 0) {
-                if sortedAwards.isEmpty {
-                    Text("Awards haven't been declared yet.")
-                        .font(Theme.Typography.body)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
-                ForEach(Array(sortedAwards.enumerated()), id: \.element.id) { idx, award in
-                    awardView(for: award, at: idx)
-                    if idx != sortedAwards.count - 1 {
-                        Divider()
-                            .overlay(Theme.Palette.hairline)
-                            // Start the hairline under the row
-                            // text, past the icon column, so the
-                            // award names and the rule share a
-                            // left edge.
-                            .padding(.leading, Theme.Layout.rowIconWidth + Theme.Layout.cardInset)
-                    }
-                }
-            }
-            .animation(reduceMotion ? nil : Theme.Motion.fade, value: sortedAwards)
-
-            // V0.53 — share the member's own stat card. The card is
-            // generated on the member's device and shared through the
-            // system share sheet; the app never broadcasts it.
-            if let statCard {
-                let cardImage = renderImage(for: statCard)
-                ShareLink(
-                    item: ShareableImage(image: cardImage),
-                    preview: SharePreview(
-                        "\(statCard.memberName), Season \(statCard.seasonOrdinal)",
-                        image: Image(uiImage: cardImage)
-                    )
-                ) {
-                    Label("Share my season card", systemImage: "square.and.arrow.up")
-                        .font(Theme.Typography.body.weight(.semibold))
-                        .foregroundStyle(Theme.Palette.accent)
-                }
-            }
-
-            if let endedAt = season.endedAt {
-                Text("Closed \(endedAt, format: .relative(presentation: .named))")
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sectionCard(.hero)
-    }
-
-    /// Renders the stat card to a PNG via `ImageRenderer`. Cached in
-    /// `shareImage` so repeated shares don't re-render.
-    private func renderImage(for card: SeasonStatCard) -> UIImage {
-        if let shareImage { return shareImage }
-        let renderer = ImageRenderer(
-            content: SeasonStatCardView(card: card)
-        )
-        renderer.scale = 2.0
-        let image = renderer.uiImage ?? UIImage()
-        shareImage = image
-        return image
-    }
-
-    /// D2 — one award row. The row's *content* says how it enters
-    /// (a fade from 6pt below — the same subtle distance the old
-    /// stagger used: no scale, no spring); the wrapper says *when*
-    /// (one delay per row). The delay lives in the row's transaction
-    /// instead of in a timer the view owns, so nothing about the
-    /// entrance is stored.
-    private func awardView(for award: SeasonAward, at idx: Int) -> some View {
-        StaggeredAwardRow(index: idx, reduceMotion: reduceMotion) {
-            if award.awardType == .drowning {
-                DrowningBadge(
-                    award: award,
-                    isRecipient: award.recipientUserId == currentUserId,
-                    isOptedIn: currentUserOptedIn,
-                    onToggleOptIn: onToggleDrowningOptIn
-                )
-            } else {
-                AwardRow(award: award)
-            }
-        }
-    }
-}
-
 /// D2 — the awards-card row entrance, without stored appearance
 /// state.
 ///
@@ -3053,80 +2450,9 @@ private struct AwardsCard: View {
 /// The content owns the transition itself (fade + 6pt offset).
 ///
 /// Reduced motion sets no animation, so the rows simply appear.
-private struct StaggeredAwardRow<Content: View>: View {
-    let index: Int
-    let reduceMotion: Bool
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        Group {
-            content()
-                .transition(.opacity.combined(with: .offset(y: 6)))
-        }
-        .transaction { transaction in
-            if reduceMotion {
-                transaction.animation = nil
-            } else {
-                transaction.animation = Theme.Motion.fade.delay(Double(index) * 0.05)
-            }
-        }
-    }
-}
-
 /// One row inside the awards card. The drowning icon is muted
 /// (the row is private; UI just looks calmer). Other awards use
 /// their award type's symbol.
-private struct AwardRow: View {
-    let award: SeasonAward
-
-    var body: some View {
-        HStack(spacing: Theme.Layout.cardInset) {
-            Image(systemName: symbol)
-                .font(Theme.Typography.body)
-                .foregroundStyle(award.awardType.isPrivate
-                    ? Theme.Palette.secondaryText
-                    : Theme.Palette.accent)
-                .frame(width: Theme.Layout.rowIconWidth)
-            VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-                HStack(spacing: Theme.Layout.cardLineGap) {
-                    Text(award.recipientDisplayName)
-                        .font(Theme.Typography.body.weight(.semibold))
-                        .foregroundStyle(Theme.Palette.primaryText)
-                    Text("·")
-                        .foregroundStyle(Theme.Palette.tertiaryText)
-                    Text(award.awardType.displayName)
-                        .font(Theme.Typography.caption.weight(.semibold))
-                        .foregroundStyle(award.awardType.isPrivate
-                            ? Theme.Palette.secondaryText
-                            : Theme.Palette.accent)
-                }
-                if let caption = award.caption, !caption.isEmpty {
-                    Text(caption)
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
-            }
-            Spacer()
-        }
-        // v1.2.4 S4.6 — the award row takes the page's row inset
-        // (`roomRowInset`), the same as every other list row.
-        .padding(.vertical, Theme.Layout.roomRowInset)
-    }
-
-    private var symbol: String {
-        switch award.awardType {
-        case .phoenix:     return "flame.fill"
-        case .veteran:     return "checkmark.seal.fill"
-        case .whale:       return "circle.hexagongrid.fill"
-        case .drowning:    return "drop.fill"
-        case .ironMann:    return "figure.run"
-        case .comebackKid: return "arrow.uturn.up.circle.fill"
-        case .goodSport:   return "hand.thumbsup.fill"
-        case .tonightStar: return "star.fill"
-        }
-    }
-}
-
 // MARK: - System banner (briefing slot notification stream)
 
 private struct SystemBanner: View {
@@ -3339,6 +2665,10 @@ private struct ChipRulesSection: View {
 
 struct MemberRosterReadOnly: View {
     let room: Room
+    /// NYE — the Members sheet already lists people with their role
+    /// menu, so it asks for the invite block alone and hides the
+    /// second copy of the roster.
+    var showsRoster: Bool = true
     /// The cached roster for this room (host first, then
     /// alphabetical per `get_room_members`). Falls back to "Loading…"
     /// when the cache is empty — `RoomDetailView.refresh()` is
@@ -3346,8 +2676,7 @@ struct MemberRosterReadOnly: View {
     @EnvironmentObject private var roomService: RoomService
     @EnvironmentObject private var authService: AuthService
 
-    /// V0.55 — the freshly-minted invite code, shown for the host /
-    /// member to share. `nil` until the Members plus is tapped.
+    /// V0.55 — the freshly-minted invite code.
     @Binding var inviteCode: String?
     /// V0.55 — the invitee picked for a tier-3 scoped code. `nil`
     /// until the member picks a co-member from their other rooms.
@@ -3375,8 +2704,10 @@ struct MemberRosterReadOnly: View {
                 inviteSection
                 Divider().overlay(Theme.Palette.hairline)
             }
-            let members = roomService.cachedMembers(roomId: room.id)
-            if members.isEmpty {
+            let members = showsRoster ? roomService.cachedMembers(roomId: room.id) : []
+            if !showsRoster {
+                EmptyView()
+            } else if members.isEmpty {
                 Text("No members yet. Share your join code to get the table set.")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.secondaryText)
