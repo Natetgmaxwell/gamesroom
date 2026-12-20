@@ -132,6 +132,17 @@ final class ScreenshotSweepTests: XCTestCase {
         snap(app, "01-first-launch-empty")
     }
 
+    // MARK: - 01b You (app settings)
+
+    func test_01b_you_settings() throws {
+        let app = launchSweep(arguments: ["-screenshots-tab=settings"])
+        XCTAssertTrue(app.staticTexts["You"].firstMatch.waitForExistence(timeout: 10))
+        for n in ["x", "linkedin", "instagram", "website"] {
+            XCTAssertTrue(app.textFields["settings-link-\(n)"].exists, "\(n) field missing.")
+        }
+        snap(app, "01b-you-settings")
+    }
+
     // MARK: - 02 Join with code
 
     func test_02_join_with_code() throws {
@@ -268,7 +279,6 @@ final class ScreenshotSweepTests: XCTestCase {
             "Tonight's Star winner name never rendered."
         )
         // The recap is the memory of the night: whose night it was,
-        // and how everyone finished.
         XCTAssertTrue(
             app.staticTexts["How the night went"].firstMatch.waitForExistence(timeout: 5),
             "The recap lost the night's results."
@@ -278,7 +288,6 @@ final class ScreenshotSweepTests: XCTestCase {
             "The recap no longer credits the host."
         )
         // 1.2.5 — the recap opens on the host's Star, not on the
-        // numbers: a losing player's last memory must not be "down 30".
         XCTAssertLessThan(
             star.frame.minY,
             app.staticTexts["How the night went"].firstMatch.frame.minY,
@@ -333,7 +342,6 @@ final class ScreenshotSweepTests: XCTestCase {
             next.label.hasPrefix("Next: Fri "),
             "The closing line should read \"Next: Fri d MMM, 7:30pm\", got \(next.label)"
         )
-        // Star first, results in the middle, next night last.
         XCTAssertLessThan(star.frame.minY, results.frame.minY, "Tonight's Star must lead the recap.")
         XCTAssertLessThan(results.frame.minY, next.frame.minY, "The next night must close the recap.")
         // Glad you came sits directly under the Star, above the results.
@@ -346,7 +354,6 @@ final class ScreenshotSweepTests: XCTestCase {
             app.buttons["recap-claim-seat"].exists,
             "A member who has not answered should see \"Claim your seat\" under the next night."
         )
-        // A night is booked and this is a member: no booking prompt.
         XCTAssertFalse(app.buttons["same-time-next-week"].exists, "A member was offered the host's booking prompt.")
 
         snap(app, "06c-recap-ends-on-the-next-night")
@@ -382,7 +389,6 @@ final class ScreenshotSweepTests: XCTestCase {
         for name in ["Host", "Alex", "Sam"] {
             XCTAssertTrue(app.buttons["glad-row-\(name)"].firstMatch.exists, "\(name) held a seat but is not listed.")
         }
-        // Never yourself.
         XCTAssertFalse(app.buttons["glad-row-Nathan"].firstMatch.exists, "The sheet lists the viewer.")
         XCTAssertFalse(send.isEnabled, "Send is live with nobody picked.")
         app.buttons["glad-row-Alex"].firstMatch.tap()
@@ -695,7 +701,6 @@ final class ScreenshotSweepTests: XCTestCase {
             claim.waitForExistence(timeout: 10),
             "BriefingSlot never rendered for the briefing seed."
         )
-        // v1.2 S2 — the "N seats left" count row is gone (the seat
         XCTAssertTrue(
             app.staticTexts["The dining room"].firstMatch.waitForExistence(timeout: 5),
             "Briefing venue line missing (expected 'The dining room' from the briefing seed)."
@@ -737,7 +742,6 @@ final class ScreenshotSweepTests: XCTestCase {
             app.staticTexts["The dining room"].firstMatch.waitForExistence(timeout: 10),
             "BriefingSlot never rendered for the member's briefing seed."
         )
-        // The job line is the host's prompt. A member must never see it.
         XCTAssertFalse(
             app.descendants(matching: .any)["newcomer-job"].firstMatch.exists,
             "A member can see the host's newcomer job line (Task 3)."
@@ -763,8 +767,6 @@ final class ScreenshotSweepTests: XCTestCase {
             samSeat.waitForExistence(timeout: 10),
             "Seat grid never rendered Sam's claimed seat — the briefing seed is not carrying its RSVPs."
         )
-
-        // The list must stay gone rather than merely scrolled away.
         XCTAssertFalse(
             app.staticTexts["Who's coming"].exists,
             "The Who's coming list is back on the event card (S6 T3)."
