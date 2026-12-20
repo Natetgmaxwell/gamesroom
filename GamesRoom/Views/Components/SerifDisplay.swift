@@ -23,16 +23,15 @@ enum SerifDisplay {
     /// A serif at reading weight. `weight` is the wght axis (600 reads
     /// as the mock's semibold); `soft` rounds the terminals.
     static func font(_ size: CGFloat, weight: CGFloat = 600, soft: CGFloat = 50) -> Font {
-        let ct = CTFontCreateWithName(postScript as CFString, size, nil)
         // Optical size follows the point size, capped at 48 so titles
         // never reach the hairline display end.
         let opsz = min(max(size, 9), 48)
-        return Font(vary(vary(vary(vary(ct, "opsz", opsz), "wght", weight), "SOFT", soft), "WONK", 1) as UIFont)
-    }
-
-    private static func vary(_ font: CTFont, _ tag: String, _ value: CGFloat) -> CTFont {
-        var code: UInt32 = 0
-        for byte in tag.utf8 { code = (code << 8) | UInt32(byte) }
-        return CTFontCreateCopyWithVariation(font, code, value)
+        let axes: [(String, CGFloat)] = [("opsz", opsz), ("wght", weight), ("SOFT", soft), ("WONK", 1)]
+        let variations = Dictionary(uniqueKeysWithValues: axes.map { (UIFontDescriptor.VariationKey($0.0), NSNumber(value: Double($0.1))) })
+        let descriptor = UIFontDescriptor(fontAttributes: [
+            .name: postScript,
+            .variation: variations
+        ])
+        return Font(UIFont(descriptor: descriptor, size: size))
     }
 }
