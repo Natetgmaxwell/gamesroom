@@ -1,7 +1,7 @@
 //
 //  ScreenshotSweepTests.swift
 //
-//  16-state design-audit sweep (see originals/2026-10-19-games-room-detail-audit).
+// 16-state design-audit sweep (see
 //
 //
 
@@ -190,7 +190,7 @@ final class ScreenshotSweepTests: XCTestCase {
             claim.waitForExistence(timeout: 10),
             "BriefingSlot never rendered for the upcoming partial event."
         )
-        // v1.2 S2: aggregate caption gone; CONTAINS proves the RSVP rows are read.
+        // v1.2 S2: aggregate caption gone; CONTAINS
         let comingRow = app.staticTexts.matching(
             NSPredicate(format: "label CONTAINS 'Alex'")
         ).firstMatch
@@ -200,9 +200,13 @@ final class ScreenshotSweepTests: XCTestCase {
         )
 
         snap(app, "04-room-page-upcoming-event-partial-seats")
-        // S6 T4 — `scrollUp`, not `app.swipeUp()`: the latter does
         for _ in 0..<4 { scrollUp(app) }
         snap(app, "04b-upcoming-scrolled-end")
+        let invite = app.buttons["night-invite-row"].firstMatch
+        XCTAssertTrue(invite.waitForExistence(timeout: 5), "No Invite row")
+        invite.tap()
+        XCTAssertTrue(app.staticTexts["invite-code"].waitForExistence(timeout: 8), "No code in sheet")
+        snap(app, "04c-invite-sheet")
     }
 
     // MARK: - 05 Room page, tonight live
@@ -285,7 +289,7 @@ final class ScreenshotSweepTests: XCTestCase {
             "The recap leads with the chip results again; Tonight's Star must come first."
         )
         // 1.2.5 — nothing is booked, so the host's one primary is
-        // "Same time next <weekday>?" with "Pick another time" under it.
+        // "Same time next <weekday>?" with
         let sameTime = app.buttons["same-time-next-week"]
         XCTAssertTrue(
             scrollIntoFrame(app, element: sameTime),
@@ -335,7 +339,7 @@ final class ScreenshotSweepTests: XCTestCase {
         )
         XCTAssertLessThan(star.frame.minY, results.frame.minY, "Tonight's Star must lead the recap.")
         XCTAssertLessThan(results.frame.minY, next.frame.minY, "The next night must close the recap.")
-        // Glad you came sits directly under the Star, above the results.
+        // Glad you came sits directly
         let glad = app.staticTexts["glad-received"].firstMatch
         XCTAssertTrue(glad.waitForExistence(timeout: 5), "The recipient's glad line never rendered on the recap.")
         XCTAssertLessThan(star.frame.minY, glad.frame.minY, "The glad line must sit under Tonight's Star.")
@@ -422,7 +426,7 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        // The night page renders the Season row; THE LEDGER is on its own screen.
+        // The night page renders the Season row;
         let season = app.staticTexts["Season"].firstMatch
         XCTAssertTrue(
             season.waitForExistence(timeout: 10),
@@ -505,7 +509,7 @@ final class ScreenshotSweepTests: XCTestCase {
             app.staticTexts["from the box"].firstMatch.exists,
             "Ritual opener line missing on the reader card."
         )
-        // 118: the table never sees a depth label. The opener is light and
+        // 118: the table never sees a
         // nothing on the card says "deep" or "level".
         let depthWord = NSPredicate(format: "label MATCHES[c] %@", ".*\\b(deep|deeper|level)\\b.*")
         XCTAssertEqual(
@@ -554,7 +558,7 @@ final class ScreenshotSweepTests: XCTestCase {
             "CeremonialCard (.justSettled) never rendered."
         )
 
-        // NYE — the ledger is its own screen: the night page ends on the
+        // NYE — the ledger is its own
         // Season row, which opens it.
         let season = app.staticTexts["Season"].firstMatch
         XCTAssertTrue(scrollUntilHittable(app, element: season), "Season row never became hittable.")
