@@ -76,6 +76,9 @@ enum Theme {
         /// reader card's voice: the same face as the ceremonial headline,
         /// one step up, because the question is read across a table.
         static let displayLarge = Font.custom("Fraunces", size: 34)
+
+        /// NYE — a room's name on a card (the Rooms page).
+        static let serifTitle = Font.custom("Fraunces", size: 20)
         /// Display italic — Fraunces italic, the "kept." / "compounds." moments.
         static let displayItalic = Font.custom("Fraunces", size: 28).italic()
         /// Mono — Maple Mono, the numeric voice (V0.99): scores, timers,

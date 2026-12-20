@@ -425,7 +425,7 @@ struct RoomPage: View {
                 VStack(spacing: 12) {
                     ProgressView()
                         .tint(Theme.Palette.accent)
-                    Text("Loading rooms…")
+                    Text("Finding your rooms…")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                 }
@@ -475,7 +475,7 @@ struct RoomPage: View {
                 Text(room.name)
                     .font(Theme.Typography.body.weight(.semibold))
                     .foregroundStyle(Theme.Palette.primaryText)
-                Text(socialProofCaption(for: room) ?? "Tap to open")
+                Text(scheduleCaption(for: room) ?? "No night booked yet")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.secondaryText)
             }
@@ -492,7 +492,7 @@ struct RoomPage: View {
             VStack(spacing: 12) {
                 ProgressView()
                     .tint(Theme.Palette.accent)
-                Text("Loading rooms…")
+                Text("Finding your rooms…")
                     .font(Theme.Typography.caption)
                     .foregroundStyle(Theme.Palette.secondaryText)
             }
@@ -517,50 +517,23 @@ struct RoomPage: View {
     /// inside a `List`. The rows keep the content they had (name,
     /// social-proof caption, overlap line, season arc) and the
     /// hairline between rows is the list's own separator.
+    /// NYE — each room is a card: the name in serif, when the night
+    /// is, and the table made small (one dot per seat). Nothing else.
+    /// A `List` so a row keeps its swipe-to-leave.
     private var roomsList: some View {
         List {
-            // S3.6 — the Resume hero is an accelerator for a user
-            // with several rooms. With one room it duplicated the
-            // row right under it (two targets for the same room),
-            // so it is dropped.
-            if roomService.rooms.count > 1, let lastViewed = resolvedLastViewedRoom {
-                lastViewedHero(for: lastViewed)
-                    .listRowInsets(
-                        EdgeInsets(
-                            top: Theme.Layout.sectionSpacing,
-                            leading: Theme.Layout.edgePadding,
-                            bottom: 0,
-                            trailing: Theme.Layout.edgePadding
-                        )
-                    )
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-            }
-
-            sectionHeader("Your rooms")
-                .listRowInsets(
-                    EdgeInsets(
-                        top: Theme.Layout.sectionSpacing,
-                        leading: Theme.Layout.edgePadding,
-                        bottom: Theme.Layout.roomHeaderGap,
-                        trailing: Theme.Layout.edgePadding
-                    )
-                )
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-
             ForEach(roomService.rooms) { room in
                 roomRow(for: room)
                     .listRowInsets(
                         EdgeInsets(
                             top: Theme.Layout.cardInset,
-                            leading: Theme.Layout.edgePadding * 2,
+                            leading: Theme.Layout.edgePadding,
                             bottom: Theme.Layout.cardInset,
-                            trailing: Theme.Layout.edgePadding * 2
+                            trailing: Theme.Layout.edgePadding
                         )
                     )
-                    .listRowBackground(Theme.Palette.surface)
-                    .listRowSeparatorTint(Theme.Palette.hairline)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                     .swipeActions(edge: .trailing) {
                         leaveRoomButton(for: room)
                     }
@@ -582,72 +555,23 @@ struct RoomPage: View {
         }
     }
 
-    /// One room row: the name, the live dot, and the two quiet
-    /// caption lines. The row is a `NavigationLink` so the push is
-    /// the platform's own.
+    /// One room: the name, when, and who's sitting in.
     private func roomRow(for room: Room) -> some View {
-        let schedule = scheduleCaption(for: room)
-        let proof = socialProofCaption(for: room)
-        return NavigationLink(
-            value: room
-        ) {
-            HStack(spacing: Theme.Layout.gutter) {
-                // M1.2 — session-active indicator. A
-                // small accent dot appears next to the
-                // room name when the room has an
-                // active event cached in RoomService.
-                //
-                // S3.6 — the dot is honest now: it marks a night
-                // that has actually started, not a night that is
-                // merely scheduled. The old check ("the room has
-                // a cached active event") was true for every room
-                // with a night on the calendar, three weeks out.
-                if isLiveNow(for: room) {
-                    Circle()
-                        .fill(Theme.Palette.accent)
-                        .frame(width: 8, height: 8)
-                        .accessibilityLabel(Text("Live now"))
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(room.name)
-                        .font(Theme.Typography.title)
-                        .foregroundStyle(Theme.Palette.primaryText)
-                    // S3.6 — the caption says when the night is,
-                    // honestly: "Live now" only while the night is
-                    // on, otherwise the night's short date and
-                    // time ("Fri 7:30pm").
-                    Text(schedule ?? proof ?? "Tap to open")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                    if let proof, schedule != nil {
-                        Text(proof)
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                    }
-                    // V0.55 — overlap badge + season-arc
-                    // preview. Two lines max, no new chrome.
-                    if let overlap = overlapLine(for: room) {
-                        Text(overlap)
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.accent)
-                    }
-                    if let arc = seasonArcLine(for: room) {
-                        Text(arc)
-                            .font(Theme.Typography.monoFootnote)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                    }
-                }
-                Spacer()
-            }
+        NavigationLink(value: room) {
+            RoomCard(room: room, when: scheduleCaption(for: room), seats: seatStrip(for: room))
         }
         .buttonStyle(.plain)
-        // S3 fix: no `simultaneousGesture` here. Inside a `List` the
-        // tap gesture won over the row's `NavigationLink`: it
-        // recorded the room as last viewed (which inserts the Resume
-        // hero above the row) and the push never happened, so a tap
-        // on a room row left the user on the rooms list. The
-        // last-viewed room is recorded from `roomsPath` instead,
-        // once the push has actually landed.
+    }
+
+    /// One dot per seat round the night's table; filled is taken.
+    private func seatStrip(for room: Room) -> [Bool] {
+        guard let event = roomService.cachedActiveEvent(roomId: room.id) else { return [] }
+        let claimed = roomService.cachedEventRSVPs(eventId: event.id)
+            .filter { $0.state == .claimed }
+            .count
+        let total = max(claimed, event.maxSeats)
+        guard total > 0 else { return [] }
+        return (0..<total).map { $0 < claimed }
     }
 
     /// S3.6 — the night's caption for a room row. "Live now" only
@@ -740,113 +664,12 @@ struct RoomPage: View {
         selectedRoom = room
     }
 
-    private func socialProofCaption(for room: Room) -> String? {
-        guard let event = roomService.cachedActiveEvent(roomId: room.id),
-              Calendar.current.isDateInToday(event.playedAt)
-                || Calendar.current.isDateInTomorrow(event.playedAt) else { return nil }
-        return SocialProof.claimedSeatsCaption(
-            claimedNames: roomService.cachedEventRSVPs(eventId: event.id)
-                .filter { $0.state == .claimed }
-                .map { $0.displayName }
-        )
-    }
 
-    /// V0.55 — the overlap badge line for a room row. Hidden when the
-    /// room has no cross-room overlap. Shows the count, or the names
-    /// when exactly one overlapping co-member. Never a directory —
-    /// count + names only, capped at 5 by the server.
-    private func overlapLine(for room: Room) -> String? {
-        guard room.overlapCount > 0 else { return nil }
-        if room.overlapCount == 1, let name = room.overlapNames.first {
-            return "Shared with \(name) in another room"
-        }
-        return "\(room.overlapCount) shared with your other rooms"
-    }
-
-    /// V0.55 — the season-arc preview line for a room row. Reuses the
-    /// cached season + most recent settled event; no new fetch. Shows
-    /// "Season N" plus, when a settled event exists, "last played X
-    /// ago". Hidden when the room has no current season.
-    private func seasonArcLine(for room: Room) -> String? {
-        guard let season = roomService.cachedCurrentSeason(roomId: room.id) else { return nil }
-        var line = "Season \(season.ordinal)"
-        if let last = roomService.cachedActiveEvent(roomId: room.id),
-           let settled = last.settledAt {
-            let days = max(0, Int(Date().timeIntervalSince(settled) / 86_400))
-            let ago: String
-            if days == 0 {
-                ago = "tonight"
-            } else {
-                ago = "\(days) night\(days == 1 ? "" : "s") ago"
-            }
-            line += " · last played \(ago)"
-        }
-        return line
-    }
 
     // MARK: - Last-viewed hero
 
-    private func lastViewedHero(for room: Room) -> some View {
-        // v1.2.4 S4.6 — the hero's own lines (eyebrow, room name,
-        // status) are one block `cardLineGap` apart; the Resume button
-        // starts the next group `cardGroupGap` below. The eyebrow is
-        // now the app's `SectionTitle`, so every section header on
-        // every screen reads the same.
-        VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-            VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-                SectionTitle(text: "Continue")
-
-                Text(room.name)
-                    .font(Theme.Typography.title)
-                    .foregroundStyle(Theme.Palette.primaryText)
-            }
-
-            // Live state is derived from the active-event cache, NOT
-            // from the stored Room.isLive field. The stored field
-            // mirrors the room-creation seed and never updates; the
-            // amber-dot row indicator above (RoomPage.swift:363-368)
-            // and this pill both drive off the same honest check, so
-            // they flip together when a host kicks off / settles an
-            // event.
-            //
-            // S3.6 — the check is now "the night has started and has
-            // not settled". The old one ("the room has a cached
-            // active event") was true for any scheduled night, so
-            // the hero claimed "Live now" three weeks out.
-            let isLive = isLiveNow(for: room)
-
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(isLive ? Theme.Palette.accent : Theme.Palette.hairline)
-                    .frame(width: 8, height: 8)
-                Text(isLive ? "Live now" : "Last opened")
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
-                Spacer(minLength: 8)
-            }
-
-            NavigationLink(value: room) {
-                Text("Resume")
-            }
-            .buttonStyle(.plain)
-        }
-        .sectionCard(.hero)
-    }
-
     // MARK: - Section header
 
-    /// v1.2.4 S4.6 — the header is the app's `SectionTitle` (one header
-    /// style for every section); only the room count is this view's own.
-    private func sectionHeader(_ title: String) -> some View {
-        HStack {
-            SectionTitle(text: title)
-            Spacer()
-            Text("\(roomService.rooms.count)")
-                .font(Theme.Typography.monoFootnote)
-                .foregroundStyle(Theme.Palette.tertiaryText)
-        }
-        .padding(.horizontal, Theme.Layout.edgePadding)
-    }
 
     // MARK: - Empty state
 
@@ -865,7 +688,7 @@ struct RoomPage: View {
                 .foregroundStyle(Theme.Palette.primaryText)
                 .multilineTextAlignment(.center)
 
-            Text("Got an invite? Tap the link your friend sent, or enter the code.")
+            Text("A friend sent a link? Tap it. Or enter their code below.")
                 .font(Theme.Typography.body)
                 .foregroundStyle(Theme.Palette.secondaryText)
                 .multilineTextAlignment(.center)
@@ -888,7 +711,7 @@ struct RoomPage: View {
             .buttonStyle(PrimaryButtonStyle())
 
             Button(action: openCreateRoom) {
-                Text("Starting your own games night? Create a room")
+                Text("Starting your own night? Create a room")
                     .font(Theme.Typography.body)
                     .foregroundStyle(Theme.Palette.labelText)
                     .frame(maxWidth: 320)
@@ -957,7 +780,7 @@ struct RoomPage: View {
         // room-settings entry there; members need it for
         // notification prefs (V0.79). iPhone keeps the host gate —
         // its detail-header gear is the member path.
-        if let room = resolvedLastViewedRoom, isPad || room.userRole.isHost {
+        if isPad, let room = resolvedLastViewedRoom {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     presentation = .settings(room)

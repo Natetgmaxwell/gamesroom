@@ -160,7 +160,7 @@ struct AppSettingsView: View {
         case .saving: return "Saving…"
         case .saved: return "Saved"
         case .failed(_, let message): return message
-        case .idle, .edited: return "This is the name the table sees."
+        case .idle: return "This is the name the table sees."
         }
     }
 
