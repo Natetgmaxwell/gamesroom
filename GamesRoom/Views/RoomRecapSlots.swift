@@ -271,13 +271,8 @@ struct CeremonialCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // M2.5 — state-driven hero wash. The CeremonialCard
-        // (.justSettled) is always the active slot in its V0State,
-        // so .hero is correct here. The hard-coded `.hero` on
-        // the original page-level Tonight card (audit §11
-        // finding) is no longer in the tree — the slot renderer
-        // drives the wash via `isHero`.
-        .sectionCard(.hero)
+        // NYE — the recap is the page, not a card on it.
+
     }
 }
 

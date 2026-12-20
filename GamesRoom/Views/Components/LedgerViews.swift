@@ -413,6 +413,18 @@ struct LedgerScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                // NYE — the mock's ledger: serif title + season line.
+                Text("The ledger")
+                    .font(Theme.Typography.display)
+                    .foregroundStyle(Theme.Palette.primaryText)
+                if let seasonSubtitle {
+                    Text(seasonSubtitle)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                        .padding(.top, 2)
+                }
+                Text(" ")
+                    .font(Theme.Typography.footnote)
                 ForEach(Array(entries.enumerated()), id: \.element.id) { idx, e in
                     if idx > 0 { Divider().overlay(Theme.Palette.goldLine) }
                     SeasonLedgerRow(
@@ -464,6 +476,6 @@ struct LedgerScreen: View {
         }
         .background(Theme.Palette.ink.ignoresSafeArea())
         .navigationTitle("The ledger")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
