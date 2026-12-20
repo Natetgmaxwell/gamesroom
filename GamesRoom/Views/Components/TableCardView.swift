@@ -82,7 +82,7 @@ struct QuestionReaderCard: View {
                 .padding(.bottom, 10)
 
             Text(turn.questionText)
-                .font(.custom("Fraunces", size: 30))
+                .font(SerifDisplay.font(30, weight: 560))
                 .lineSpacing(4)
                 .foregroundStyle(Theme.Palette.primaryText)
                 .minimumScaleFactor(0.5)

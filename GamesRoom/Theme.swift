@@ -69,16 +69,15 @@ enum Theme {
     // (rounded SF) family — keeps the app readable in motion and at table
     // distance.
     enum Typography {
-        /// Display — Fraunces, ceremonial card chapter title (28pt).
-        /// Same face as the website's display serif. Wonky, warm, hand-made.
-        static let display = Font.custom("Fraunces", size: 28)
-        /// Display large — Fraunces at reading size (34pt). The question
-        /// reader card's voice: the same face as the ceremonial headline,
-        /// one step up, because the question is read across a table.
-        static let displayLarge = Font.custom("Fraunces", size: 34)
-
-        /// NYE — a room's name on a card (the Rooms page).
-        static let serifTitle = Font.custom("Fraunces", size: 20)
+        // NYE — the serif is the variable Fraunces at the mock's weight
+        // (600) with text optical sizing, so strokes hold on black.
+        // Same face as the website's display serif. See `SerifDisplay`.
+        /// Display — the chapter title (28pt): a star's name, a count.
+        static let display = SerifDisplay.font(28)
+        /// Display large — the recap's memory title (36pt).
+        static let displayLarge = SerifDisplay.font(36, weight: 560)
+        /// A room's name on a card (the Rooms page).
+        static let serifTitle = SerifDisplay.font(20, weight: 560)
         /// Display italic — Fraunces italic, the "kept." / "compounds." moments.
         static let displayItalic = Font.custom("Fraunces", size: 28).italic()
         /// Mono — Maple Mono, the numeric voice (V0.99): scores, timers,

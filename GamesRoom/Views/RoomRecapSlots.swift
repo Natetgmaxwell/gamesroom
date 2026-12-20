@@ -99,18 +99,24 @@ struct CeremonialCard: View {
         return event.name
     }
 
-    /// "Last night · 5 at the table · Hosted by you" — one line.
-    private var heroMeta: String {
-        var parts: [String] = []
-        if let when = NightWhen.label(playedAt: event.playedAt, now: Date()) {
-            parts.append(when)
-        } else {
-            parts.append(event.playedAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-        }
+    /// "Last night · 5 at the table · Hosted by you" — one line, the
+    /// when in gold so the eye reads title → accent → facts.
+    private var heroMeta: AttributedString {
+        let when = NightWhen.label(playedAt: event.playedAt, now: Date())
+            ?? event.playedAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        var rest: [String] = []
         let atTable = results?.inTheGame.count ?? 0
-        if atTable > 0 { parts.append("\(atTable) at the table") }
-        if let hostedBy { parts.append("Hosted by \(hostedBy)") }
-        return parts.joined(separator: " · ")
+        if atTable > 0 { rest.append("\(atTable) at the table") }
+        if let hostedBy { rest.append("Hosted by \(hostedBy)") }
+
+        var line = AttributedString(when)
+        line.font = Theme.Typography.caption.weight(.semibold)
+        line.foregroundColor = Theme.Palette.gold
+        var tail = AttributedString(rest.isEmpty ? "" : " · " + rest.joined(separator: " · "))
+        tail.font = Theme.Typography.caption
+        tail.foregroundColor = Theme.Palette.secondaryText
+        line += tail
+        return line
     }
 
     private var showsMemberNote: Bool {
@@ -241,15 +247,17 @@ struct CeremonialCard: View {
             // (1) header — the night named as a memory.
             // NYE — the mock's recap hero: the night named as a memory,
             // then one line of facts (when, how many, who hosted).
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 8) {
+                // A warm halo, not an outline: lifts the serif off the
+                // black the way a lit page sits on a dark table.
                 Text(heroTitle)
                     .font(Theme.Typography.displayLarge)
                     .foregroundStyle(Theme.Palette.primaryText)
+                    .shadow(color: Theme.Palette.gold.opacity(0.18), radius: 14, y: 1)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(heroMeta)
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
+                    .lineLimit(2)
 
                 if let teaser = chapterLine?.nextEpisodeTeaser, !teaser.isEmpty {
                     Text("Next: \(teaser)")
