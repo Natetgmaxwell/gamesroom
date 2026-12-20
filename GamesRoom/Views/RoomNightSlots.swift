@@ -96,6 +96,15 @@ struct TonightBoard: View {
                     .font(Theme.Typography.footnote)
                     .foregroundStyle(Theme.Palette.accent)
             }
+            // NYE — a typed count is labelled, for everyone at the table.
+            if row.typed {
+                Text("typed")
+                    .font(Theme.Typography.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.Palette.tertiaryText)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Capsule().stroke(Theme.Palette.hairline, lineWidth: 0.5))
+            }
             Spacer()
             switch row.status {
             case .cashedOut(let net):

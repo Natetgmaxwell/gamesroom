@@ -36,9 +36,9 @@ struct ChipScanSheet: View {
     let eventId: UUID
     let roomId: UUID
     let withdrawn: Int
-    /// NYE — the host may type a count when the camera can't read.
+    /// NYE — the viewer hosts the room. A host's own count is never
+    /// typed (migration 121); the copy says so.
     var isHost: Bool = false
-    var onTypeManually: (() -> Void)? = nil
     var onDone: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -189,19 +189,14 @@ struct ChipScanSheet: View {
                 // NYE — the way out. Two failed reads is the camera's
                 // answer; say what to do next instead of a third try.
                 if failedReads >= 2 {
-                    if isHost, let onTypeManually {
-                        Button("Type the count", action: onTypeManually)
-                            .font(Theme.Typography.body.weight(.semibold))
-                            .foregroundStyle(Theme.Palette.goldHi)
-                            .padding(.bottom, 10)
-                    } else {
-                        Text("Hand the phone to your host. They can type the count.")
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(.white.opacity(0.85))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 24)
-                            .padding(.bottom, 10)
-                    }
+                    Text(isHost
+                         ? "Your count has to come from the camera. Move somewhere brighter and try once more."
+                         : "Hand the phone to your host. They can type the count, and you check it.")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(.white.opacity(0.85))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 10)
                 }
 
                 Button {

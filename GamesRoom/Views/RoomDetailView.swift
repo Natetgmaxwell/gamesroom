@@ -554,7 +554,7 @@ struct RoomDetailView: View {
             ManualCountSheet(
                 event: event,
                 players: tonightScore(for: event).playing,
-                preselected: memberId,
+                hostIds: hostIds,
                 onDone: { Task { await refresh(force: true) } }
             )
             .environmentObject(casinoService)
@@ -571,7 +571,6 @@ struct RoomDetailView: View {
                 roomId: room.id,
                 withdrawn: casinoWithdrawn,
                 isHost: isHost,
-                onTypeManually: { presenting = .manualCount(event, memberId: currentUserId) },
                 onDone: { Task { await refresh(force: true) } }
             )
             .environmentObject(casinoService)
@@ -1185,12 +1184,6 @@ struct RoomDetailView: View {
     /// season + awards (for the S1.7 season awards section).
     /// Called from `.task` and `.refreshable`.
     ///
-    /// C — the load phase lives in the store (`RoomService`), not in a
-    /// view flag: this funnel opens it, the body below fills the
-    /// room, and the phase lands on `.loaded` when the body returns
-    /// — successfully or not. The phase is per room, and a refresh of
-    /// an already-loaded room keeps it `.loaded`, so pull-to-refresh
-    /// never puts the spinner back over content the user is reading.
     private func refresh(force: Bool = false) async {
         await roomService.withRoomLoadPhase(roomId: room.id) {
             await loadRoomContent(force: force)
@@ -1815,6 +1808,13 @@ struct RoomDetailView: View {
             players: claimed,
             names: names
         )
+    }
+
+    /// NYE — every host in the room. A host's count is never typed.
+    private var hostIds: Set<UUID> {
+        Set(roomService.cachedMembers(roomId: room.id)
+            .filter { $0.role == .host }
+            .map(\.userId))
     }
 
     /// Where the viewer is in tonight's chip loop. `WorkingHand` owns

@@ -72,6 +72,17 @@ struct EventTransaction: Decodable, Identifiable, Hashable {
     /// `mark_withdrawal_dispensed`, migration 073). Replaces the
     /// client-only `dispensedWithdrawalIds` set that forgot every
     /// acknowledgement on app relaunch.
+    /// NYE — the settlement's count came from the host's keypad
+    /// (`vision_snapshot.source == "manual"`), not the camera.
+    var countWasTyped: Bool {
+        guard kind == "casino_settlement",
+              let meta,
+              let dict = meta.value as? [String: Any],
+              let snapshot = dict["vision_snapshot"] as? [String: Any]
+        else { return false }
+        return (snapshot["source"] as? String) == "manual"
+    }
+
     var isDispensed: Bool {
         guard let meta,
               let dict = meta.value as? [String: Any],

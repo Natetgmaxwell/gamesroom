@@ -64,6 +64,9 @@ struct TonightScore: Equatable {
         let memberId: UUID
         let name: String
         let status: ChipStatus
+        /// NYE — the count was typed by the host, not read by the
+        /// camera. The board says so; the table can see it.
+        var typed: Bool = false
         var id: UUID { memberId }
 
         var net: Int64? {
@@ -122,8 +125,10 @@ struct TonightScore: Equatable {
         names: [UUID: String] = [:]
     ) -> TonightScore {
         var net: [UUID: Int64] = [:]
+        var typed: Set<UUID> = []
         for tx in transactions where tx.kind == "casino_settlement" {
             net[tx.memberId, default: 0] += tx.amountPoints
+            if tx.countWasTyped { typed.insert(tx.memberId) }
         }
         var statuses: [UUID: ChipStatus] = [:]
         var handNames: [UUID: String] = [:]
@@ -144,7 +149,12 @@ struct TonightScore: Equatable {
             }
         }
         let rows = statuses.map { id, status in
-            Row(memberId: id, name: names[id] ?? handNames[id] ?? "Someone", status: status)
+            Row(
+                memberId: id,
+                name: names[id] ?? handNames[id] ?? "Someone",
+                status: status,
+                typed: typed.contains(id)
+            )
         }
         .sorted { lhs, rhs in
             if order(lhs.status) != order(rhs.status) { return order(lhs.status) < order(rhs.status) }

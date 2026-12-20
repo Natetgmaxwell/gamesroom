@@ -62,20 +62,19 @@ struct WithdrawChipsSheet: View {
                             .tracking(1.6)
                             .textCase(.uppercase)
                             .foregroundStyle(Theme.Palette.gold)
-                        Text("\(amount)")
-                            .font(.system(size: 76, weight: .semibold, design: .monospaced))
-                            .monospacedDigit()
-                            .foregroundStyle(Theme.Palette.primaryText)
-                            .contentTransition(.numericText(value: Double(amount)))
-                            .accessibilityLabel(Text("\(amount) points in your hand"))
-                            .padding(.top, 6)
+                        HStack(spacing: Theme.Layout.cardGroupGap) {
+                            stepButton("minus", by: -10)
+                            amountField
+                            stepButton("plus", by: 10)
+                        }
+                        .padding(.top, 6)
                         Text("points in your hand")
                             .font(Theme.Typography.caption)
                             .foregroundStyle(Theme.Palette.secondaryText)
                     }
                     .padding(.top, 18)
 
-                    // The ladder: three round chips. Their sum is the amount.
+                    // Quick picks. Tap one, or step by ten, or type it.
                     HStack(spacing: 10) {
                         ForEach(presets, id: \.self) { preset in
                             Button {
@@ -144,7 +143,7 @@ struct WithdrawChipsSheet: View {
                 .disabled(isSaving || isLoadingBalance || amount > balance || balance < 10)
                 .accessibilityIdentifier("withdraw-confirm")
 
-                Text("Nothing is spent. When you cash out, the camera counts what you bring back. You end the night with what you started with, plus what you won, minus what you lost.")
+                Text("Nothing is spent. At the end, the camera counts what you bring back. You keep what you started with, plus what you won.")
                     .font(Theme.Typography.footnote)
                     .foregroundStyle(Theme.Palette.tertiaryText)
                     .multilineTextAlignment(.center)
@@ -186,6 +185,43 @@ struct WithdrawChipsSheet: View {
     }
 
     private var presets: [Int] { ChipPresets.amounts(balance: balance) }
+
+    /// NYE — the number is a field. Tap it to type any amount;
+    /// the arrows step by ten.
+    private var amountField: some View {
+        TextField("0", value: $amount, format: .number)
+            .font(.system(size: 76, weight: .semibold, design: .monospaced))
+            .monospacedDigit()
+            .foregroundStyle(Theme.Palette.primaryText)
+            .multilineTextAlignment(.center)
+            .keyboardType(.numberPad)
+            .contentTransition(.numericText(value: Double(amount)))
+            .frame(minWidth: 150)
+            .accessibilityLabel(Text("\(amount) points in your hand"))
+            .accessibilityIdentifier("withdraw-amount")
+            .onChange(of: amount) { _, newValue in
+                let capped = min(max(0, newValue), (balance / 10) * 10)
+                if capped != newValue { amount = capped }
+            }
+    }
+
+    private func stepButton(_ symbol: String, by delta: Int) -> some View {
+        Button {
+            withAnimation(.snappy) {
+                amount = min(max(0, amount + delta), (balance / 10) * 10)
+            }
+            Haptics.light()
+        } label: {
+            Image(systemName: symbol)
+                .font(Theme.Typography.body.weight(.semibold))
+                .foregroundStyle(Theme.Palette.primaryText)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Theme.Palette.surface))
+                .overlay(Circle().stroke(Theme.Palette.hairline, lineWidth: 0.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(delta > 0 ? "Add \(delta)" : "Take off \(-delta)"))
+    }
 
     // MARK: - Async
 
