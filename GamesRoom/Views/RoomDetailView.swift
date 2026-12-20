@@ -286,16 +286,6 @@ struct RoomDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // M1.2 — rooms dropdown (only when there's something
-            // to switch to OR create). The menu renders for any
-            // user with ≥ 1 room, with a "+ Create a new room"
-            // section appended when there's >1 room. Per vision
-            // §3.7, the dropdown is the canonical reachability
-            // surface; the Rooms tab remains the bulk-management
-            // view.
-            // V0.103 — compact-width only. On iPad (regular width)
-            // the sidebar is the one true room navigator; this
-            // dropdown duplicated it (Nathan's V1.0 UX review,
-            // 2026-09-24). iPhone has no sidebar, so it stays.
             if !allRooms.isEmpty && hSize == .compact {
                 ToolbarItem(placement: .topBarLeading) {
                     RoomSwitcherMenu(
@@ -542,6 +532,8 @@ struct RoomDetailView: View {
             CreateRoomSheet()
                 .environmentObject(roomService)
 
+        case .invite(let taken, let total):
+            InviteSheet(room: liveRoom, taken: taken, total: total)
         case .inviteQR(let code):
             InviteQRSheet(code: code, roomName: liveRoom.name)
         case .ledger:
@@ -683,7 +675,9 @@ struct RoomDetailView: View {
                     NightGlance(
                         seasonLine: ledgerSeasonLine,
                         comingLine: ledgerComingLine,
-                        onOpenLedger: { presenting = .ledger }
+                        onOpenLedger: { presenting = .ledger },
+                        inviteLine: inviteRowLine,
+                        onInvite: inviteRowLine == nil ? nil : { presenting = .invite(taken: nightsTaken, total: nightsTotal) }
                     )
                 }
             }
@@ -695,6 +689,26 @@ struct RoomDetailView: View {
     }
 
     // MARK: - Night page's two compact ledger rows
+
+    /// Seats claimed and offered for the night on screen, for the invite
+    /// sheet's header. `nil` when no night is set.
+    private var nightsTaken: Int? {
+        guard activeEvent != nil else { return nil }
+        return rsvps.filter { $0.state == .in }.count
+    }
+    private var nightsTotal: Int { activeEvent?.maxSeats ?? 0 }
+
+    /// The Invite row: a seat is open, and this viewer can bring
+    /// someone — the host always; a member when their room lets members
+    /// invite. nil hides the row (no seat to give, or invites off).
+    private var inviteRowLine: String? {
+        guard let taken = nightsTaken, nightsTotal > taken else { return nil }
+        let open = nightsTotal - taken
+        if isHost || room.memberInviteQuota > 0 {
+            return "There's a seat going. Ask a friend"
+        }
+        return nil
+    }
 
     private var ledgerSeasonLine: String {
         let sorted = leaderboard.sorted { $0.seasonScore > $1.seasonScore }
@@ -947,15 +961,6 @@ struct RoomDetailView: View {
 
             case .readStandings:
                 // V0.100 — branch the empty-state copy on host vs
-                // member. A freshly-created room (the case the
-                // `.loading` bug stranded) lands here for the host
-                // with zero events; the previous flat copy was
-                // technically correct ("the ledger fills in after
-                // your first night") but didn't offer the obvious
-                // next action. The host gets the same "+ Add an
-                // event" CTA that the in-room toolbar already
-                // surfaces; members get the legacy "wait for the
-                // host to schedule" copy.
                 //
                 // Empty ledger: the host gets the "add a night" card, a
                 // member gets one sentence. A populated ledger IS the

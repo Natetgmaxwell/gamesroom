@@ -107,6 +107,29 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .row .val.mono{font-family:var(--mono);font-size:13px;letter-spacing:.02em}
 .row .chev{stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .row .you{color:var(--accent)}
+/* Vitality — the invite path. One sheet, two lanes, then the host's card. */
+.invite-row{display:flex;align-items:center;gap:12px;padding:16px 2px;border-top:.5px solid var(--gold-line);background:none;border-left:0;border-right:0;border-bottom:.5px solid var(--gold-line);width:100%;text-align:left;font-family:inherit;color:inherit;cursor:pointer}
+.invite-row .lead{font:400 15px var(--sans);color:var(--t55);width:74px;flex:none}
+.invite-row .val{font:400 15px var(--sans);color:var(--text);flex:1;min-width:0}
+.invite-row .val em{font-style:normal;color:var(--accent)}
+.invite-row .chev{stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.codebox{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:22px 0 8px}
+.codebox b{font:600 44px/1 var(--mono);letter-spacing:.14em;color:var(--accent2)}
+.codebox small{font:400 13px var(--sans);color:var(--t55);letter-spacing:0}
+.lane{padding:14px 4px;border-top:.5px solid var(--gold-line)}
+.lane:last-child{border-bottom:.5px solid var(--gold-line)}
+.lane .lt{font:600 17px var(--sans);color:var(--text)}
+.lane .lh{font:400 14px/1.4 var(--sans);color:var(--t55);margin:4px 0 12px}
+.lane .acts{display:flex;gap:10px}
+.ghost{flex:1;height:46px;border-radius:14px;border:.5px solid rgba(201,164,107,.5);background:rgba(176,141,87,.10);color:var(--accent2);font:600 15px var(--sans);cursor:pointer}
+.ghost:active{transform:scale(.985)}
+.card-ask{background:var(--surface);border:1px solid var(--gold-line);border-radius:16px;padding:16px;margin:0 0 12px}
+.card-ask .ask{font:400 22px/1.15 var(--serif);color:var(--text);margin:0}
+.card-ask .why{font:400 14px var(--sans);color:var(--t55);margin:6px 0 14px}
+.card-ask .acts{display:flex;gap:10px}
+.card-ask .yes{flex:1;height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,#d5b07a 0%,#b4905a 55%,#9e7e4c 100%);color:#1a130a;font:600 15px var(--sans);cursor:pointer}
+.card-ask .no{flex:0 0 38%;height:46px;border-radius:14px;border:.5px solid var(--hair);background:none;color:var(--t55);font:400 15px var(--sans);cursor:pointer}
+.fine{font:400 12.5px/1.45 var(--sans);color:var(--t40);margin:16px 4px 0}
 
 /* ── Live night ───────────────────────────────────────── */
 .live-hero{padding-top:6px}
@@ -328,6 +351,11 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
     <h1 class="large-title">Carwoola Crew</h1>
     <div class="scroll">
       <div class="night">
+        <div class="card-ask">
+          <p class="ask">Sam asked for a seat</p>
+          <p class="why">Alex invited them · 3 of 6 in</p>
+          <div class="acts"><button class="yes" onclick="toast('Sam is in')">Let Sam in</button><button class="no" onclick="toast('Not now')">Not now</button></div>
+        </div>
         <h2>Friday Night Hold'em</h2>
         <p class="when"><b>In 6 days</b> · Fri 25 Dec, 7:30pm</p>
         <p class="venue">The dining room</p>
@@ -352,6 +380,11 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
           <button class="row" onclick="toast('Who\'s coming — everyone who said yes')">
             <span class="lead">Coming</span>
             <span class="val" id="comingVal">3 of 6 seats · 3 open</span>
+            <svg class="chev" viewBox="0 0 7 13"><path d="M1 1l5 5.5L1 12"/></svg>
+          </button>
+          <button class="invite-row" onclick="go('invite')">
+            <span class="lead">Invite</span>
+            <span class="val">There's a seat going. <em>Ask a friend</em></span>
             <svg class="chev" viewBox="0 0 7 13"><path d="M1 1l5 5.5L1 12"/></svg>
           </button>
         </div>
@@ -665,6 +698,35 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
     </div>
   </section>
 
+  <!-- VITALITY: the invite sheet -->
+  <section class="screen" data-s="invite">
+    <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+    <div class="nav">
+      <button class="back" onclick="go('night')"><svg viewBox="0 0 11 19"><path d="M9 1.5 2 9.5l7 8"/></svg>Back</button>
+    </div>
+    <h1 class="large-title">Invite</h1>
+    <div class="scroll">
+      <p class="when" style="margin-top:0"><b>3 of 6 in</b> · Friday Night Hold'em</p>
+      <p class="note">A code is a seat request. They ask; you let them in — or the host does.</p>
+
+      <div class="lane">
+        <div class="lt">Send a code</div>
+        <div class="lh">Anyone with this code can ask for a seat. 2 of your 3 codes left.</div>
+        <div class="codebox"><b>K7M2QP</b><small>code</small></div>
+        <div class="acts"><button class="ghost" onclick="toast('Share sheet')">Share</button><button class="ghost" onclick="toast('QR code')">Show QR</button></div>
+      </div>
+
+      <div class="lane">
+        <div class="lt">Ask someone you know</div>
+        <div class="lh">Pick a person from your other rooms. The code only works for them.</div>
+        <button class="frow" style="border:0;padding:13px 0;background:none"><span class="ic">A</span><span class="tx">Alex<span class="sub">In Carwoola Crew</span></span><span class="chev" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg></button>
+        <div class="acts"><button class="ghost" onclick="toast('Code made for Alex')">Ask Alex</button></div>
+      </div>
+
+      <p class="fine">A code never lets someone in on its own. When they use it, the host sees a card on the room page: <b>Sam asked for a seat</b> — Let Sam in, or Not now.</p>
+    </div>
+  </section>
+
   <section class="screen" data-s="settings">
     <div class="status"><span>9:41</span><svg viewBox="0 0 68 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
     <div class="nav">
@@ -718,6 +780,7 @@ function nextCard(){
 const SCREENS = {
   join:    ['Welcome', 'The friend\'s link opens the app on one sentence — who saved you a seat, when, where — and one button. No code, no typing.'],
   night:   ['The night', 'The whole room page is one night: its title, the table (the app\'s own mark, made real), and one action. I\'m in is the only full-width button.'],
+  invite:  ['Invite', 'The vitality path: an open chair is an invitation. A member sends a code (or picks someone from another room); the code is a request, and the host\'s card on the night page is the yes.'],
   live:    ['Tonight', 'When the night is on the page turns into what you can do at the table: your chips, Table talk, and the three numbers that matter.'],
   talk:    ['The table card', 'The question box, made literal: one phone face-up in the middle of the table — a dealt card, 30pt serif, from the box or from someone in the room. The rest of the phones stay face down. Anyone taps for the next.'],
   recap:   ['After', 'Memory title + one fact line, Tonight\'s Star in serif, then the standings table: rank, name, tonight\'s +/-, season. It closes on the one question that keeps the club going: same time next week?'],
@@ -729,7 +792,7 @@ const SCREENS = {
   scan:    ['Cash out', 'Point the camera at your stack. The white-gold frame finds the stacks, names each colour and count, and totals them: 170. Tap once and it is the night.'],
   nerds:   ['Stats for nerds', 'Your own numbers, only yours: a gold line of your season night by night, each night as a bar, then the plain totals underneath.'],
 };
-const ORDER = ['join','rooms','night','live','talk','chips','scan','recap','ledger','nerds','settings','you'];
+const ORDER = ['join','rooms','night','invite','live','talk','chips','scan','recap','ledger','nerds','settings','you'];
 const picker = document.getElementById('picker');
 const demo = document.getElementById('demo');
 let cur = 'night';

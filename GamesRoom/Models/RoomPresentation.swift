@@ -41,6 +41,8 @@ enum RoomPresentation: Identifiable, Equatable {
     case nerds
     /// NYE — the ledger screen (season scores + who you've sat with).
     case ledger
+    /// NYE — the invite sheet: a code to share, or a friend to ask.
+    case invite(taken: Int?, total: Int)
     /// NYE — the in-person invite: a QR of the invite link.
     case inviteQR(code: String)
 
@@ -66,6 +68,8 @@ enum RoomPresentation: Identifiable, Equatable {
             return "nerds"
         case .ledger:
             return "ledger"
+        case .invite(let taken, let total):
+            return "invite:\(taken.map(String.init) ?? "none"):\(total)"
         case .inviteQR(let code):
             return "inviteQR:\(code)"
         }
