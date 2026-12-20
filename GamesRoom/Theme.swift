@@ -288,28 +288,6 @@ enum Theme {
     }
 }
 
-// MARK: - Primary button
-//
-// One geometry for the app's single primary action: full width, the
-// body voice at semibold, `Palette.background` on `Palette.accent`,
-// `buttonVertical` of air above and below, `buttonRadius` corners.
-// The label is the caller's; the style owns the chrome.
-struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Theme.Typography.body.weight(.semibold))
-            .foregroundStyle(Theme.Palette.background)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Theme.Layout.buttonVertical)
-            .background(Theme.Palette.accent)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.Layout.buttonRadius))
-            .opacity(configuration.isPressed ? 0.85 : 1)
-            .opacity(isEnabled ? 1 : 0.4)
-    }
-}
-
 // MARK: - Secondary text action
 //
 // The plain grey caption under a primary action. Centred, no chrome,

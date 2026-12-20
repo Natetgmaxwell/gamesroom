@@ -59,18 +59,18 @@ struct TableAroundView: View {
                             .stroke(Theme.Palette.gold.opacity(0.55), lineWidth: 1)
                     )
                     .shadow(color: Theme.Palette.gold.opacity(0.18), radius: 18, y: 6)
-                    .frame(width: w * 0.46, height: h * 0.46)
+                    .frame(width: w * 0.373, height: h * 0.373)
                     .accessibilityHidden(true)
 
                 ForEach(seats) { seat in
                     seatView(seat)
-                        .frame(width: w * 0.20)
+                        .frame(width: w * 0.233)
                         .position(x: seat.position.x * w, y: seat.position.y * h)
                 }
             }
         }
-        .aspectRatio(1.18, contentMode: .fit)
-        .frame(maxWidth: 320)
+        .aspectRatio(1.0, contentMode: .fit)
+        .frame(maxWidth: 300)
         .frame(maxWidth: .infinity)
         .animation(reduceMotion ? nil : Theme.Motion.fade, value: rsvps)
     }
@@ -87,7 +87,7 @@ struct TableAroundView: View {
                     Text(initial(for: rsvp.displayName))
                         .font(Theme.Typography.body.weight(.semibold))
                         .foregroundStyle(isYours ? Theme.Palette.background : Theme.Palette.primaryText)
-                        .frame(width: 40, height: 40)
+                        .frame(width: 42, height: 42)
                         .background(Circle().fill(isYours ? Theme.Palette.accent : Theme.Palette.surface))
                         .overlay(Circle().stroke(Theme.Palette.accent.opacity(isYours ? 0 : 0.55), lineWidth: 0.5))
                         .accessibilityHidden(true)
@@ -121,7 +121,7 @@ struct TableAroundView: View {
                 Image(systemName: Theme.Icon.chair)
                     .font(Theme.Typography.body)
                     .foregroundStyle(Theme.Palette.tertiaryText)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 42, height: 42)
                     .background(Circle().stroke(Theme.Palette.hairline, lineWidth: 0.5))
                     .accessibilityHidden(true)
                 Text("Open")

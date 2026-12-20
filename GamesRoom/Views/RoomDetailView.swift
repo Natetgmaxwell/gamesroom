@@ -325,7 +325,7 @@ struct RoomDetailView: View {
             await questionBox.driveLiveEvent(eventId: event.id)
         }
         .navigationTitle(liveRoom.name)
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // M1.2 — rooms dropdown (only when there's something
             // to switch to OR create). The menu renders for any
@@ -611,6 +611,14 @@ struct RoomDetailView: View {
     private var scrollBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Layout.roomSectionGap) {
+                // NYE — the mock's large title: the room's name in the
+                // display serif, on the ink, above the night.
+                Text(liveRoom.name)
+                    .font(.custom("Fraunces", size: 38))
+                    .foregroundStyle(Theme.Palette.primaryText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+
                 // The season that just closed (the awards card stays;
                 // it is the one club ritual the page keeps).
                 if let season = seasonToCelebrate {
@@ -828,14 +836,6 @@ struct RoomDetailView: View {
         roomService.cachedCurrentSeason(roomId: room.id)
     }
 
-    /// M1.1 — cached awards filtered for the current user.
-    /// Drowning rows are kept only when:
-    ///   - the current user IS the recipient (always allowed), OR
-    ///   - the current user is the host of the room (host oversight),
-    ///   - OR the current user has opted in to Drowning shares
-    ///     (per-room member_drowning_opt_in flag, migration 045).
-    /// The SQL RLS layer also enforces this gate — this resolver is
-    /// belt-and-braces against a server regression.
     private var seasonAwardsForPrivacy: [SeasonAward] {
         awardsForPrivacy(seasonId: currentSeason?.id ?? UUID())
     }
