@@ -189,9 +189,12 @@ extension NightPlan {
         // The recap sits above a night that is still ahead of it: the
         // next one on the books, or one under way (including a night
         // whose window has run out - it still owns the slot).
+        // NYE — only above a night that has not started. Once the
+        // night is on (or stranded), the page is the game: the board,
+        // one button, one quiet line — nothing from last week above it.
         switch NightPhaseResolver.phase(for: active, autoCloseHours: autoCloseHours, now: now) {
-        case .upcoming, .live, .stranded: return recent
-        case .none, .recap, .past, .cancelled: return nil
+        case .upcoming: return recent
+        case .live, .stranded, .none, .recap, .past, .cancelled: return nil
         }
     }
 }
