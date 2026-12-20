@@ -1,35 +1,4 @@
 //
-//  RoomPage.swift
-//  GamesRoom
-//
-//  Track E2 — the persistent home of the V0.8 app.
-//
-//  One page, three states:
-//   1. **List** — a `List` of every room the current user is in,
-//      rendered as `RoomRow` tiles. The default surface for a brand-new
-//      install or a freshly signed-in user.
-//   2. **Last-viewed hero** — if the user previously opened a room and
-//      that room is still in their list, a hero card at the top offers
-//      one-tap resume. Per the V0.8 brief L "Last-viewed room opens the
-//      Rooms tab automatically." We keep the list visible underneath —
-//      the hero is an accelerator, not a replacement. S3.6: it is
-//      dropped when there is only one room, where it duplicated the
-//      row right under it.
-//   3. **Empty** — when the list is empty, one primary action:
-//      "Enter a join code" (most people arrive with a code in a text
-//      message), with the grey caption "Starting your own games
-//      night? Create a room" under it.
-//
-//  Navigation
-//  ----------
-//  The page owns a `NavigationStack` rooted in the rooms list. Tapping a
-//  row pushes `RoomDetailView` via the standard `selection:`-driven
-//  `NavigationLink`. The tapped room's id is mirrored to
-//  `@AppStorage("lastViewedRoomIdString")` so a future cold launch can
-//  auto-push straight into it.
-//
-//  Styling goes through `Theme` tokens only; no inline colours.
-//
 
 import SwiftUI
 
@@ -556,11 +525,18 @@ struct RoomPage: View {
     }
 
     /// One room: the name, when, and who's sitting in.
+    /// A Button on the stack's path, not a NavigationLink: the List
+    /// draws a NavigationLink's chevron outside the card; the mock
+    /// has it inside. Swipe-to-leave still works on the row.
     private func roomRow(for room: Room) -> some View {
-        NavigationLink(value: room) {
+        Button {
+            roomsPath.append(room)
+        } label: {
             RoomCard(room: room, when: scheduleCaption(for: room), seats: seatStrip(for: room))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(Text("Opens the room"))
     }
 
     /// One dot per seat round the night's table; filled is taken.

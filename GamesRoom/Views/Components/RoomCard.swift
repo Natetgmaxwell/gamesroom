@@ -48,6 +48,10 @@ struct RoomCard: View {
                 }
             }
             Spacer(minLength: 0)
+            Image(systemName: Theme.Icon.chevronRight)
+                .accessibilityHidden(true)
+                .font(Theme.Typography.caption.weight(.semibold))
+                .foregroundStyle(Theme.Palette.tertiaryText)
         }
         .padding(.horizontal, Theme.Layout.cardInset)
         .padding(.vertical, Theme.Layout.cardGroupGap)
