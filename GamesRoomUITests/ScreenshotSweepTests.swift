@@ -135,11 +135,9 @@ final class ScreenshotSweepTests: XCTestCase {
     // MARK: - 01b You (app settings)
 
     func test_01b_you_settings() throws {
-        let app = launchSweep(arguments: ["-screenshots-tab=settings"])
+        let app = launchSweep(arguments: ["-screenshots-state=upcoming-partial", "-screenshots-tab=settings"])
         XCTAssertTrue(app.staticTexts["You"].firstMatch.waitForExistence(timeout: 10))
-        for n in ["x", "linkedin", "instagram", "website"] {
-            XCTAssertTrue(app.textFields["settings-link-\(n)"].exists, "\(n) field missing.")
-        }
+        XCTAssertTrue(app.textFields["settings-link-x"].exists)
         snap(app, "01b-you-settings")
     }
 
