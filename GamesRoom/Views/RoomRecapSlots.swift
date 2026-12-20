@@ -43,6 +43,8 @@ struct CeremonialCard: View {
     var hostedBy: String? = nil
     /// How the night went, once anyone cashed out. nil hides it.
     var results: TonightScore? = nil
+    /// `memberId → season score` for the standings table's last column.
+    var seasonPoints: [UUID: Int64] = [:]
     /// 1.2.5 — how the recap ends: the next night, the host's
     /// "Same time next Tuesday?", or "Plan the next night".
     var closing: RecapClosing = .none
@@ -85,6 +87,32 @@ struct CeremonialCard: View {
 
     /// V0.84 C5 — the one-line drop renders for a member once the
     /// next-morning window is open and they have not answered it.
+    /// "Friday night, in the books" — the mock's memory title. A
+    /// host-written chapter title wins; an auto date-stamp name is
+    /// turned into a memory instead of being read back.
+    private var heroTitle: String {
+        if let title = chapterLine?.title, !title.isEmpty { return title }
+        if EventDefaultName.isStamp(event.name, for: event.playedAt) {
+            let weekday = event.playedAt.formatted(.dateTime.weekday(.wide))
+            return "\(weekday) night, in the books"
+        }
+        return event.name
+    }
+
+    /// "Last night · 5 at the table · Hosted by you" — one line.
+    private var heroMeta: String {
+        var parts: [String] = []
+        if let when = NightWhen.label(playedAt: event.playedAt, now: Date()) {
+            parts.append(when)
+        } else {
+            parts.append(event.playedAt.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+        }
+        let atTable = results?.inTheGame.count ?? 0
+        if atTable > 0 { parts.append("\(atTable) at the table") }
+        if let hostedBy { parts.append("Hosted by \(hostedBy)") }
+        return parts.joined(separator: " · ")
+    }
+
     private var showsMemberNote: Bool {
         !isHost && memberNoteWindowOpen && memberNotePromptVisible
             && onSubmitMemberNote != nil && onSkipMemberNote != nil
@@ -128,8 +156,15 @@ struct CeremonialCard: View {
             // 1.2.5 Task 4: "Glad you came", under Tonight's Star.
             GladYouCameSection(event: event, viewerId: currentUserId)
         case .results:
-            if let results {
-                TonightBoard(score: results, currentUserId: currentUserId, isFinal: true)
+            if let results, !results.cashedOut.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    SectionTitle(text: "How the night went")
+                    RecapStandings(
+                        rows: results.cashedOut,
+                        seasonPoints: seasonPoints,
+                        currentUserId: currentUserId
+                    )
+                }
             }
         case .memberNote:
             // V0.84 C5 — member-only, next-morning window (≥12h after
@@ -181,14 +216,8 @@ struct CeremonialCard: View {
                 }
                 Button { onBookSameTime?(offer) } label: {
                     Text(offer.prompt)
-                        .font(Theme.Typography.body.weight(.semibold))
-                        .foregroundStyle(Theme.Palette.background)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(Theme.Palette.accent)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
-                .pressScale()
+                .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("same-time-next-week")
                 SecondaryTextAction(title: NextNightOffer.pickAnotherTime) {
                     onPickAnotherTime?(offer)
@@ -198,14 +227,8 @@ struct CeremonialCard: View {
         case .planNextNight:
             Button { onPlanNextNight?() } label: {
                 Text(RecapClosing.planNextNightTitle)
-                    .font(Theme.Typography.body.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.background)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .background(Theme.Palette.accent)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
             }
-            .pressScale()
+            .buttonStyle(PrimaryButtonStyle())
         case .none:
             EmptyView()
         }
@@ -216,22 +239,22 @@ struct CeremonialCard: View {
         // belong together sit `cardLineGap` apart.
         VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
             // (1) header — the night named as a memory.
-            VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-                // NYE — the mock's recap hero: the night named as a
-                // memory, not a record. "Last night" in gold.
-                Text(chapterLine?.title ?? event.name)
-                    .font(Theme.Typography.display)
+            // NYE — the mock's recap hero: the night named as a memory,
+            // then one line of facts (when, how many, who hosted).
+            VStack(alignment: .leading, spacing: 6) {
+                Text(heroTitle)
+                    .font(Theme.Typography.displayLarge)
                     .foregroundStyle(Theme.Palette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                if let hostedBy {
-                    Text("Hosted by \(hostedBy)")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
+                Text(heroMeta)
+                    .font(Theme.Typography.caption)
+                    .foregroundStyle(Theme.Palette.secondaryText)
+
                 if let teaser = chapterLine?.nextEpisodeTeaser, !teaser.isEmpty {
                     Text("Next: \(teaser)")
                         .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
+                        .foregroundStyle(Theme.Palette.tertiaryText)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -273,49 +296,59 @@ struct TonightStarSection: View {
     var onMakeACall: (() -> Void)?
 
     var body: some View {
-        // v1.2.4 S4.6 — the section's header is now the app's
-        // `SectionTitle` (one header style for every section), and the
-        // card's lines sit `cardLineGap` apart.
-        VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
+        // NYE — the mock's star block: a gold eyebrow, the name in
+        // serif (a person, not a row), the quote under it. Hairline on
+        // top separates it from the hero.
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle()
+                .fill(Theme.Palette.hairline)
+                .frame(height: 0.5)
+                .padding(.bottom, 18)
+
             HStack(alignment: .firstTextBaseline) {
-                SectionTitle(text: "Tonight's Star")
+                // The visible caps are the mock's; the label stays
+                // "Tonight's Star" for VoiceOver and the sweep.
+                Text("TONIGHT'S STAR")
+                    .font(Theme.Typography.footnote.weight(.semibold))
+                    .tracking(1.6)
+                    .foregroundStyle(Theme.Palette.gold)
+                    .accessibilityLabel(Text("Tonight's Star"))
+                    .accessibilityAddTraits(.isHeader)
                 if let onMakeACall {
                     Spacer(minLength: 12)
-                    // v1.2.4 S4.3 — the trailing chevron is gone: the
-                    // action wears the app's one secondary look (grey
-                    // caption, no chrome) whether it rides this label
-                    // row or stands on its own.
                     Button(action: onMakeACall, label: {
                         Text("Make a call")
                             .font(Theme.Typography.caption)
                             .foregroundStyle(Theme.Palette.secondaryText)
-                            .multilineTextAlignment(.center)
                     })
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("make-a-call")
                 }
             }
-            HStack(spacing: Theme.Layout.cardLineGap) {
+
+            HStack(spacing: 10) {
                 Image(systemName: "star.fill")
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.accent)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.Palette.gold)
                     .accessibilityHidden(true)
                 Text(card.memberDisplayName)
-                    .font(Theme.Typography.body.weight(.semibold))
+                    .font(Theme.Typography.display)
                     .foregroundStyle(Theme.Palette.primaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
+            .padding(.top, 8)
             .accessibilityElement(children: .combine)
+
             if let custom = card.customText, !custom.isEmpty {
                 Text("“\(custom)”")
-                    .font(Theme.Typography.body)
+                    .font(.system(size: 15))
                     .foregroundStyle(Theme.Palette.bodyMuted)
                     .lineLimit(3)
+                    .padding(.top, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        // `.contain` rather than `.combine`: the label row now hosts
-        // the host's "Make a call", and combining would fold that
-        // button out of the accessibility tree.
         .accessibilityElement(children: .contain)
     }
 }

@@ -1,33 +1,4 @@
 //
-//  RoomDetailView.swift
-//  GamesRoom
-//
-//  V0.8 three-slot stage. One page, content rotates by the room's
-//  state machine. The dominant-action wash is at most one `.hero`
-//  SectionCard per slot, per the 80/20/10 rule.
-//
-//  State precedence (first match wins):
-//    1. .loading            — first open with no data yet
-//    2. .justSettled        — settledAt within 24h, no new event
-//    3. .inPlay             — activeEvent.isLive && withdrawals exist
-//    5. .upcoming           — playedAt > now, RSVP == .unclaimed
-//    6. .claimed            — playedAt > now, RSVP == .claimed
-//    7. .declined           — playedAt > now, RSVP == .declined
-//    8. .readStandings      — no active event, no recent settle
-//
-//  Data flow
-//  ---------
-//  This view is the canonical consumer of `RoomService` +
-//  `CasinoService`. Reads come from the services' `@Published`
-//  caches (populated by `loadActiveEvent`, `loadBriefing`,
-//  `loadLeaderboard`, `loadCurrentMemberRSVP`,
-//  `casinoService.getMyOpenAttestations`). Writes flow through
-//  `RoomService.upsertEventRSVP` (Claim / Decline),
-//  `RoomService.updateRoom` (settings), and
-//  `CasinoService.submitMemberScan` (chip scan). All actions go
-//  through the protocol-based `RoomStore` so the same view tree
-//  runs against the live Supabase backend or the in-memory fake.
-//
 
 import SwiftUI
 
@@ -1974,6 +1945,7 @@ struct RoomDetailView: View {
             currentUserId: currentUserId,
             hostedBy: hostedByLine,
             results: recapResults(for: event),
+            seasonPoints: Dictionary(leaderboard.map { ($0.userId, $0.seasonScore) }, uniquingKeysWith: { a, _ in a }),
             closing: recapClosing(for: event),
             closingNote: booking.failedMessage,
             onBookSameTime: { offer in bookSameTime(offer) },
