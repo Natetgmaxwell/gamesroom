@@ -48,10 +48,6 @@ struct RoomCard: View {
                 }
             }
             Spacer(minLength: 0)
-            Image(systemName: Theme.Icon.chevronRight)
-                .accessibilityHidden(true)
-                .font(Theme.Typography.caption.weight(.semibold))
-                .foregroundStyle(Theme.Palette.tertiaryText)
         }
         .padding(.horizontal, Theme.Layout.cardInset)
         .padding(.vertical, Theme.Layout.cardGroupGap)
@@ -83,8 +79,8 @@ struct RoomCard: View {
         let total = seats.count
         guard total > 0 else { return "" }
         if total == taken {
-            return taken == 1 ? "1 seat, taken" : "Full · \\(taken) sitting in"
+            return taken == 1 ? "1 seat, taken" : "Full · \(taken) sitting in"
         }
-        return "\\(taken) of \\(total) sitting in"
+        return "\(taken) of \(total) sitting in"
     }
 }
