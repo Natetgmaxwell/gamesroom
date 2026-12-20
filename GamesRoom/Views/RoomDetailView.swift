@@ -694,7 +694,8 @@ struct RoomDetailView: View {
     /// sheet's header. `nil` when no night is set.
     private var nightsTaken: Int? {
         guard activeEvent != nil else { return nil }
-        return rsvps.filter { $0.state == .in }.count
+        guard let event = activeEvent else { return 0 }
+        return roomService.cachedEventRSVPs(eventId: event.id).filter { $0.state == .in }.count
     }
     private var nightsTotal: Int { activeEvent?.maxSeats ?? 0 }
 
@@ -1280,14 +1281,6 @@ struct RoomDetailView: View {
 
     private func loadActiveIfNeeded(force: Bool = false) async {
         // V1.24 (audit F1 + lane S1) — the active-event cache used to
-        // freeze the night: the loader only read when the cache was
-        // empty, so a night that started after the first paint never
-        // appeared and pull-to-refresh could not correct it either.
-        // The read now always runs; `force` decides whether the service
-        // re-reads the server or serves its own 30s cache.
-        // Lane S2: a host's phone tells the server the room's time zone
-        // once per install, so server-sent reminders land at local
-        // times. Fire and forget; never surfaces an error.
         if isHost {
             AppReconciler.reportRoomTimeZoneOnce(roomId: room.id)
         }
