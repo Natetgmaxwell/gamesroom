@@ -55,8 +55,9 @@ func runTonightTests(_ runner: TestRunner) {
             transactions: [withdrawal(alex, 200), withdrawal(sam, 200)],
             names: names
         )
-        runner.assertEqual(score.headline, "Game on. Scores land as people cash out.")
-        runner.assertEqual(score.progressCaption, "0 of 2 cashed out")
+        // NYE — the rows said "Playing". No sentence over them.
+        runner.assertEqual(score.headline, "")
+        runner.assertNil(score.progressCaption)
         runner.assertEqual(score.leaders.count, 0)
     }
 

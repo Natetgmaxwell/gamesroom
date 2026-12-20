@@ -24,7 +24,7 @@ struct RoomCard: View {
         HStack(alignment: .center, spacing: Theme.Layout.cardInset) {
             VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
                 Text(room.name)
-                    .font(Theme.Typography.serifTitle)
+                    .font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(Theme.Palette.primaryText)
                     .lineLimit(2)
                 HStack(spacing: 6) {

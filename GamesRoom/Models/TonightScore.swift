@@ -99,14 +99,17 @@ struct TonightScore: Equatable {
             return leaders.count == 1 ? "\(names) is up \(net)" : "\(names) are up \(net)"
         }
         if !cashedOut.isEmpty { return "Nobody has finished up yet" }
-        if !playing.isEmpty { return "Game on. Scores land as people cash out." }
+        // NYE — with chips out and nobody cashed out yet the rows say
+        // "Playing". A sentence over them ("Game on...") earned nothing.
+        if !playing.isEmpty { return "" }
         return "Everyone takes chips to start"
     }
 
-    /// "2 of 5 cashed out", nil before anyone has taken chips.
+    /// "2 of 5 cashed out". Nothing until the first cash-out: "0 of 3
+    /// cashed out" tells nobody anything.
     var progressCaption: String? {
         let total = inTheGame.count
-        guard total > 0 else { return nil }
+        guard total > 0, !cashedOut.isEmpty else { return nil }
         return "\(cashedOut.count) of \(total) cashed out"
     }
 

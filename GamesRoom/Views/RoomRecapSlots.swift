@@ -223,20 +223,6 @@ struct CeremonialCard: View {
                     .font(Theme.Typography.display)
                     .foregroundStyle(Theme.Palette.primaryText)
 
-                HStack(spacing: Theme.Layout.cardLineGap) {
-                    if let when = NightWhen.label(playedAt: event.playedAt, now: Date()) {
-                        Text(when)
-                            .font(Theme.Typography.caption.weight(.semibold))
-                            .foregroundStyle(Theme.Palette.gold)
-                        Text("·")
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                            .accessibilityHidden(true)
-                    }
-                    Text("\(event.playedAt, format: .dateTime.weekday().day().month())")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
                 if let hostedBy {
                     Text("Hosted by \(hostedBy)")
                         .font(Theme.Typography.caption)

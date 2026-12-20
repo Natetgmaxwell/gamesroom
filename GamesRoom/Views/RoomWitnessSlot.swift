@@ -187,16 +187,10 @@ struct WitnessSlot: View {
                     case .button:
                         Button(action: primary.action) {
                             Text(primary.title)
-                                .font(Theme.Typography.body.weight(.semibold))
-                                .foregroundStyle(Theme.Palette.background)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 14)
-                                .background(Theme.Palette.accent)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                .contentTransition(.opacity)
-                                .animation(Theme.Motion.fade, value: primary.title)
                         }
-                        .pressScale()
+                        .buttonStyle(PrimaryButtonStyle())
+                        .contentTransition(.opacity)
+                        .animation(Theme.Motion.fade, value: primary.title)
                         // fx30 — the primary keeps the line's own
                         // VoiceOver label (the host's "(host)").
                         .accessibilityLabel(Text(primary.a11yLabel ?? primary.title))
@@ -236,23 +230,27 @@ struct WitnessSlot: View {
             // the primary, never a second tinted button (02-workflows
             // #19).
             if !secondaries.isEmpty {
-                VStack(spacing: Theme.Layout.cardLineGap) {
+                // NYE — one quiet row, not a column of grey lines.
+                HStack(spacing: 10) {
                     ForEach(secondaries.indices, id: \.self) { i in
                         let line = secondaries[i]
+                        if i > 0 {
+                            Text("·")
+                                .font(Theme.Typography.caption)
+                                .foregroundStyle(Theme.Palette.tertiaryText)
+                                .accessibilityHidden(true)
+                        }
                         Button(action: line.action) {
                             Text(line.title)
-                                .font(Theme.Typography.caption)
+                                .font(Theme.Typography.caption.weight(.semibold))
                                 .foregroundStyle(Theme.Palette.secondaryText)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.plain)
                         .disabled(line.style == .caption)
-                        // fx30 — a line may carry its own VoiceOver
-                        // label (the host's "Score a round (host)").
                         .accessibilityLabel(Text(line.a11yLabel ?? line.title))
                     }
                 }
+                .frame(maxWidth: .infinity)
                 .transition(.opacity)
             }
         }

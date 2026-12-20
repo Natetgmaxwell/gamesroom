@@ -324,7 +324,7 @@ struct RoomDetailView: View {
             guard let event = questionBoxLiveEvent else { return }
             await questionBox.driveLiveEvent(eventId: event.id)
         }
-        .navigationTitle("")
+        .navigationTitle(liveRoom.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // M1.2 — rooms dropdown (only when there's something
@@ -615,14 +615,6 @@ struct RoomDetailView: View {
     private var scrollBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Layout.roomSectionGap) {
-                // NYE — the mock's large title: the room's name in the
-                // display serif, on the ink, above the night.
-                Text(liveRoom.name)
-                    .font(.custom("Fraunces", size: 38))
-                    .foregroundStyle(Theme.Palette.primaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityAddTraits(.isHeader)
-
                 // The season that just closed (the awards card stays;
                 // it is the one club ritual the page keeps).
                 if let season = seasonToCelebrate {
@@ -1054,7 +1046,7 @@ struct RoomDetailView: View {
                 } else {
                     // NYE — a member in a room with no nights yet gets
                     // one sentence instead of a blank page.
-                    Text("Nothing on the books yet.\n\(room.name) will show the next night here.")
+                    Text("Nothing on the books yet.")
                         .font(Theme.Typography.body)
                         .foregroundStyle(Theme.Palette.secondaryText)
                         .multilineTextAlignment(.center)

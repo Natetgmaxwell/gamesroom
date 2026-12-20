@@ -53,25 +53,31 @@ struct TonightBoard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionTitle(text: isFinal ? "How the night went" : "Tonight")
-                Spacer()
-                if !isFinal, let progress = score.progressCaption {
-                    Text(progress)
-                        .font(Theme.Typography.footnote)
-                        .foregroundStyle(Theme.Palette.secondaryText)
+            // NYE — the live page's eyebrow already says TONIGHT; the
+            // board does not say it again. The recap keeps its heading.
+            if isFinal || score.progressCaption != nil {
+                HStack(alignment: .firstTextBaseline) {
+                    if isFinal { SectionTitle(text: "How the night went") }
+                    Spacer()
+                    if !isFinal, let progress = score.progressCaption {
+                        Text(progress)
+                            .font(Theme.Typography.footnote)
+                            .foregroundStyle(Theme.Palette.secondaryText)
+                    }
                 }
             }
-            HStack(spacing: Theme.Layout.cardLineGap) {
-                if !score.leaders.isEmpty {
-                    Image(systemName: Theme.Icon.crownFill)
-                        .accessibilityHidden(true)
+            if !score.headline.isEmpty {
+                HStack(spacing: Theme.Layout.cardLineGap) {
+                    if !score.leaders.isEmpty {
+                        Image(systemName: Theme.Icon.crownFill)
+                            .accessibilityHidden(true)
+                    }
+                    Text(score.headline)
                 }
-                Text(score.headline)
+                .font(Theme.Typography.body.weight(.semibold))
+                .foregroundStyle(score.leaders.isEmpty ? Theme.Palette.primaryText : Theme.Palette.accent)
+                .contentTransition(.opacity)
             }
-            .font(Theme.Typography.body.weight(.semibold))
-            .foregroundStyle(score.leaders.isEmpty ? Theme.Palette.primaryText : Theme.Palette.accent)
-            .contentTransition(.opacity)
             if !rows.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
