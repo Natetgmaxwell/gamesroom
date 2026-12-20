@@ -754,7 +754,7 @@ struct RoomDetailView: View {
             .padding(.vertical, Theme.Layout.sectionSpacing)
         }
         .scrollEdgeEffectStyle(.hard, for: .top)
-        .contentMargins(.bottom, 64, for: .scrollContent)
+        .contentMargins(.bottom, 120, for: .scrollContent)
     }
 
     // MARK: - Night page's two compact ledger rows
@@ -774,7 +774,10 @@ struct RoomDetailView: View {
     }
 
     private var ledgerComingLine: String? {
-        guard let event = activeEvent, event.maxSeats > 0 else { return nil }
+        // Only a night still ahead has a "coming" list: once the night
+        // is live or settled, "6 seats · nobody in yet" is just wrong.
+        guard let event = activeEvent, event.maxSeats > 0,
+              nightPhase(for: event) == .upcoming else { return nil }
         let claimed = roomService.cachedEventRSVPs(eventId: event.id).filter { $0.state == .claimed }
         if claimed.isEmpty { return "\(event.maxSeats) seats · nobody in yet" }
         let names = claimed.prefix(3).map(\.displayName).joined(separator: ", ")
@@ -790,13 +793,6 @@ struct RoomDetailView: View {
     /// load phase: `.idle` before the first fetch, `.loading` while
     /// it runs, `.loaded` once it finished (successfully or not).
     ///
-    /// The old view-local `hasLoadedInitialData` flag inferred the
-    /// same thing from the shape of the data, which is what pinned a
-    /// genuinely-empty room to the spinner forever (the V0.100 bug).
-    /// Asking the store removes the inference: a room with no night,
-    /// no standings and no briefing is `.loaded` and shows its empty
-    /// state, and a pull-to-refresh of a loaded room keeps the phase
-    /// at `.loaded` so the spinner never comes back.
     private var state: V0State {
         V0State.resolve(
             hasLoaded: roomService.loadPhase(room.id) == .loaded,
