@@ -47,7 +47,7 @@ struct TableAroundView: View {
                 // The table itself: a lit brass slab, the mock's table.
                 // Warm fill, a soft gold ring and a top-down sheen so it
                 // reads as the thing the people are sitting round.
-                RoundedRectangle(cornerRadius: min(w, h) * 0.16, style: .continuous)
+                RoundedRectangle(cornerRadius: min(w, h) * 0.268, style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: [Theme.Palette.gold.opacity(0.28), Theme.Palette.accent.opacity(0.10)],
@@ -55,7 +55,7 @@ struct TableAroundView: View {
                         )
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: min(w, h) * 0.16, style: .continuous)
+                        RoundedRectangle(cornerRadius: min(w, h) * 0.268, style: .continuous)
                             .stroke(Theme.Palette.gold.opacity(0.55), lineWidth: 1)
                     )
                     .shadow(color: Theme.Palette.gold.opacity(0.18), radius: 18, y: 6)

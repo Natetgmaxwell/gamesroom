@@ -183,8 +183,17 @@ struct BriefingSlot: View {
                     Text("\(event.playedAt, format: .dateTime.weekday().day().month().hour().minute())")
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
+                    Spacer(minLength: 8)
+                    if let onEdit {
+                        Button(action: onEdit) {
+                            Text("Edit")
+                                .font(Theme.Typography.caption.weight(.semibold))
+                                .foregroundStyle(Theme.Palette.accent)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Edit details"))
+                    }
                 }
-                .accessibilityElement(children: .combine)
 
                 if let venue = event.venue, !venue.isEmpty {
                     Text(venue)
@@ -206,17 +215,7 @@ struct BriefingSlot: View {
                     .foregroundStyle(Theme.Palette.bodyMuted)
             }
 
-            // (3) Host edit: one quiet word beside the night, not a row
-            // of its own (the mock has no row for it).
-            if let onEdit {
-                Button(action: onEdit) {
-                    Text("Edit")
-                        .font(Theme.Typography.caption.weight(.semibold))
-                        .foregroundStyle(Theme.Palette.accent)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Edit details"))
-            }
+            // Host edit sits inside the when line now (see above).
 
             // 2026-08-10 feedback round — the seat grid is the
             // "chairs coloured in" visual indicator: claimed seats

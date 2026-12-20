@@ -324,7 +324,7 @@ struct RoomDetailView: View {
             guard let event = questionBoxLiveEvent else { return }
             await questionBox.driveLiveEvent(eventId: event.id)
         }
-        .navigationTitle(liveRoom.name)
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // M1.2 — rooms dropdown (only when there's something
