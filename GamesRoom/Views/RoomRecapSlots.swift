@@ -237,6 +237,11 @@ struct CeremonialCard: View {
                         .font(Theme.Typography.caption)
                         .foregroundStyle(Theme.Palette.secondaryText)
                 }
+                if let hostedBy {
+                    Text("Hosted by \(hostedBy)")
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(Theme.Palette.secondaryText)
+                }
                 if let teaser = chapterLine?.nextEpisodeTeaser, !teaser.isEmpty {
                     Text("Next: \(teaser)")
                         .font(Theme.Typography.caption)
