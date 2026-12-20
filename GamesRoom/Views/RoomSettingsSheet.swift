@@ -67,6 +67,7 @@ struct RoomSettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var roomService: RoomService
     @EnvironmentObject private var casinoService: CasinoService
+    @EnvironmentObject private var authService: AuthService
 
     // Form-level state — seeded from the `room` passed in.
     // Hoisted to the root so sub-sheets read/write through
@@ -154,7 +155,6 @@ struct RoomSettingsSheet: View {
     // V0.86 — member-facing calendar surface. The sheet is opened
     // from the hub (member-visible), lives outside any specific
     // room — the toggle is per-user.
-    @State private var showCalendarSettings: Bool = false
 
     // W2.6 — season-subtitle host-approval beat. Seeded from the
     // current season; saved via set_season_subtitle on Save.
@@ -253,10 +253,6 @@ struct RoomSettingsSheet: View {
         // CalendarService.requestAccess() prompt fires (the
         // BriefingSlot mascot voice line accompanies the system
         // prompt on first launch).
-        .sheet(isPresented: $showCalendarSettings) {
-            MemberCalendarSettingsSheet(room: room)
-                .environmentObject(roomService)
-        }
     }
 
     /// V0.95b — the Form plus its full modifier chain, as ONE
@@ -410,209 +406,125 @@ struct RoomSettingsSheet: View {
     // NYE — three groups: what you get told · the room · you. The
     // season close and delete room are the room's, not yours.
     @ViewBuilder
+    /// NYE — the hub is the mock: what you get told, then the room
+    /// (host), then you. Four host rows, each one screen.
     private var hubSections: some View {
-        Section("What you get told") { notifAndCalendarRows }
+        Section("What you get told") { toldRows }
         if isHost {
-            Section("The room") { hostRoomRows; statusAndSeasonSections }
-        } else {
-            Section("The room") { memberNavLinkSection }
+            Section("The room") { hostRoomRows }
         }
-        Section { leaveRoomSection }
-    }
-
-    /// S3.5 — the caller's role in this room.
-    private var isHost: Bool {
-        room.userRole == .host
-    }
-
-
-    // V0.95b — hubSections split further: Xcode 26.6 (iOS 26.5 SDK)
-    // still blows the type-checker budget on the whole hub. Three
-    // independent @ViewBuilder units, composed below.
-    /// NYE — the "What you get told" group. Rows only: the host's
-    /// hub wraps them in one Section so the mock's three groups read
-    /// as three blocks, not a list of ten.
-    @ViewBuilder
-    private var notifAndCalendarRows: some View {
-                RoomNotifSettingsRows(room: room)
-
-                Button {
-                    showCalendarSettings = true
+        Section {
+            youRow
+            leaveRoomSection
+            if isHost {
+                Button(role: .destructive) {
+                    confirm = .deleteRoom
                 } label: {
-                    HStack(spacing: Theme.Layout.cardInset) {
-                        Image(systemName: "calendar")
-                            .font(Theme.Typography.body)
-                            .foregroundStyle(Theme.Palette.accent)
-                            .frame(width: Theme.Layout.rowIconWidth)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("My calendar")
-                                .font(Theme.Typography.body.weight(.semibold))
-                                .foregroundStyle(Theme.Palette.primaryText)
-                            Text("Auto-add events to your iOS calendar")
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(Theme.Palette.secondaryText)
-                        }
-                        Spacer()
-                        Image(systemName: Theme.Icon.chevronRight)
-                            .accessibilityHidden(true)
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.tertiaryText)
-                    }
-                    .padding(.vertical, 4)
+                    Text(deleteState.isBusy ? "Deleting…" : "Delete this room")
+                        .font(Theme.Typography.body.weight(.semibold))
                 }
-                .buttonStyle(.plain)
-
+                .disabled(deleteState.isBusy)
+                if let deleteError = deleteState.failureMessage {
+                    Text(deleteError)
+                        .font(Theme.Typography.caption)
+                        .foregroundStyle(.red.opacity(0.85))
+                }
+            }
+        } header: {
+            Text("You")
+        } footer: {
+            Text(isHost
+                 ? "Leaving keeps your scores with the room. Deleting ends the join codes; the scores are kept."
+                 : "Your scores stay with the room.")
+        }
     }
 
-    /// S3.5 — the host's links: everything that writes to the room
-    /// (social, operations, questions, casino chips) plus the two
-    /// read-only links a member also gets.
+    private var isHost: Bool { room.userRole == .host }
+
+    /// NYE — the two things a person gets told.
+    @ViewBuilder
+    private var toldRows: some View {
+        RoomNotifSettingsRows(room: room)
+        CalendarAutoAddRow(room: room)
+    }
+
+    /// NYE — the host's four rows, in the mock's order.
     @ViewBuilder
     private var hostRoomRows: some View {
-                    NavigationLink {
-                        RoomSettingsOperationsSheet(
-                            roomId: room.id,
-                            maxSeats: $maxSeats
-                        )
-                    } label: {
-                        settingsRow(
-                            icon: Theme.Icon.sliderHorizontal3,
-                            title: "The night",
-                            detail: "Seats, invites, features, share code"
-                        )
-                    }
-
-                    membersLink
-
-                    // W-06 — host chip-color-map editor (US-26).
-                    NavigationLink {
-                        RoomSettingsCasinoSheet(roomId: room.id)
-                            .environmentObject(casinoService)
-                    } label: {
-                        settingsRow(
-                            icon: Theme.Icon.circleHexagongridFill,
-                            title: "Chips & points",
-                            detail: "Chip values: standard or per-room"
-                        )
-                    }
-
-                    // Question Box settings + editor (host only).
-                    if room.userRole == .host {
-                        NavigationLink {
-                            QuestionBoxSettingsView(roomId: room.id)
-                        } label: {
-                            settingsRow(
-                                icon: Theme.Icon.bubbleLeftAndBubbleRightFill,
-                                title: "Table talk",
-                                detail: "Questions for between games"
-                            )
-                        }
-                        .accessibilityIdentifier("settings-questions-link")
-                    }
-
-    }
-
-    /// S3.5 — the member's links. The roster and the pack list are
-    /// read-only for a member (the sheets gate their own controls on
-    /// the host role), so a member sees what the room is without any
-    /// of the controls that would only error for them.
-    @ViewBuilder
-    private var memberNavLinkSection: some View {
-                membersLink
-    }
-
-    /// The roster link. Members see the list; hosts see the list plus
-    /// the per-member controls.
-    private var membersLink: some View {
         NavigationLink {
-            RoomSettingsMembersSheet(room: room)
+            nightDestination
         } label: {
-            settingsRow(
-                icon: Theme.Icon.person2Fill,
-                title: "Members",
-                detail: room.userRole == .host ? "Roster + per-member controls" : "Who's in the room"
-            )
+            numberedRow(1, "The night", "Day, time, place and games")
+        }
+        NavigationLink {
+            RoomSettingsMembersSheet(room: room, maxSeats: isHost ? $maxSeats : nil)
+        } label: {
+            numberedRow(2, "Seats & people", "\(room.maxSeats) seats · \(roomService.cachedMembers(roomId: room.id).count) people")
+        }
+        NavigationLink {
+            RoomSettingsCasinoSheet(roomId: room.id, onEndSeason: { confirm = .declareSeason })
+                .environmentObject(casinoService)
+        } label: {
+            numberedRow(3, "Chips & points", "What each colour is worth")
+        }
+        NavigationLink {
+            QuestionBoxSettingsView(roomId: room.id)
+        } label: {
+            numberedRow(4, "Table talk", "Questions for between games")
+        }
+        .accessibilityIdentifier("settings-questions-link")
+    }
+
+    /// "The night" edits the next night on the books, or books one.
+    @ViewBuilder
+    private var nightDestination: some View {
+        if let event = roomService.cachedActiveEvent(roomId: room.id) {
+            EditEventSheet(event: event)
+        } else {
+            AddEventSheet(roomId: room.id, onSaved: { _ in })
         }
     }
 
-    @ViewBuilder
-    private var statusAndSeasonSections: some View {
-                // W1.5 — host-only season-close CTA. Hidden once the
-                // current season has ended (the awards card owns
-                // that state on the room page).
-                if roomService.cachedCurrentSeason(roomId: room.id)?.status != .ended {
-                    Section {
-                        // W2.6 — season-subtitle host-approval beat.
-                        // The mascot proposes; the host approves or
-                        // edits here. The proposing voice stays
-                        // gated on Q-TONE; the mechanism ships.
-                        TextField("Season subtitle", text: $seasonSubtitle)
-                            .font(Theme.Typography.body)
-                            .onChange(of: seasonSubtitle) { _, newValue in
-                                if newValue.count > 140 {
-                                    seasonSubtitle = String(newValue.prefix(140))
-                                }
-                            }
-                        Button(role: .destructive) {
-                            confirm = .declareSeason
-                        } label: {
-                            HStack {
-                                Text("Declare season end")
-                                    .font(Theme.Typography.body.weight(.semibold))
-                                Spacer()
-                                if declareState.isBusy {
-                                    ProgressView()
-                                        .tint(Theme.Palette.accent)
-                                }
-                            }
-                        }
-                        .disabled(declareState.isBusy)
-                        // D9/D10 — the season-close outcome renders under the
-                        // button that caused it, not in the settings status row.
-                        if let declareError = declareState.failureMessage {
-                            Text(declareError)
-                                .font(Theme.Typography.caption)
-                                .foregroundStyle(.red.opacity(0.85))
-                        }
-                    } header: {
-                        Text("Season")
-                    } footer: {
-                        Text("The subtitle shows on the awards card. Declaring closes the season, surfaces awards (Phoenix, Veteran, Whale, Drowning), and resets season scores.")
-                    }
-                }
-
-                // W-04 — host-only destructive action. Sits at the
-                // bottom of the sheet, visually separated from the
-                // settings sections (AC-03 placement; never next to
-                // claim-seat surfaces).
-                Section {
-                    Button(role: .destructive) {
-                        confirm = .deleteRoom
-                    } label: {
-                        HStack {
-                            Image(systemName: Theme.Icon.trashFill)
-                            Text("Delete room")
-                                .font(Theme.Typography.body.weight(.semibold))
-                            Spacer()
-                            if deleteState.isBusy {
-                                ProgressView()
-                                    .tint(.red)
-                            }
-                        }
-                    }
-                    .disabled(deleteState.isBusy)
-                    // D10 — a failed delete says so under the Delete row. It
-                    // used to surface in the mascot status row, a section up.
-                    if let deleteError = deleteState.failureMessage {
-                        Text(deleteError)
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(.red.opacity(0.85))
-                    }
-                } footer: {
-                    Text("Expires all join codes and removes calendar rows. The score ledger is kept for disputes.")
-                }
+    /// The mock's numbered row: a small numeral in a ring, a title,
+    /// one line under it.
+    private func numberedRow(_ number: Int, _ title: String, _ detail: String) -> some View {
+        HStack(spacing: Theme.Layout.cardInset) {
+            Text("\(number)")
+                .font(Theme.Typography.footnote.weight(.semibold))
+                .foregroundStyle(Theme.Palette.gold)
+                .frame(width: Theme.Layout.rowIconWidth, height: Theme.Layout.rowIconWidth)
+                .background(Circle().stroke(Theme.Palette.goldLine, lineWidth: 1))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(Theme.Typography.body.weight(.semibold))
+                    .foregroundStyle(Theme.Palette.primaryText)
+                Text(detail)
+                    .font(Theme.Typography.caption)
+                    .foregroundStyle(Theme.Palette.secondaryText)
+            }
+            Spacer()
+        }
+        .padding(.vertical, 4)
     }
 
+    /// "You": the name and the role in this room.
+    private var youRow: some View {
+        HStack(spacing: Theme.Layout.cardInset) {
+            Image(systemName: Theme.Icon.personFill)
+                .accessibilityHidden(true)
+                .font(Theme.Typography.body)
+                .foregroundStyle(Theme.Palette.accent)
+                .frame(width: Theme.Layout.rowIconWidth)
+            Text(authService.currentUser?.displayName ?? "You")
+                .font(Theme.Typography.body.weight(.semibold))
+                .foregroundStyle(Theme.Palette.primaryText)
+            Spacer()
+            Text(isHost ? "Host" : "Member")
+                .font(Theme.Typography.caption)
+                .foregroundStyle(Theme.Palette.secondaryText)
+        }
+        .padding(.vertical, 4)
+    }
 
     /// S3.5 — Leave room. Every role can leave: a member walks away
     /// from a room they are in, a host walks away when another host
@@ -704,25 +616,6 @@ struct RoomSettingsSheet: View {
 
     /// Visual row inside the hub. Shared shape; sub-sheets own
     /// the body of the form.
-    private func settingsRow(icon: String, title: String, detail: String) -> some View {
-        HStack(spacing: Theme.Layout.cardInset) {
-            Image(systemName: icon)
-                .accessibilityHidden(true)
-                .font(Theme.Typography.body)
-                .foregroundStyle(Theme.Palette.accent)
-                .frame(width: Theme.Layout.rowIconWidth)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(Theme.Typography.body.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.primaryText)
-                Text(detail)
-                    .font(Theme.Typography.caption)
-                    .foregroundStyle(Theme.Palette.secondaryText)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 4)
-    }
 
     // MARK: - Actions (W1.5 / W-04)
 
@@ -953,48 +846,10 @@ struct RoomSettingsSocialSheet: View {
 /// The calendar mirror moved to a per-user surface
 /// (`MemberCalendarSettingsSheet`), reachable from the hub's
 /// NavigationLink in the member-visible section.
-struct RoomSettingsOperationsSheet: View {
-    let roomId: UUID
-    @Binding var maxSeats: Int
-
-    @EnvironmentObject private var roomService: RoomService
-
-    var body: some View {
-        Form {
-            Section {
-                Stepper(value: $maxSeats, in: 2...20) {
-                    HStack {
-                        Text("Seats at the table")
-                        Spacer()
-                        Text("\(maxSeats)")
-                            .font(Theme.Typography.monoSemibold)
-                            .foregroundStyle(Theme.Palette.primaryText)
-                    }
-                }
-            } footer: {
-                Text("How many chairs are round the table. Everyone who taps I'm in takes one.")
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(Theme.Palette.ink)
-        .navigationTitle("The night")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-// MARK: - Members sub-sheet
-
-/// M2.2 — Members section. Loads the room's members on appear;
-/// the host sees role + display name without leaving settings.
-/// W1.6 — hosts can assign a team label per member (F-MVP-05
-/// V2-full, migration 049); members see the roster read-only.
-/// V0.91 — hosts can promote a member to host or demote a host
-/// to member (multi-host; ≥1 host always). The promote/demote
-/// action lives in a context menu on each row the host can
-/// manage; the caller's own row and member rows (when the
-/// caller isn't a host) have no menu.
 struct RoomSettingsMembersSheet: View {
     let room: Room
+    /// NYE — the host's seats-at-the-table control lives here now.
+    var maxSeats: Binding<Int>? = nil
 
     @EnvironmentObject private var roomService: RoomService
 
@@ -1023,6 +878,23 @@ struct RoomSettingsMembersSheet: View {
 
     var body: some View {
         Form {
+            if let maxSeats {
+                Section {
+                    Stepper(value: maxSeats, in: 2...20) {
+                        HStack {
+                            Text("Seats at the table")
+                            Spacer()
+                            Text("\(maxSeats.wrappedValue)")
+                                .font(Theme.Typography.monoSemibold)
+                                .foregroundStyle(Theme.Palette.primaryText)
+                        }
+                    }
+                } header: {
+                    Text("Seats")
+                } footer: {
+                    Text("How many chairs are round the table. Each person who taps I'm in takes one.")
+                }
+            }
             // NYE — invite block; empty sections render as blank boxes.
             MemberRosterReadOnly(room: room, showsRoster: false, inviteCode: $inviteCode)
 
@@ -1048,7 +920,7 @@ struct RoomSettingsMembersSheet: View {
         }
         .scrollContentBackground(.hidden)
         .background(Theme.Palette.background)
-        .navigationTitle("Members")
+        .navigationTitle("Seats & people")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             isRosterLoading = true
@@ -1350,6 +1222,8 @@ struct AnyPackType: Identifiable {
 /// Color map only; no vision-model settings panel (non-goal 15).
 struct RoomSettingsCasinoSheet: View {
     let roomId: UUID
+    /// NYE — the host's "End the season" lives with the points.
+    var onEndSeason: (() -> Void)? = nil
     /// v1.1 — edits autosave (like the rest of Room settings). A
     /// presenter that shows this as a sheet passes `true` to get a
     /// Done button; the pushed hub page uses the back button.
@@ -1382,11 +1256,11 @@ struct RoomSettingsCasinoSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle("Standard presets", isOn: $standardPresets)
+                    Toggle("Standard chip values", isOn: $standardPresets)
                 } header: {
                     Text(isSaving ? "Saving…" : (showSaved ? "Saved" : "Edits save automatically"))
                 } footer: {
-                    Text("On: the classic chip values (white 1, red 5, blue 10, green 25, black 100). Off: use your per-room values below.")
+                    Text("On: white 1, red 5, blue 10, green 25, black 100. Off: set your own below.")
                 }
 
                 if !standardPresets {
@@ -1405,7 +1279,7 @@ struct RoomSettingsCasinoSheet: View {
                     } header: {
                         Text("Per-room values")
                     } footer: {
-                        Text("Colors you leave at their standard value keep it. Only the changed ones are saved.")
+                        Text("A colour you leave alone keeps its standard value.")
                     }
                 }
 
@@ -1416,10 +1290,23 @@ struct RoomSettingsCasinoSheet: View {
                             .foregroundStyle(.red.opacity(0.85))
                     }
                 }
+
+                // NYE — the season is about points, so its end lives
+                // here: one red row, the hub's confirm still asks.
+                if let onEndSeason {
+                    Section {
+                        Button(role: .destructive, action: onEndSeason) {
+                            Text("End the season")
+                                .font(Theme.Typography.body.weight(.semibold))
+                        }
+                    } footer: {
+                        Text("Shows the awards and starts the scores again. Ask the table first.")
+                    }
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.Palette.background)
-            .navigationTitle("Casino chips")
+            .navigationTitle("Chips & points")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if showsDoneButton {

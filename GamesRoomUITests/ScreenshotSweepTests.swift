@@ -683,21 +683,17 @@ final class ScreenshotSweepTests: XCTestCase {
             "RoomSettingsSheet never presented."
         )
 
-        // NYE — the settings hub is three groups, and "The night" is one
-        // number: the seats at the table. Everything else is gone.
-        let nightRow = app.staticTexts["The night"].firstMatch
-        XCTAssertTrue(nightRow.waitForExistence(timeout: 5), "The night row missing in Room settings.")
-        nightRow.tap()
-        XCTAssertTrue(
-            app.navigationBars["The night"].firstMatch.waitForExistence(timeout: 10),
-            "The night sheet never pushed."
-        )
-        let seats = app.staticTexts["Seats at the table"].firstMatch
-        XCTAssertTrue(seats.waitForExistence(timeout: 5), "Seats stepper missing.")
-        XCTAssertFalse(app.switches["Show who brought newcomers"].exists,
-                       "The deleted brought-by switch is back.")
-
-        snap(app, "15b-room-settings-the-night")
+        // NYE — three groups, four host rows; seats live with the people.
+        for group in ["What you get told", "The room", "You",
+                      "The night", "Seats & people", "Chips & points", "Table talk"] {
+            XCTAssertTrue(app.staticTexts[group].firstMatch.exists, "\(group) missing.")
+        }
+        snap(app, "15b-room-settings-hub")
+        app.staticTexts["Seats & people"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Seats & people"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Seats at the table"].firstMatch.exists)
+        XCTAssertFalse(app.switches["Show who brought newcomers"].exists)
+        snap(app, "15b-room-settings-seats-people")
     }
 
     // MARK: - 16 Briefing
