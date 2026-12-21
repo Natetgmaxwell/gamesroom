@@ -4,673 +4,627 @@
   <meta charset="utf-8">
   <meta name="apple-itunes-app" content="app-id=6801997519">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Games Room: Plans the night. Gets out of the way.</title>
-  <meta name="description" content="Come for the games. Stay for the conversation. Games Room plans the night, holds the seats and keeps the scores. Invite-only rooms. No feed.">
-  <meta property="og:title" content="Games Room: Plans the night. Gets out of the way.">
-  <meta property="og:description" content="Come for the games. Stay for the conversation. Invite-only rooms, a ledger that remembers, no feed.">
-  <meta property="og:image" content="/icon-120.png">
-  <meta property="og:image:alt" content="The Games Room mark: a warm table seen from above, four seats waiting, in dark grey and gold.">
+  <title>Games Room — Come for the games. Stay for the conversation.</title>
+  <meta name="description" content="The app for your regular games night with friends. It fills the seats, sends the reminders, and keeps the score.">
+  <meta property="og:title" content="Games Room — Come for the games. Stay for the conversation.">
+  <meta property="og:description" content="The app for your regular games night with friends. It fills the seats, sends the reminders, and keeps the score.">
+  <meta property="og:image" content="https://gamesroom.nateterrence.net/icon-120.png">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/icon-120.png">
-  <!-- Bump the ?v= query on /style.css with every website deploy (cache-busting; HTML is no-cache). -->
-  <link rel="stylesheet" href="/style.css?v=93">
+  <link rel="stylesheet" href="/style.css?v=94">
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand">
-        <img class="brand-mark" src="/icon-120.png" alt="" aria-hidden="true">
-        <span class="wordmark">Games Room</span>
-        <div class="pips" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/"><img src="/icon-120.png" alt="" width="30" height="30"><span>Games Room</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/how-it-works">How it works</a>
+      <a href="/features" class="hide-s">Features</a>
+      <a href="/privacy" class="hide-s">Privacy</a>
+      <a class="get" href="https://apps.apple.com/app/gamesroom/id6801997519">Get the app</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ The playable night ═══════════════════════════════════════════ -->
+<section class="play" id="play" aria-label="One night in Games Room">
+  <div class="play-copy">
+
+    <div class="hero">
+      <h1>Come for the games.<br>Stay for the conversation.</h1>
+      <p class="lede">The app for your regular games night with friends. It fills the seats, sends the reminders, and keeps the score.</p>
+      <div class="cta">
+        <a class="badge" href="https://apps.apple.com/app/gamesroom/id6801997519" aria-label="Download Games Room on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store" width="156" height="52"></a>
+        <a class="quiet-link" href="#ch-1">Play one night</a>
       </div>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/" aria-current="page">Home</a>
-        <a href="/how-it-works">How it works</a>
-        <a href="/features">Features</a>
-        <a href="/play/briefing">Try it</a>
-        <a href="/notifications">Notifications</a>
-        <a href="/privacy">Privacy</a>
-      </nav>
+      <p class="fine">Free on iPhone. Every room is invite-only.</p>
     </div>
-  </header>
 
-  <main>
-    <section class="hero2 why">
-      <h1 class="h1-big">Plans the night.<br>Gets out of the way.</h1>
-      <p class="hero2-line">The app for your regular games night with friends. It fills the seats, sends the reminders and keeps the score.</p>
-      <p class="hero2-act"><a class="cta" href="/play/briefing">Try it <span class="arrow">→</span></a><a class="store-badge" href="https://apps.apple.com/app/gamesroom/id6801997519" aria-label="Download Games Room on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a></p>
-    </section>
-
-    <!-- WHAT IT DOES: interactive before/after on ONE phone -->
-    <section class="shell why reveal" aria-labelledby="what-h">
-      <p class="kicker">What Games Room does</p>
-      <h2 id="what-h">From <em>"who is in?"</em> to a full table.</h2>
-      <div class="demo" data-state="chat">
-        <div class="demo-toggle" role="tablist" aria-label="Compare">
-          <button role="tab" aria-selected="true" data-to="chat">The group chat</button>
-          <button role="tab" aria-selected="false" data-to="room">Games Room</button>
+    <ol class="chapters">
+      <li class="ch" id="ch-1" data-go="invite">
+        <div class="ch-k"><b>01</b> Invited</div>
+        <h2><button class="ch-btn" type="button">A friend saves you a seat.</button></h2>
+        <div class="ch-body">
+          <p>The link opens the room on one screen: who invited you, which night, where. The code is already filled in.</p>
+          <p class="small">Every room is private. The only way in is a code from someone in the room.</p>
         </div>
-        <div class="demo-stage">
-          <svg class="dg demo-phone" viewBox="0 0 300 420" role="img" aria-label="One phone. In the group chat, the host asks who is in Friday and gets one yes and one maybe. In Games Room, the same night has a date, the games, five names on five seats, and three reminders.">
-            <rect x="40" y="10" width="220" height="400" rx="26" fill="#131315" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-            <rect x="120" y="22" width="60" height="8" rx="4" fill="#F4EFE6" fill-opacity=".15"/>
+      </li>
 
-            <!-- STATE A: the group chat -->
-            <g class="st-chat">
-              <text x="150" y="58" class="t" font-size="13" font-weight="600" text-anchor="middle">Friends</text>
-              <line x1="56" y1="68" x2="244" y2="68" stroke="#3D3D40"/>
-              <rect x="56" y="84" width="150" height="34" rx="12" fill="#F4EFE6" fill-opacity=".08" stroke="#F4EFE6" stroke-opacity=".3"/>
-              <text x="68" y="106" class="t" font-size="12">Who is in Friday?</text>
-              <text x="56" y="132" class="t-dim" font-size="9">Mon 6:02 pm · Host</text>
-              <rect class="m1" x="170" y="146" width="74" height="28" rx="12" fill="#F4EFE6" fill-opacity=".05" stroke="#F4EFE6" stroke-opacity=".25"/>
-              <text class="m1" x="207" y="164" font-size="11" text-anchor="middle" fill="#F4EFE6">I can</text>
-              <rect class="m2" x="170" y="184" width="74" height="28" rx="12" fill="none" stroke="#F4EFE6" stroke-opacity=".2" stroke-dasharray="3 3"/>
-              <text class="m2" x="207" y="202" font-size="11" text-anchor="middle" fill="#F4EFE6" fill-opacity=".5">maybe?</text>
-              <g class="m3" fill="#F4EFE6" fill-opacity=".06">
-                <rect x="56" y="228" width="120" height="26" rx="12"/>
-                <rect x="56" y="262" width="90" height="26" rx="12"/>
-              </g>
-              <text class="m3" x="64" y="245" font-size="10" fill="#F4EFE6" fill-opacity=".35">lol did you see this</text>
-              <text class="m3" x="64" y="279" font-size="10" fill="#F4EFE6" fill-opacity=".35">who has the aux</text>
-              <line x1="56" y1="314" x2="244" y2="314" stroke="#3D3D40" stroke-dasharray="3 4"/>
-              <text x="150" y="342" class="t" font-size="12" font-weight="600" text-anchor="middle">Thursday: 1 yes, 1 maybe.</text>
-              <text x="150" y="362" class="t-dim" font-size="12" text-anchor="middle">Nobody wants to chase.</text>
-              <text x="150" y="390" font-size="11" letter-spacing="2" text-anchor="middle" fill="#F4EFE6" fill-opacity=".45">NO NIGHT</text>
-            </g>
-
-            <!-- STATE B: the same night in Games Room -->
-            <g class="st-room">
-              <text x="150" y="58" class="t" font-size="13" font-weight="600" text-anchor="middle">Friday Room</text>
-              <line x1="56" y1="68" x2="244" y2="68" stroke="#3D3D40"/>
-              <rect x="56" y="80" width="188" height="56" rx="10" fill="#B08D57" fill-opacity=".12" stroke="#B08D57" stroke-opacity=".7"/>
-              <text x="68" y="102" font-size="13" font-weight="600" fill="#F4EFE6">Fri 7 pm</text>
-              <text x="68" y="122" font-size="11" fill="#F4EFE6" fill-opacity=".7">Poker · Monopoly Deal</text>
-              <!-- seats -->
-              <g class="seats" font-size="10" font-weight="700" text-anchor="middle">
-                <g class="seat s1"><rect x="56"  y="150" width="58" height="40" rx="7"/><text x="85"  y="174">SAM</text></g>
-                <g class="seat s2"><rect x="121" y="150" width="58" height="40" rx="7"/><text x="150" y="174">JO</text></g>
-                <g class="seat s3"><rect x="186" y="150" width="58" height="40" rx="7"/><text x="215" y="174">ALEX</text></g>
-                <g class="seat s4"><rect x="56"  y="198" width="58" height="40" rx="7"/><text x="85"  y="222">MIA</text></g>
-                <g class="seat s5"><rect x="121" y="198" width="58" height="40" rx="7"/><text x="150" y="222">YOU</text></g>
-                <g class="seat-open"><rect x="186" y="198" width="58" height="40" rx="7" fill="none" stroke="#3D3D40" stroke-dasharray="3 3"/><text x="215" y="222" fill="#F4EFE6" fill-opacity=".35" font-weight="400">open</text></g>
-              </g>
-              <!-- reminders -->
-              <g class="rem">
-                <line x1="66" y1="268" x2="234" y2="268" stroke="#3D3D40"/>
-                <circle class="r1" cx="76" cy="268" r="5" fill="#B08D57"/>
-                <circle class="r2" cx="150" cy="268" r="5" fill="#B08D57"/>
-                <circle class="r3" cx="224" cy="268" r="5" fill="#B08D57"/>
-                <g font-size="9" fill="#F4EFE6" fill-opacity=".55" text-anchor="middle">
-                  <text x="76" y="288">1 week</text><text x="150" y="288">3 days</text><text x="224" y="288">morning</text>
-                </g>
-              </g>
-              <line x1="56" y1="314" x2="244" y2="314" stroke="#3D3D40" stroke-dasharray="3 4"/>
-              <text x="150" y="342" class="t" font-size="12" font-weight="600" text-anchor="middle">Thursday: 5 seats claimed.</text>
-              <text x="150" y="362" class="t-dim" font-size="12" text-anchor="middle">Nobody had to chase.</text>
-              <text x="150" y="390" font-size="11" letter-spacing="2" text-anchor="middle" fill="#B08D57">THE NIGHT IS ON</text>
-            </g>
-          </svg>
-          <ul class="demo-notes">
-            <li class="n-chat"><b>The host asks once.</b> Then the question sinks under other messages.</li>
-            <li class="n-chat"><b>"Maybe" is not a plan.</b> Nobody can count the chairs.</li>
-            <li class="n-chat"><b>Somebody must chase.</b> Nobody wants that job.</li>
-            <li class="n-room"><b>The host sets the night in three taps.</b> The date and the games go to the whole room.</li>
-            <li class="n-room"><b>Each friend claims a seat.</b> A name on a chair is a yes you can count.</li>
-            <li class="n-room"><b>The app sends the reminders.</b> One week before, three days before, on the morning.</li>
-          </ul>
+      <li class="ch" id="ch-2" data-go="night">
+        <div class="ch-k"><b>02</b> The night</div>
+        <h2><button class="ch-btn" type="button">The room is one night.</button></h2>
+        <div class="ch-body">
+          <p>The title, when, where, and the table. Everyone who said yes has a seat with their name on it. Empty chairs wait. There is one button.</p>
+          <p>Tap I'm in and your seat fills in front of you. Plans changed? Release the seat and the chair opens for someone else.</p>
         </div>
-        <button class="cta demo-play" type="button">See Games Room do it <span class="arrow">→</span></button>
-      </div>
-    </section>
+      </li>
 
-    <!-- WHO IT IS FOR: the three people at the table -->
-    <section class="shell why reveal" aria-labelledby="who-h">
-      <p class="kicker">Who it is for</p>
-      <h2 id="who-h">One table. Three <em>jobs</em> it takes off you.</h2>
-      <ol class="who">
-        <li>
-          <span class="who-role">The host</span>
-          <p class="who-tag">"Plans the night. Gets out of the way."</p>
-          <p>You pick a date and the games. The app sends the invites and the reminders. You do not chase anyone for a reply.</p>
-        </li>
-        <li>
-          <span class="who-role">The regular</span>
-          <p class="who-tag">"Your seat's claimed. Just walk in."</p>
-          <p>One tap saves your seat. Your name is on a chair before you arrive. Everyone can see who is coming.</p>
-        </li>
-        <li>
-          <span class="who-role">The quiet one</span>
-          <p class="who-tag">"Knows the story before the door."</p>
-          <p>The scores and the awards are in the app before the night. You arrive with something to talk about.</p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- WHY A GAME: the conversation, no comparison -->
-    <section class="shell why reveal" aria-labelledby="why-1">
-      <p class="kicker">Why a game</p>
-      <h2 id="why-1">Come for the games. Stay for the <em>conversation</em>.</h2>
-      <div class="why-solo">
-        <svg class="dg" viewBox="0 0 400 280" role="img" aria-label="Five people sit around a round table. Cards and chips are in the middle. Lines of talk go across the table between all of them.">
-          <rect width="400" height="280" rx="12" fill="#131315"/>
-          <circle cx="200" cy="140" r="70" fill="#B08D57" fill-opacity=".10" stroke="#B08D57" stroke-opacity=".6" stroke-width="1.5"/>
-          <g fill="none" stroke="#B08D57" stroke-opacity=".55" stroke-width="1.3">
-            <path d="M200 52 Q 250 70 284 113"/><path d="M284 113 Q 290 170 251 216"/><path d="M251 216 Q 200 240 149 216"/><path d="M149 216 Q 110 170 116 113"/><path d="M116 113 Q 150 70 200 52"/>
-            <path d="M200 52 Q 236 150 251 216" stroke-dasharray="4 4"/><path d="M116 113 Q 200 100 284 113" stroke-dasharray="4 4"/>
-          </g>
-          <g transform="translate(200 140)">
-            <rect x="-26" y="-14" width="18" height="26" rx="2" fill="#F4EFE6" fill-opacity=".9" transform="rotate(-12)"/>
-            <rect x="-6" y="-16" width="18" height="26" rx="2" fill="#F4EFE6" fill-opacity=".9" transform="rotate(8)"/>
-            <circle cx="20" cy="14" r="6" fill="#B08D57"/><circle cx="20" cy="10" r="6" fill="#B08D57" stroke="#131315"/>
-            <circle cx="-20" cy="20" r="6" fill="#B08D57"/>
-          </g>
-          <g fill="#F4EFE6">
-            <circle cx="200" cy="52" r="11"/><circle cx="284" cy="113" r="11"/><circle cx="251" cy="210" r="11"/><circle cx="149" cy="210" r="11"/><circle cx="116" cy="113" r="11"/>
-          </g>
-          <text x="20" y="266" class="t-acc" font-size="14">THE GAME HOLDS THE GAPS</text>
-        </svg>
-        <div class="ste-copy">
-          <p>The app gets everyone to the table. The game does the rest.</p>
-          <p>A game gives your hands a task. Each round makes a pause and something to talk about. Nobody must find the next topic alone.</p>
+      <li class="ch" id="ch-3" data-go="live">
+        <div class="ch-k"><b>03</b> Tonight</div>
+        <h2><button class="ch-btn" type="button">When it starts, the page is the table.</button></h2>
+        <div class="ch-body">
+          <p>Take chips into your hand. Nothing is spent. Play your game. The phones stay face down.</p>
+          <p>When you leave, point the camera at your stack. It counts what you bring back, and the night settles itself.</p>
         </div>
-      </div>
-    </section>
+      </li>
 
-    <!-- THE QUESTION BOX: what drives the swing between serious and stupid -->
-    <section class="shell why reveal" aria-labelledby="qb-h">
-      <p class="kicker">The Question Box</p>
-      <h2 id="qb-h">Serious, then <em>stupid</em>, then serious again.</h2>
-      <div class="qb">
-        <div class="qb-left">
-        <figure class="qb-card" aria-live="polite">
-          <p class="qb-cue">Question from the box</p>
-          <p class="qb-q">What is one job everyone thinks is respectable that you think is mostly a scam?</p>
-          <p class="qb-meta"><span class="qb-reader">Jo</span> is reading <span class="qb-tag">serious</span></p>
-        </figure>
-          <button class="cta qb-next" type="button">Pull the next question <span class="arrow">→</span></button>
+      <li class="ch" id="ch-4" data-go="talk">
+        <div class="ch-k"><b>04</b> Table talk</div>
+        <h2><button class="ch-btn" type="button">A question for the table.</button></h2>
+        <div class="ch-body">
+          <p>One phone goes face up in the middle. The rest stay face down. It deals a question from the box, or one someone in the room wrote.</p>
+          <p>Anyone can deal the next one. No timer, no turns, nothing sent.</p>
         </div>
-        <div class="qb-side">
-          <svg class="dg qb-wave" viewBox="0 0 600 240" role="img" aria-label="The talk across one night. Each question moves it. A serious question takes it up. A stupid question takes it down. Then the next question takes it up again.">
-            <text x="30" y="30" class="qb-axis">Serious</text>
-            <text x="30" y="226" class="qb-axis">Stupid</text>
-            <line x1="30" y1="120" x2="570" y2="120" stroke="#3D3D40" stroke-dasharray="3 6"/>
-            <path d="M30 120 S 45 62, 80 62 S 135 178, 170 178 S 225 62, 260 62 S 315 178, 350 178 S 405 62, 440 62 S 495 178, 530 178 S 560 120, 570 120" fill="none" stroke="#B08D57" stroke-width="3"/>
-            <circle class="qb-dot" data-i="0" cx="80" cy="62" r="8"/><circle class="qb-dot" data-i="1" cx="170" cy="178" r="8"/><circle class="qb-dot" data-i="2" cx="260" cy="62" r="8"/><circle class="qb-dot" data-i="3" cx="350" cy="178" r="8"/><circle class="qb-dot" data-i="4" cx="440" cy="62" r="8"/><circle class="qb-dot" data-i="5" cx="530" cy="178" r="8"/>
-          </svg>
+      </li>
+
+      <li class="ch" id="ch-5" data-go="recap">
+        <div class="ch-k"><b>05</b> After</div>
+        <h2><button class="ch-btn" type="button">The night settles itself.</button></h2>
+        <div class="ch-body">
+          <p>What you brought back, minus what you took out, is your night. The table sees how it went, and one person is Tonight's Star.</p>
+          <p>Then one question keeps the club going: same time next week?</p>
         </div>
+      </li>
+
+      <li class="ch" id="ch-6" data-go="ledger">
+        <div class="ch-k"><b>06</b> The ledger</div>
+        <h2><button class="ch-btn" type="button">The season has a memory.</button></h2>
+        <div class="ch-body">
+          <p>Every night adds to the season score by name. Under it, one row per person with a dot for every night you were both there.</p>
+          <p class="small">Your own numbers are private, behind one row.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="ch-close">
+      <h2>Pull up a seat.<br>The night keeps itself.</h2>
+      <div class="cta">
+        <a class="badge" href="https://apps.apple.com/app/gamesroom/id6801997519" aria-label="Download Games Room on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store" width="156" height="52"></a>
+        <a class="quiet-link" href="/how-it-works">See the whole night in detail</a>
       </div>
-      <div class="ste-copy">
-        <p>Every 20 minutes, the app gives one person a question to read out. The next question goes to the next person.</p>
-        <p>The deck mixes serious questions with stupid ones on purpose. So the talk goes deep, then silly, then deep again. You learn more about the people at the table each night.</p>
-        <p>The games set the volume. Poker runs quiet. Monopoly Deal runs loud. The questions set the topic. The host can turn the box off, edit the questions or add the room's own.</p>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="phone-box">
+      <div class="phone" id="phone">
+        <div class="island"></div>
+
+        <!-- 1 ─ INVITED -->
+        <section class="scr" data-s="invite" aria-label="Invite screen">
+          <div class="status"><span>9:41</span><svg viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+          <div class="welcome">
+            <div class="pmark"><i></i></div>
+            <h2>Alex saved you a seat at Carwoola Crew</h2>
+            <p>Friday Night Hold'em<br>Fri 25 Dec · 7:30pm · The dining room</p>
+            <button class="pbtn" type="button" data-goto="night" style="margin-top:30px">Open the room</button>
+            <p class="fine">Your code is already filled in. One tap and you're at the table.</p>
+          </div>
+        </section>
+
+        <!-- 2 ─ THE NIGHT -->
+        <section class="scr" data-s="night" aria-label="The night screen">
+          <div class="status"><span>9:41</span><svg viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+          <div class="pnav">
+            <button class="back" type="button" data-goto="invite"><svg viewBox="0 0 11 19" aria-hidden="true"><path d="M9 1.5 2 9.5l7 8"/></svg>Rooms</button>
+            <button class="gear" type="button" aria-label="Room settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.4l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg></button>
+          </div>
+          <div class="pscroll">
+            <div class="night">
+              <h2>Friday Night Hold'em</h2>
+              <p class="when"><b>In 4 days</b> · Fri 25 Dec, 7:30pm</p>
+              <p class="venue">The dining room</p>
+              <p class="games">Casino</p>
+              <p class="note">Bring your own chips. Snacks on me.</p>
+
+              <div class="table" id="table-night"><div class="top"></div></div>
+
+              <div class="actions">
+                <button class="pbtn" id="claimBtn" type="button">I'm in</button>
+                <button class="pquiet" id="quietBtn" type="button">Can't make it</button>
+              </div>
+
+              <p class="pnote" id="newcomerNote"><b>Sam's first night.</b> Give them a job: the bank, dealing, or the first question.</p>
+
+              <ul class="rows">
+                <li><button class="prow" type="button" data-goto="ledger"><span class="lead">Season</span><span class="val">Host 1,820 · Alex 980 · <span class="you">Sam 740</span></span><svg class="chev" viewBox="0 0 7 13" aria-hidden="true"><path d="M1 1l5 5.5L1 12"/></svg></button></li>
+                <li><button class="prow" type="button" id="inviteRow"><span class="lead">Invite</span><span class="val">There's a seat going. <span class="you">Ask a friend</span></span><svg class="chev" viewBox="0 0 7 13" aria-hidden="true"><path d="M1 1l5 5.5L1 12"/></svg></button></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 ─ TONIGHT -->
+        <section class="scr" data-s="live" aria-label="Tonight screen">
+          <div class="status"><span>9:41</span><svg viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+          <div class="pnav">
+            <button class="back" type="button" data-goto="night"><svg viewBox="0 0 11 19" aria-hidden="true"><path d="M9 1.5 2 9.5l7 8"/></svg>Rooms</button>
+            <button class="gear" type="button" aria-label="Room settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.4l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1z"/></svg></button>
+          </div>
+          <div class="pscroll">
+            <div class="live">
+              <span class="eyebrow"><i></i>Tonight</span>
+              <h2>Friday Night Hold'em</h2>
+              <p class="where">The dining room · 3 at the table</p>
+
+              <div id="liveBefore">
+                <div class="actions"><button class="pbtn" type="button" id="takeBtn">Take chips</button></div>
+              </div>
+
+              <div id="liveAfter" hidden>
+                <div class="hand"><span class="n" id="handN">100</span><span class="u">in your hand</span></div>
+                <button class="talk" type="button" id="talkCard">
+                  <span class="k">Table talk</span>
+                  <span class="q">What's something you changed your mind about this year?</span>
+                  <span class="who">Tap to deal a question for the table</span>
+                </button>
+                <ul class="rows">
+                  <li><button class="prow" type="button" data-goto="recap"><span class="lead">Cash out</span><span class="val">Point the camera at your stack</span><svg class="chev" viewBox="0 0 7 13" aria-hidden="true"><path d="M1 1l5 5.5L1 12"/></svg></button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 ─ TABLE TALK -->
+        <section class="scr" data-s="talk" aria-label="Table talk card">
+          <div class="status"><span>9:41</span><svg viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+          <div class="card-table" id="cardTable">
+            <div class="card-top"><span class="card-mark">Games Room</span><span class="card-from" id="cardFrom">from the box</span></div>
+            <div class="card-q"><div><span id="cardQ">Which decade would you live in if you had to, and what would you miss most about now?</span><p class="card-who" id="cardWho">Sam answers first.</p></div></div>
+            <div class="card-foot"><span>Phones face down</span><span>This one's the table's</span></div>
+          </div>
+          <div class="card-next">
+            <button class="pbtn" type="button" id="dealBtn">Deal the next</button>
+            <button class="pquiet" type="button" data-goto="recap">Done</button>
+          </div>
+        </section>
+
+        <!-- 5 ─ AFTER -->
+        <section class="scr" data-s="recap" aria-label="After the night">
+          <div class="status"><span>9:41</span><svg viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+          <div class="pnav">
+            <button class="back" type="button" data-goto="night"><svg viewBox="0 0 11 19" aria-hidden="true"><path d="M9 1.5 2 9.5l7 8"/></svg>Rooms</button>
+          </div>
+          <div class="pscroll recap">
+            <h2>Felix held the table</h2>
+            <p class="when"><b>Mon, 21 Dec</b> · 3 at the table · Hosted by you</p>
+
+            <div class="star">
+              <div class="k">Tonight's Star <button class="quiet-link" type="button" id="makeCall" style="font-size:13px;padding:0;color:var(--t55)">Make a call</button></div>
+              <p class="who" id="starWho"><i>★</i>Alex</p>
+              <p class="say" id="starSay">"Read the whole table all night."</p>
+            </div>
+
+            <p class="stand-h">How the night went</p>
+            <div class="stand"><span class="pos">1</span><span class="nm">Host</span><span class="dl">+60</span><span class="sc">1,820</span></div>
+            <div class="stand"><span class="pos">2</span><span class="nm">Alex</span><span class="dl">+40</span><span class="sc">980</span></div>
+            <div class="stand"><span class="pos">3</span><span class="nm">Sam</span><span class="dl loss">−30</span><span class="sc">740</span></div>
+
+            <div class="actions">
+              <button class="pbtn" type="button" id="nextWeek">Same time next Monday?</button>
+              <button class="pquiet" type="button" id="otherTime">Pick another time</button>
+            </div>
+            <ul class="rows">
+              <li><button class="prow" type="button" data-goto="ledger"><span class="lead">Season</span><span class="val">Host 1,820</span><svg class="chev" viewBox="0 0 7 13" aria-hidden="true"><path d="M1 1l5 5.5L1 12"/></svg></button></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 6 ─ THE LEDGER -->
+        <section class="scr" data-s="ledger" aria-label="The ledger">
+          <div class="status"><span>9:41</span><svg viewBox="0 0 68 12" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="30" y="1" width="32" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="32" y="3" width="24" height="6" rx="1.5"/><rect x="64" y="4" width="2" height="4" rx="1" fill-opacity=".4"/></svg></div>
+          <div class="lg-top"><span class="t">The ledger</span><button class="done" type="button" data-goto="recap">Done</button></div>
+          <div class="pscroll">
+            <p class="lg-season">Season 3</p>
+            <div class="stand"><span class="pos">1</span><span class="nm">Host</span><span class="sc">1,820</span></div>
+            <div class="stand"><span class="pos">2</span><span class="nm">Alex</span><span class="sc">980</span></div>
+            <div class="stand"><span class="pos">3</span><span class="nm">Sam</span><span class="sc">740</span></div>
+            <div class="stand"><span class="pos">4</span><span class="nm">Jordan</span><span class="sc">610</span></div>
+            <div class="stand"><span class="pos">5</span><span class="nm">Mike</span><span class="sc">180</span></div>
+
+            <div class="sat">
+              <p class="sat-k">Who you've sat with</p>
+              <div class="sat-h"><span></span><span>N1</span><span>N2</span><span>N3</span><span>N4</span><span>N5</span><span>N6</span><span class="pts">Points</span></div>
+              <div class="sat-row">
+                <span class="nm">Alex</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+                <span class="vs"><b>980</b><small>220 behind</small></span>
+              </div>
+              <div class="sat-row">
+                <span class="nm">Sam</span><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i>
+                <span class="vs"><b>740</b><small>460 behind</small></span>
+              </div>
+            </div>
+            <ul class="rows">
+              <li><button class="prow" type="button"><span class="lead">Stats</span><span class="val">Your numbers, night by night</span><svg class="chev" viewBox="0 0 7 13" aria-hidden="true"><path d="M1 1l5 5.5L1 12"/></svg></button></li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- take chips sheet -->
+        <div class="veil" id="veil"></div>
+        <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Take chips">
+          <button class="cancel" type="button" id="chipCancel">Cancel</button>
+          <div class="chips-head">
+            <button class="stepbtn" type="button" id="chipMinus" aria-label="50 less" style="position:absolute;left:16px;top:88px">−</button>
+            <div class="k">Take chips</div>
+            <div class="big" id="chipAmt">100</div>
+            <div class="u">points in your hand</div>
+            <button class="stepbtn" type="button" id="chipPlus" aria-label="50 more" style="position:absolute;right:16px;top:88px">+</button>
+          </div>
+          <div class="ladder">
+            <button class="chipx" type="button" data-amt="50"><b>50</b><i>pts</i></button>
+            <button class="chipx sel" type="button" data-amt="100"><b>100</b><i>pts</i></button>
+            <button class="chipx" type="button" data-amt="200"><b>200</b><i>pts</i></button>
+            <button class="chipx" type="button" data-amt="1200"><b>1,200</b><i>all in</i></button>
+          </div>
+          <p class="plainline" id="plainLine"><b>100</b> in your hand. <b>1,100</b> stays in the bank.</p>
+          <div class="sheet-act"><button class="pbtn" type="button" id="takeConfirm">Take 100</button></div>
+          <p class="sheet-fine">Nothing is spent. At the end, the camera counts what you bring back. You keep what you started with, plus what you won.</p>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
       </div>
-      <script type="application/json" id="qb-data">[{"t": "serious", "q": "What is one job everyone thinks is respectable that you think is mostly a scam?", "r": "Jo"}, {"t": "stupid", "q": "Who at this table lasts longest in a zombie apocalypse, and who goes first?", "r": "Sam"}, {"t": "serious", "q": "Is it better to be respected or liked?", "r": "Alex"}, {"t": "stupid", "q": "Which fictional villain was actually right?", "r": "Mia"}, {"t": "serious", "q": "If you could abolish one law tomorrow, which one goes?", "r": "You"}, {"t": "stupid", "q": "What is the dumbest thing you would name a dog?", "r": "Jo"}]</script>
-    </section>
+    </div>
 
-    <!-- HOW A NIGHT WORKS: layer 1 strip, layer 2 panels -->
-    <section class="shell night why reveal" aria-labelledby="night-h">
-      <p class="kicker">How a night works</p>
-      <h2 id="night-h">Five steps. Tap one to <em>see</em> it.</h2>
+    <div class="pills" role="tablist" aria-label="Steps of the night">
+      <button type="button" role="tab" data-go="invite"><b>1</b>Invited</button>
+      <button type="button" role="tab" data-go="night"><b>2</b>The night</button>
+      <button type="button" role="tab" data-go="live"><b>3</b>Tonight</button>
+      <button type="button" role="tab" data-go="talk"><b>4</b>Table talk</button>
+      <button type="button" role="tab" data-go="recap"><b>5</b>After</button>
+      <button type="button" role="tab" data-go="ledger"><b>6</b>The ledger</button>
+    </div>
+  </div>
+</section>
 
-      <div class="night-strip">
-        <!-- 1. Join a room -->
-        <details id="step-join">
-          <summary>
-            <span class="step-icon" aria-hidden="true">
-              <svg class="dg" viewBox="0 0 44 44"><rect x="4" y="12" width="36" height="20" rx="5" fill="none" stroke="#B08D57" stroke-width="2"/><g fill="#F4EFE6"><rect x="9" y="19" width="5" height="6" rx="1"/><rect x="16" y="19" width="5" height="6" rx="1"/><rect x="23" y="19" width="5" height="6" rx="1"/><rect x="30" y="19" width="5" height="6" rx="1"/></g></svg>
-            </span>
-            <span class="step-head">
-              <span class="step-num">Step 1</span>
-              <span class="step-title">Join a room</span>
-              <span class="step-line">A friend gives you a code. You type it once.</span>
-            </span>
-            <span class="step-toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="step-panel">
-            <ol class="frames" style="--cols:3">
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="A phone shows a six-character code.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <rect x="58" y="14" width="44" height="72" rx="7" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <rect x="63" y="40" width="34" height="18" rx="3" fill="#B08D57" fill-opacity=".18" stroke="#B08D57"/>
-                  <text x="80" y="53" class="t" font-size="10" font-weight="600" text-anchor="middle" letter-spacing="1">K7MPQ2</text>
-                </svg>
-                <p>The host makes a code. Each code has six characters.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="An arrow takes the code from one phone to a second phone.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <rect x="18" y="22" width="32" height="56" rx="6" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <rect x="110" y="22" width="32" height="56" rx="6" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <path d="M56 50 H 102" stroke="#B08D57" stroke-width="2"/><path d="M96 44 L 104 50 L 96 56" fill="none" stroke="#B08D57" stroke-width="2"/>
-                  <text x="79" y="42" class="t-acc" font-size="9" text-anchor="middle">K7MPQ2</text>
-                </svg>
-                <p>The host sends one code to one friend.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="The friend is now in the room. The used code has a line through it.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <circle cx="80" cy="44" r="26" fill="#B08D57" fill-opacity=".1" stroke="#B08D57" stroke-opacity=".6"/>
-                  <g fill="#F4EFE6"><circle cx="66" cy="40" r="5"/><circle cx="80" cy="34" r="5"/><circle cx="94" cy="40" r="5"/></g>
-                  <circle cx="80" cy="54" r="5" fill="#B08D57"/>
-                  <text x="80" y="88" class="t-dim" font-size="9" text-anchor="middle">K7MPQ2</text>
-                  <line x1="58" y1="85" x2="102" y2="85" stroke="#B08D57" stroke-width="1.5"/>
-                </svg>
-                <p>The friend types the code and joins. After that, the code does not work.</p>
-              </li>
-            </ol>
-            <p class="step-more">Members can make codes too. The host sets how many each member can hold.</p>
-          </div>
-        </details>
+<!-- ══ Screens from the app ═════════════════════════════════════════ -->
+<section class="band" id="app">
+  <p class="kicker">The app</p>
+  <h2>The night lives in one place.</h2>
+  <p class="sub">Screens from the current build. Every room, every night, every score is on the phone in your pocket.</p>
+  <div class="shots">
+    <figure class="shot"><img src="/screens/rooms.webp" alt="The Rooms list: Carwoola Crew with Fri 7:30pm and 3 of 6 in, then three more rooms." width="786" height="1712" loading="lazy"><figcaption><b>Rooms</b>Every room you belong to, with the next night on it.</figcaption></figure>
+    <figure class="shot"><img src="/screens/join.webp" alt="Join a room: six code boxes and a keyboard." width="786" height="1712" loading="lazy"><figcaption><b>Join a room</b>A six-character code from a friend gets you in. Once.</figcaption></figure>
+    <figure class="shot"><img src="/screens/night.webp" alt="The night page: Friday Night Hold'em, the table with Host, Alex, Sam, two open seats and your seat, and the I'm in button." width="786" height="1712" loading="lazy"><figcaption><b>The night</b>The table, who is coming, and one button.</figcaption></figure>
+    <figure class="shot"><img src="/screens/chips.webp" alt="Take chips: 100 points in your hand, chips for 50, 100, 200 and 1,200 all in, and the line 100 in your hand. 1,100 stays in the bank." width="786" height="1712" loading="lazy"><figcaption><b>Take chips</b>Pick an amount. The sentence does the math.</figcaption></figure>
+    <figure class="shot"><img src="/screens/talk.webp" alt="The table card: a question in large serif type on a brass-edged card, the Games Room mark top left, from the box top right, and Deal the next." width="786" height="1712" loading="lazy"><figcaption><b>Table talk</b>A question from the box, dealt to the table.</figcaption></figure>
+    <figure class="shot"><img src="/screens/after.webp" alt="After the night: Felix held the table, Tonight's Star Alex, how the night went, and Same time next Monday?." width="786" height="1712" loading="lazy"><figcaption><b>After the night</b>Tonight's Star, how the night went, and the next date.</figcaption></figure>
+    <figure class="shot"><img src="/screens/ledger.webp" alt="The ledger: season points by name, then who you've sat with, one dot per night." width="786" height="1712" loading="lazy"><figcaption><b>The ledger</b>Season points, and one dot for every night you were both there.</figcaption></figure>
+    <figure class="shot"><img src="/screens/settings.webp" alt="Room settings: what you get told, then the room: the night, seats and people, chips and points, table talk." width="786" height="1712" loading="lazy"><figcaption><b>Room settings</b>What you get told, the room, and you.</figcaption></figure>
+  </div>
+</section>
 
-        <!-- 2. The night is set -->
-        <details id="step-night">
-          <summary>
-            <span class="step-icon" aria-hidden="true">
-              <svg class="dg" viewBox="0 0 44 44"><rect x="7" y="10" width="30" height="27" rx="4" fill="none" stroke="#B08D57" stroke-width="2"/><line x1="7" y1="18" x2="37" y2="18" stroke="#B08D57" stroke-width="2"/><line x1="14" y1="6" x2="14" y2="13" stroke="#F4EFE6" stroke-width="2"/><line x1="30" y1="6" x2="30" y2="13" stroke="#F4EFE6" stroke-width="2"/><circle cx="22" cy="27" r="4" fill="#F4EFE6"/></svg>
-            </span>
-            <span class="step-head">
-              <span class="step-num">Step 2</span>
-              <span class="step-title">The night is set</span>
-              <span class="step-line">The host picks a date and the games. The room gets the news.</span>
-            </span>
-            <span class="step-toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="step-panel">
-            <ol class="frames" style="--cols:3">
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="The host phone shows a date and three game choices.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <rect x="58" y="10" width="44" height="80" rx="7" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <text x="80" y="28" class="t" font-size="8" font-weight="600" text-anchor="middle">FRI 7 PM</text>
-                  <rect x="64" y="36" width="32" height="9" rx="4.5" fill="#B08D57"/>
-                  <rect x="64" y="49" width="32" height="9" rx="4.5" fill="none" stroke="#3D3D40"/>
-                  <rect x="64" y="62" width="32" height="9" rx="4.5" fill="#B08D57"/>
-                </svg>
-                <p>The host picks a date, a time and the games.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="Lines go out from the room to five member phones at the same time.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <circle cx="80" cy="50" r="12" fill="#B08D57" fill-opacity=".25" stroke="#B08D57" stroke-width="1.5"/>
-                  <g stroke="#B08D57" stroke-opacity=".6" stroke-width="1.2">
-                    <line x1="80" y1="38" x2="80" y2="18"/><line x1="91" y1="45" x2="124" y2="30"/><line x1="91" y1="56" x2="124" y2="72"/><line x1="69" y1="56" x2="36" y2="72"/><line x1="69" y1="45" x2="36" y2="30"/>
-                  </g>
-                  <g fill="none" stroke="#F4EFE6" stroke-opacity=".8" stroke-width="1.3">
-                    <rect x="74" y="4" width="12" height="16" rx="2"/><rect x="124" y="20" width="12" height="16" rx="2"/><rect x="124" y="66" width="12" height="16" rx="2"/><rect x="24" y="66" width="12" height="16" rx="2"/><rect x="24" y="20" width="12" height="16" rx="2"/>
-                  </g>
-                </svg>
-                <p>The new night shows in the room for each member at the same time.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="A timeline has three gold dots: one week before, three to four days before, and the morning of the night.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <line x1="14" y1="50" x2="146" y2="50" stroke="#3D3D40" stroke-width="1.5"/>
-                  <g fill="#B08D57"><circle cx="24" cy="50" r="5"/><circle cx="82" cy="50" r="5"/><circle cx="128" cy="50" r="5"/></g>
-                  <rect x="140" y="43" width="12" height="14" rx="2" fill="#F4EFE6"/>
-                  <g class="t-dim" font-size="8" text-anchor="middle">
-                    <text x="24" y="72">1 week</text><text x="82" y="72">3 to 4 days</text><text x="128" y="34">morning</text>
-                  </g>
-                </svg>
-                <p>Reminders come one week before, three to four days before, and on the morning of the night.</p>
-              </li>
-            </ol>
-            <p class="step-more">Reminders are off until you turn them on for a room. If you tap <span class="ui">Can't make it</span>, the reminders stop.</p>
-          </div>
-        </details>
-
-        <!-- 3. Claim a seat -->
-        <details id="step-seat">
-          <summary>
-            <span class="step-icon" aria-hidden="true">
-              <svg class="dg" viewBox="0 0 44 44"><path d="M13 8 V 24 H 31 V 38 M13 24 V 38 M13 24 H 31" fill="none" stroke="#B08D57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="13" y="8" width="18" height="10" rx="2" fill="#F4EFE6"/></svg>
-            </span>
-            <span class="step-head">
-              <span class="step-num">Step 3</span>
-              <span class="step-title">Claim a seat</span>
-              <span class="step-line">One tap puts your name on a chair.</span>
-            </span>
-            <span class="step-toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="step-panel">
-            <ol class="frames" style="--cols:3">
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="A phone shows a gold Claim seat button.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <rect x="52" y="10" width="56" height="80" rx="7" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <rect x="58" y="54" width="44" height="14" rx="4" fill="#B08D57"/>
-                  <text x="80" y="64" fill="#0A0A0B" font-size="7.5" font-weight="700" text-anchor="middle">Claim seat</text>
-                  <rect x="58" y="24" width="30" height="5" rx="2" fill="#F4EFE6" fill-opacity=".6"/>
-                  <rect x="58" y="34" width="20" height="4" rx="2" fill="#F4EFE6" fill-opacity=".3"/>
-                </svg>
-                <p>Tap <span class="ui">Claim seat</span>. That is all.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="A grid of six chairs. Four chairs are gold and have a name. Two chairs are empty.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <g font-size="8" font-weight="600" text-anchor="middle">
-                    <rect x="22" y="18" width="34" height="26" rx="5" fill="#B08D57"/><text x="39" y="35" fill="#0A0A0B">SAM</text>
-                    <rect x="63" y="18" width="34" height="26" rx="5" fill="#B08D57"/><text x="80" y="35" fill="#0A0A0B">JO</text>
-                    <rect x="104" y="18" width="34" height="26" rx="5" fill="#B08D57"/><text x="121" y="35" fill="#0A0A0B">ALEX</text>
-                    <rect x="22" y="54" width="34" height="26" rx="5" fill="#B08D57" stroke="#F4EFE6" stroke-width="2"/><text x="39" y="71" fill="#0A0A0B">YOU</text>
-                    <rect x="63" y="54" width="34" height="26" rx="5" fill="none" stroke="#3D3D40" stroke-dasharray="3 3"/>
-                    <rect x="104" y="54" width="34" height="26" rx="5" fill="none" stroke="#3D3D40" stroke-dasharray="3 3"/>
-                  </g>
-                </svg>
-                <p>Your name goes on a chair. Everyone can see who is coming.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="Chips go from a balance into a box when you claim. They come back when you arrive.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <rect x="62" y="34" width="36" height="30" rx="4" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <g fill="#B08D57"><circle cx="74" cy="52" r="5"/><circle cx="86" cy="52" r="5"/></g>
-                  <path d="M20 40 Q 40 22 58 38" fill="none" stroke="#B08D57" stroke-width="1.5"/><path d="M52 36 L 59 39 L 54 44" fill="none" stroke="#B08D57" stroke-width="1.5"/>
-                  <path d="M102 60 Q 122 78 140 62" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/><path d="M134 60 L 141 62 L 137 68" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <g class="t-dim" font-size="8" text-anchor="middle"><text x="26" y="58">claim</text><text x="134" y="88">arrive</text></g>
-                </svg>
-                <p>The room can hold a seat deposit. Tap <span class="ui">I'm here</span> at the night and you get it back.</p>
-              </li>
-            </ol>
-            <p class="step-more">Plans change. Release your seat and it opens for another person.</p>
-          </div>
-        </details>
-
-        <!-- 4. Play and score -->
-        <details id="step-score">
-          <summary>
-            <span class="step-icon" aria-hidden="true">
-              <svg class="dg" viewBox="0 0 44 44"><g fill="#B08D57" stroke="#131315" stroke-width="1.5"><ellipse cx="22" cy="32" rx="12" ry="5"/><ellipse cx="22" cy="26" rx="12" ry="5"/><ellipse cx="22" cy="20" rx="12" ry="5"/></g><ellipse cx="22" cy="14" rx="12" ry="5" fill="#F4EFE6" stroke="#131315" stroke-width="1.5"/></svg>
-            </span>
-            <span class="step-head">
-              <span class="step-num">Step 4</span>
-              <span class="step-title">Play and score</span>
-              <span class="step-line">You play with real chips. The app counts them at the end.</span>
-            </span>
-            <span class="step-toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="step-panel">
-            <ol class="frames" style="--cols:4">
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="A phone shows 200 points. An arrow takes 100 points out.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <rect x="40" y="12" width="44" height="76" rx="7" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <text x="62" y="46" class="t" font-size="13" font-weight="600" text-anchor="middle">200</text>
-                  <text x="62" y="60" class="t-dim" font-size="8" text-anchor="middle">points</text>
-                  <path d="M88 50 H 120" stroke="#B08D57" stroke-width="2"/><path d="M114 44 L 122 50 L 114 56" fill="none" stroke="#B08D57" stroke-width="2"/>
-                  <text x="128" y="46" class="t-acc" font-size="11" font-weight="600">100</text>
-                </svg>
-                <p>Take points from your balance in the app.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="The host hands a stack of real chips across to a player.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <circle cx="30" cy="40" r="10" fill="#F4EFE6"/><circle cx="130" cy="40" r="10" fill="#F4EFE6"/>
-                  <text x="30" y="68" class="t-dim" font-size="8" text-anchor="middle">host</text><text x="130" y="68" class="t-dim" font-size="8" text-anchor="middle">you</text>
-                  <g fill="#B08D57" stroke="#0A0A0B" stroke-width="1.2"><ellipse cx="80" cy="60" rx="14" ry="5"/><ellipse cx="80" cy="54" rx="14" ry="5"/><ellipse cx="80" cy="48" rx="14" ry="5"/><ellipse cx="80" cy="42" rx="14" ry="5"/></g>
-                  <path d="M48 30 Q 80 14 112 30" fill="none" stroke="#B08D57" stroke-opacity=".6" stroke-dasharray="3 3"/>
-                </svg>
-                <p>The host gives you real chips for those points.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="Four people play at a table. Their phones are face down.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <ellipse cx="80" cy="50" rx="46" ry="28" fill="#B08D57" fill-opacity=".1" stroke="#B08D57" stroke-opacity=".6"/>
-                  <g fill="#F4EFE6"><circle cx="80" cy="12" r="7"/><circle cx="80" cy="88" r="7"/><circle cx="20" cy="50" r="7"/><circle cx="140" cy="50" r="7"/></g>
-                  <g fill="#3D3D40"><rect x="72" y="26" width="16" height="9" rx="2"/><rect x="72" y="65" width="16" height="9" rx="2"/><rect x="38" y="45" width="9" height="16" rx="2"/><rect x="113" y="45" width="9" height="16" rx="2"/></g>
-                  <g fill="#B08D57"><circle cx="70" cy="50" r="4"/><circle cx="80" cy="50" r="4"/><circle cx="90" cy="50" r="4"/></g>
-                </svg>
-                <p>You play. The phones stay face down.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="A phone camera looks at a stack of chips. The ledger shows plus 60.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <g fill="#B08D57" stroke="#0A0A0B" stroke-width="1.2"><ellipse cx="44" cy="74" rx="16" ry="5"/><ellipse cx="44" cy="68" rx="16" ry="5"/><ellipse cx="44" cy="62" rx="16" ry="5"/></g>
-                  <rect x="86" y="12" width="40" height="70" rx="7" fill="none" stroke="#F4EFE6" stroke-opacity=".7" stroke-width="1.5"/>
-                  <path d="M84 40 L 62 58" stroke="#F4EFE6" stroke-opacity=".4" stroke-dasharray="2 3"/>
-                  <text x="106" y="50" class="t-acc" font-size="13" font-weight="600" text-anchor="middle">+60</text>
-                </svg>
-                <p>At the end, scan your stack. The ledger records what you won or lost.</p>
-              </li>
-            </ol>
-            <p class="step-more">Some games have one winner, like Monopoly Deal. In those games, the host taps the winner of each round.</p>
-          </div>
-        </details>
-
-        <!-- 5. The season -->
-        <details id="step-season">
-          <summary>
-            <span class="step-icon" aria-hidden="true">
-              <svg class="dg" viewBox="0 0 44 44"><path d="M13 8 H 31 V 18 A 9 9 0 0 1 13 18 Z" fill="#B08D57"/><path d="M13 11 H 7 A 6 6 0 0 0 13 21 M31 11 H 37 A 6 6 0 0 1 31 21" fill="none" stroke="#B08D57" stroke-width="2"/><rect x="20" y="27" width="4" height="6" fill="#F4EFE6"/><rect x="14" y="33" width="16" height="4" rx="1" fill="#F4EFE6"/></svg>
-            </span>
-            <span class="step-head">
-              <span class="step-num">Step 5</span>
-              <span class="step-title">The season</span>
-              <span class="step-line">Scores carry from night to night. Then the awards go out.</span>
-            </span>
-            <span class="step-toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="step-panel">
-            <ol class="frames" style="--cols:3">
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="Four score bars grow taller across the weeks.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <line x1="20" y1="82" x2="140" y2="82" stroke="#3D3D40"/>
-                  <g fill="#B08D57"><rect x="30" y="66" width="16" height="16" rx="2" fill-opacity=".4"/><rect x="58" y="54" width="16" height="28" rx="2" fill-opacity=".6"/><rect x="86" y="40" width="16" height="42" rx="2" fill-opacity=".8"/><rect x="114" y="22" width="16" height="60" rx="2"/></g>
-                </svg>
-                <p>Scores carry from night to night.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="Three award cards stand in a row. The middle card has a trophy.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <g fill="#131315" stroke="#3D3D40"><rect x="20" y="26" width="34" height="48" rx="5"/><rect x="106" y="26" width="34" height="48" rx="5"/></g>
-                  <rect x="60" y="18" width="40" height="60" rx="5" fill="#B08D57" fill-opacity=".2" stroke="#B08D57"/>
-                  <path d="M72 34 H 88 V 42 A 8 8 0 0 1 72 42 Z" fill="#B08D57"/><rect x="77" y="50" width="6" height="8" fill="#B08D57"/>
-                  <text x="80" y="71" class="t" font-size="8" text-anchor="middle">Whale</text>
-                </svg>
-                <p>The host ends the season. The app gives the awards.</p>
-              </li>
-              <li class="frame">
-                <svg class="dg" viewBox="0 0 160 100" role="img" aria-label="All score bars go back to one start line.">
-                  <rect width="160" height="100" rx="10" fill="#0A0A0B"/>
-                  <line x1="20" y1="82" x2="140" y2="82" stroke="#3D3D40"/>
-                  <line x1="20" y1="62" x2="140" y2="62" stroke="#B08D57" stroke-dasharray="3 3"/>
-                  <g fill="#B08D57" fill-opacity=".6"><rect x="30" y="62" width="16" height="20" rx="2"/><rect x="58" y="62" width="16" height="20" rx="2"/><rect x="86" y="62" width="16" height="20" rx="2"/><rect x="114" y="62" width="16" height="20" rx="2"/></g>
-                  <text x="80" y="40" class="t-dim" font-size="8" text-anchor="middle">new season</text>
-                </svg>
-                <p>Each balance goes back to the start. A new season begins.</p>
-              </li>
-            </ol>
-          </div>
-        </details>
-      </div>
-
-      <p class="walkthrough-link"><a href="/how-it-works">See the full walkthrough →</a></p>
-    </section>
-
-    <!-- SEASON COMPOUNDS -->
-    <section class="shell why reveal" aria-labelledby="season-h">
-      <p class="kicker">What a season looks like</p>
-      <h2 id="season-h">The night <em>compounds</em>.</h2>
-      <ol class="season-viz">
-        <li>
-          <svg class="dg" viewBox="0 0 160 120" role="img" aria-label="Week 1. A table with six chairs. Three people sit.">
-            <rect width="160" height="120" rx="10" fill="#131315"/>
-            <circle cx="80" cy="60" r="28" fill="none" stroke="#B08D57" stroke-opacity=".5"/>
-            <g fill="none" stroke="#3D3D40" stroke-dasharray="2 3"><circle cx="80" cy="18" r="8"/><circle cx="116" cy="39" r="8"/><circle cx="116" cy="81" r="8"/><circle cx="80" cy="102" r="8"/><circle cx="44" cy="81" r="8"/><circle cx="44" cy="39" r="8"/></g>
-            <g fill="#F4EFE6"><circle cx="80" cy="18" r="8"/><circle cx="116" cy="81" r="8"/><circle cx="44" cy="81" r="8"/></g>
-          </svg>
-          <span class="week">Week 1</span>
-          <p>Three people claim a seat. The first night happens.</p>
-        </li>
-        <li>
-          <svg class="dg" viewBox="0 0 160 120" role="img" aria-label="Week 4. Five people sit. Chips are on the table.">
-            <rect width="160" height="120" rx="10" fill="#131315"/>
-            <circle cx="80" cy="60" r="28" fill="#B08D57" fill-opacity=".06" stroke="#B08D57" stroke-opacity=".6"/>
-            <circle cx="44" cy="39" r="8" fill="none" stroke="#3D3D40" stroke-dasharray="2 3"/>
-            <g fill="#F4EFE6"><circle cx="80" cy="18" r="8"/><circle cx="116" cy="39" r="8"/><circle cx="116" cy="81" r="8"/><circle cx="80" cy="102" r="8"/><circle cx="44" cy="81" r="8"/></g>
-            <g fill="#B08D57"><circle cx="72" cy="62" r="5"/><circle cx="84" cy="56" r="5"/></g>
-          </svg>
-          <span class="week">Week 4</span>
-          <p>Five seats are full. Somebody brings chips.</p>
-        </li>
-        <li>
-          <svg class="dg" viewBox="0 0 160 120" role="img" aria-label="Week 8. Six people sit. A trophy is on the table.">
-            <rect width="160" height="120" rx="10" fill="#131315"/>
-            <circle cx="80" cy="60" r="28" fill="#B08D57" fill-opacity=".1" stroke="#B08D57" stroke-opacity=".7"/>
-            <g fill="#F4EFE6"><circle cx="80" cy="18" r="8"/><circle cx="116" cy="39" r="8"/><circle cx="116" cy="81" r="8"/><circle cx="80" cy="102" r="8"/><circle cx="44" cy="81" r="8"/><circle cx="44" cy="39" r="8"/></g>
-            <path d="M72 50 H 88 V 58 A 8 8 0 0 1 72 58 Z" fill="#B08D57"/><rect x="77" y="66" width="6" height="6" fill="#B08D57"/>
-          </svg>
-          <span class="week">Week 8</span>
-          <p>The season ends. The awards go out, and the table laughs.</p>
-        </li>
-        <li>
-          <svg class="dg" viewBox="0 0 160 120" role="img" aria-label="Week 12. Six people sit. One new person sits with them. Dashed lines join the new person to two of the table.">
-            <rect width="160" height="120" rx="10" fill="#131315"/>
-            <circle cx="80" cy="60" r="28" fill="#B08D57" fill-opacity=".14" stroke="#B08D57"/>
-            <g fill="none" stroke="#B08D57" stroke-opacity=".5"><path d="M80 18 Q 98 26 116 39"/><path d="M116 39 Q 126 60 116 81"/><path d="M44 81 Q 34 60 44 39"/><path d="M44 39 Q 62 26 80 18"/></g>
-            <g fill="#F4EFE6"><circle cx="80" cy="18" r="8"/><circle cx="116" cy="39" r="8"/><circle cx="116" cy="81" r="8"/><circle cx="44" cy="81" r="8"/><circle cx="44" cy="39" r="8"/></g>
-            <g fill="none" stroke="#B08D57" stroke-opacity=".7" stroke-dasharray="3 3">
-              <path d="M80 94 Q 100 92 112 84"/>
-              <path d="M80 94 Q 60 92 48 84"/>
-            </g>
-            <circle cx="80" cy="102" r="8" fill="#B08D57"/>
-          </svg>
-          <span class="week">Week 12</span>
-          <p>A friend of a friend sits down. Nobody treats them as new.</p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- THE ANTI-LIST -->
-    <section class="shell why reveal" aria-labelledby="anti-h">
-      <p class="kicker">What we will not build</p>
-      <h2 id="anti-h">Look at the table, not the <em>screen</em>.</h2>
-      <p class="sub-head anti-sub">Real tables. Real friends. No feed.</p>
-      <ul class="anti">
-        <li class="anti-item">
-          <svg class="dg" viewBox="0 0 64 64" role="img" aria-label="A feed of posts with a line through it.">
-            <rect x="18" y="6" width="28" height="52" rx="5" fill="none" stroke="#F4EFE6" stroke-opacity=".6" stroke-width="1.8"/>
-            <g fill="#F4EFE6" fill-opacity=".35"><rect x="22" y="13" width="20" height="8" rx="1.5"/><rect x="22" y="25" width="20" height="8" rx="1.5"/><rect x="22" y="37" width="20" height="8" rx="1.5"/><rect x="22" y="49" width="14" height="6" rx="1.5"/></g>
-            <line x1="10" y1="54" x2="54" y2="10" stroke="#B08D57" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <span>No feed</span>
-        </li>
-        <li class="anti-item">
-          <svg class="dg" viewBox="0 0 64 64" role="img" aria-label="Two message bubbles with a line through them.">
-            <path d="M10 14 H 42 A 4 4 0 0 1 46 18 V 32 A 4 4 0 0 1 42 36 H 22 L 14 42 V 36 H 10 A 4 4 0 0 1 6 32 V 18 A 4 4 0 0 1 10 14 Z" fill="none" stroke="#F4EFE6" stroke-opacity=".6" stroke-width="1.8" transform="translate(2 0)"/>
-            <path d="M22 34 H 54 A 4 4 0 0 1 58 38 V 50 A 4 4 0 0 1 54 54 H 52 V 58 L 44 54 H 22 A 4 4 0 0 1 18 50 V 38 A 4 4 0 0 1 22 34 Z" fill="none" stroke="#F4EFE6" stroke-opacity=".6" stroke-width="1.8"/>
-            <line x1="8" y1="56" x2="56" y2="8" stroke="#B08D57" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <span>No DMs</span>
-        </li>
-        <li class="anti-item">
-          <svg class="dg" viewBox="0 0 64 64" role="img" aria-label="A person with a plus sign and a line through it.">
-            <circle cx="24" cy="22" r="8" fill="none" stroke="#F4EFE6" stroke-opacity=".6" stroke-width="1.8"/>
-            <path d="M10 50 A 14 14 0 0 1 38 50" fill="none" stroke="#F4EFE6" stroke-opacity=".6" stroke-width="1.8"/>
-            <path d="M48 22 V 36 M41 29 H 55" stroke="#F4EFE6" stroke-opacity=".6" stroke-width="1.8"/>
-            <line x1="8" y1="56" x2="56" y2="8" stroke="#B08D57" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <span>No follows</span>
-        </li>
-        <li class="anti-item">
-          <svg class="dg" viewBox="0 0 64 64" role="img" aria-label="A flame with a day count and a line through it.">
-            <path d="M32 8 C 42 20 48 28 48 38 A 16 16 0 0 1 16 38 C 16 30 22 24 25 20 C 27 26 30 28 32 28 C 32 22 30 16 32 8 Z" fill="none" stroke="#F4EFE6" stroke-opacity=".6" stroke-width="1.8"/>
-            <text x="32" y="46" text-anchor="middle" font-size="11" fill="#F4EFE6" fill-opacity=".5" font-family="Helvetica, Arial, sans-serif">7</text>
-            <line x1="8" y1="56" x2="56" y2="8" stroke="#B08D57" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-          <span>No streaks</span>
-        </li>
+<!-- ══ What we leave out / the room ═════════════════════════════════ -->
+<section class="band">
+  <div class="columns">
+    <div>
+      <p class="kicker">What we leave out</p>
+      <h2>Look at the table, not the screen.</h2>
+      <ul class="nos">
+        <li><span>No</span> feed.</li>
+        <li><span>No</span> DMs.</li>
+        <li><span>No</span> follows.</li>
+        <li><span>No</span> streaks.</li>
       </ul>
-      <div class="ste-copy">
-        <p>Some features keep your eyes on the screen. We do not build them. Your eyes belong on the people at the table.</p>
-      </div>
-    </section>
-
-    <div class="shell">
-      <p class="muted trust">No ads. No analytics. No third-party SDKs. Sign in with Apple. We never see your email.</p>
+      <p class="sub">Some features keep your eyes on the screen. We leave them out. Your eyes belong on the people at the table.</p>
     </div>
-  </main>
+    <div>
+      <p class="kicker">The room</p>
+      <h2>The table is small on purpose.</h2>
+      <p class="sub">A room has a fixed number of seats. Members bring members: everyone can send a few codes a season, and a code gets a friend in at once. When the seats are gone, they are gone.</p>
+      <ul class="list">
+        <li><b>No ads.</b> Nothing sells your attention.</li>
+        <li><b>No analytics.</b> We do not track you.</li>
+        <li><b>No third-party SDKs.</b> Nothing else is in the app.</li>
+        <li><b>Sign in with Apple.</b> We get an identifier, never your email.</li>
+      </ul>
+      <p style="margin-top:24px"><a class="quiet-link" href="/privacy">Read the privacy page →</a></p>
+    </div>
+  </div>
+</section>
 
-  <footer class="site-footer">
-    <p class="footer-mascot">"Pull up a seat. The night keeps itself."</p>
-    <nav aria-label="Footer">
-      <a href="/">Home</a>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p class="foot-mark">Pull up a seat.<br>The night keeps itself.</p>
+    <div><a class="badge" href="https://apps.apple.com/app/gamesroom/id6801997519" aria-label="Download Games Room on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store" width="156" height="52"></a></div>
+    <nav class="foot-nav" aria-label="Footer">
       <a href="/how-it-works">How it works</a>
       <a href="/features">Features</a>
-      <a href="/play/briefing">Try it</a>
       <a href="/notifications">Notifications</a>
       <a href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
-  </footer>
+    <p class="fine">© 2026 Games Room</p>
+  </div>
+</footer>
 
-  <script>
-    (function () {
-      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var items = document.querySelectorAll(".reveal");
-      if (reduce || !("IntersectionObserver" in window)) {
-        items.forEach(function (i) { i.classList.add("is-visible"); });
+<script>
+(function () {
+  var phone = document.getElementById("phone");
+  var screens = {};
+  Array.prototype.forEach.call(document.querySelectorAll(".scr"), function (s) { screens[s.dataset.s] = s; });
+  var order = ["invite", "night", "live", "talk", "recap", "ledger"];
+  var chapters = Array.prototype.slice.call(document.querySelectorAll(".ch"));
+  var pills = Array.prototype.slice.call(document.querySelectorAll(".pills button"));
+  var toastEl = document.getElementById("toast");
+  var toastTimer;
+
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2200);
+  }
+
+  function show(name) {
+    if (!screens[name]) return;
+    var idx = order.indexOf(name);
+    order.forEach(function (key) { screens[key].classList.toggle("on", key === name); });
+    chapters.forEach(function (ch, i) { ch.classList.toggle("on", i === idx); });
+    pills.forEach(function (p, i) {
+      p.classList.toggle("on", i === idx);
+      p.setAttribute("aria-selected", i === idx ? "true" : "false");
+    });
+  }
+
+  /* the table */
+  var claimed = false;
+  function seatPositions(n) {
+    var pts = [];
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + 2 * Math.PI * i / n;
+      pts.push([0.5 + 0.38 * Math.cos(a), 0.5 + 0.335 * Math.sin(a)]);
+    }
+    return pts;
+  }
+  var SEATS = [
+    { name: "Host", initials: "H" },
+    { name: "Alex", initials: "A" },
+    { name: "Sam", initials: "S" }
+  ];
+  var openChair = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 11V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4M5 11h14v2a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-2ZM7 14v5M17 14v5"/></svg>';
+  var tableEl = document.getElementById("table-night");
+  var claimBtn = document.getElementById("claimBtn");
+  var quietBtn = document.getElementById("quietBtn");
+  var newcomerNote = document.getElementById("newcomerNote");
+
+  function buildTable() {
+    var n = 6;
+    var pts = seatPositions(n);
+    var html = '<div class="top"></div>';
+    for (var i = 0; i < n; i++) {
+      var px = pts[i][0] * 300, py = pts[i][1] * 300;
+      var label, initials, cls;
+      if (i === 3) {
+        if (claimed) { label = "You"; initials = "N"; cls = "me pop"; }
+        else { label = "Your seat"; initials = "N"; cls = "you-open"; }
+      } else if (i === 4 || i === 5) {
+        label = "Open"; initials = ""; cls = "open";
       } else {
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
-          });
-        }, { threshold: 0.12 });
-        items.forEach(function (i) { io.observe(i); });
+        label = SEATS[i].name; initials = SEATS[i].initials; cls = "";
       }
-      var d = location.hash && document.getElementById(location.hash.slice(1));
-      if (d && d.tagName === "DETAILS") d.open = true;
-      if (reduce) return;
-      var pips = document.querySelectorAll(".pips span");
-      var n = 0;
-      setInterval(function () {
-        pips.forEach(function (p) { p.classList.remove("lit"); });
-        pips[n].classList.add("lit");
-        n = (n + 1) % pips.length;
-      }, 550);
-    })();
-  </script>
+      var inner = cls === "open" ? openChair : initials;
+      html += '<button class="seat ' + cls + '" type="button" style="left:' + px + 'px;top:' + py + 'px" data-seat="' + i + '">' +
+              '<span class="av">' + inner + '</span><span class="nm">' + label + '</span></button>';
+    }
+    tableEl.innerHTML = html;
+  }
 
-  <script>
-    (function () {
-      var demo = document.querySelector(".demo"); if (!demo) return;
-      var tabs = Array.prototype.slice.call(demo.querySelectorAll("[role=tab]"));
-      function go(s, focus) {
-        demo.dataset.state = s;
-        demo.classList.toggle("lit", s === "room");
-        tabs.forEach(function (b) {
-          var on = b.dataset.to === s;
-          b.setAttribute("aria-selected", on);
-          b.tabIndex = on ? 0 : -1;
-          if (on && focus) b.focus();
-        });
+  function setClaimed(on) {
+    claimed = on;
+    buildTable();
+    if (on) {
+      claimBtn.textContent = "You're in ✓";
+      claimBtn.classList.add("done");
+      quietBtn.textContent = "Release my seat";
+      newcomerNote.classList.add("on");
+      toast("You're in. See you Friday.");
+    } else {
+      claimBtn.textContent = "I'm in";
+      claimBtn.classList.remove("done");
+      quietBtn.textContent = "Can't make it";
+      newcomerNote.classList.remove("on");
+      toast("Your seat is open for someone else.");
+    }
+  }
+
+  claimBtn.addEventListener("click", function () { if (!claimed) setClaimed(true); });
+  quietBtn.addEventListener("click", function () {
+    if (claimed) { setClaimed(false); return; }
+    toast("You told the room you can't make it.");
+  });
+  tableEl.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".seat") : null;
+    if (!b) return;
+    var cls = b.className;
+    if (cls.indexOf("you-open") >= 0 || cls.indexOf("me") >= 0) { setClaimed(!claimed); }
+    else if (cls.indexOf("open") >= 0) { toast("An open seat. Tap I'm in to take one."); }
+    else { toast(b.querySelector(".nm").textContent + " is in."); }
+  });
+  document.getElementById("inviteRow").addEventListener("click", function () { toast("Send a friend a code. They're in at once."); });
+
+  /* take chips */
+  var BANK = 1200;
+  var amt = 100;
+  var veil = document.getElementById("veil");
+  var sheet = document.getElementById("sheet");
+  var chipAmt = document.getElementById("chipAmt");
+  var plainLine = document.getElementById("plainLine");
+  var takeConfirm = document.getElementById("takeConfirm");
+  var chipxs = Array.prototype.slice.call(document.querySelectorAll(".chipx"));
+  var liveBefore = document.getElementById("liveBefore");
+  var liveAfter = document.getElementById("liveAfter");
+  var handN = document.getElementById("handN");
+
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function renderChips() {
+    chipAmt.textContent = fmt(amt);
+    plainLine.innerHTML = "<b>" + fmt(amt) + "</b> in your hand. <b>" + fmt(BANK - amt) + "</b> stays in the bank.";
+    takeConfirm.textContent = "Take " + fmt(amt);
+    chipxs.forEach(function (c) { c.classList.toggle("sel", Number(c.dataset.amt) === amt); });
+  }
+  function clampAmt(n) { return Math.max(50, Math.min(BANK, n)); }
+  function openSheet() { renderChips(); veil.classList.add("on"); sheet.classList.add("on"); }
+  function closeSheet() { veil.classList.remove("on"); sheet.classList.remove("on"); }
+
+  document.getElementById("takeBtn").addEventListener("click", openSheet);
+  document.getElementById("chipCancel").addEventListener("click", closeSheet);
+  veil.addEventListener("click", closeSheet);
+  document.getElementById("chipMinus").addEventListener("click", function () { amt = clampAmt(amt - 50); renderChips(); });
+  document.getElementById("chipPlus").addEventListener("click", function () { amt = clampAmt(amt + 50); renderChips(); });
+  chipxs.forEach(function (c) {
+    c.addEventListener("click", function () { amt = clampAmt(Number(c.dataset.amt)); renderChips(); });
+  });
+  takeConfirm.addEventListener("click", function () {
+    closeSheet();
+    handN.textContent = fmt(amt);
+    liveBefore.hidden = true;
+    liveAfter.hidden = false;
+    toast(fmt(amt) + " in your hand. You're playing.");
+  });
+  document.getElementById("talkCard").addEventListener("click", function () { show("talk"); });
+
+  /* table card */
+  var DECK = [
+    { q: "What's one job everyone thinks is respectable that you think is mostly a scam?", from: "from the box", who: "Alex answers first." },
+    { q: "Would you rather know the date you die or the way you die?", from: "from the box", who: "Sam answers first." },
+    { q: "Which fictional villain was actually right?", from: "from Alex", who: "Sam answers first." },
+    { q: "What's the most unhinged thing you've ever done to avoid a phone call?", from: "from the box", who: "Host answers first." },
+    { q: "Rank everyone at the table by who'd be the worst to share a caravan with for a month?", from: "from the box", who: "You answer first." },
+    { q: "If you could abolish one law tomorrow, which one goes?", from: "from the box", who: "Alex answers first." }
+  ];
+  var dealIdx = 0;
+  var cardTable = document.getElementById("cardTable");
+  var cardQ = document.getElementById("cardQ");
+  var cardFrom = document.getElementById("cardFrom");
+  var cardWho = document.getElementById("cardWho");
+  document.getElementById("dealBtn").addEventListener("click", function () {
+    dealIdx = (dealIdx + 1) % DECK.length;
+    var c = DECK[dealIdx];
+    cardQ.textContent = c.q;
+    cardFrom.textContent = c.from;
+    cardWho.textContent = c.who;
+    cardTable.classList.remove("deal");
+    void cardTable.offsetWidth;
+    cardTable.classList.add("deal");
+  });
+
+  /* recap */
+  var STARS = [
+    { who: "Alex", say: "\u201CRead the whole table all night.\u201D" },
+    { who: "Sam", say: "\u201CLost every pot and still had the table laughing.\u201D" }
+  ];
+  var starIdx = 0;
+  document.getElementById("makeCall").addEventListener("click", function () {
+    starIdx = (starIdx + 1) % STARS.length;
+    document.getElementById("starWho").innerHTML = "<i>★</i>" + STARS[starIdx].who;
+    document.getElementById("starSay").textContent = STARS[starIdx].say;
+    toast("Tonight's Star is " + STARS[starIdx].who + ".");
+  });
+  document.getElementById("nextWeek").addEventListener("click", function () { toast("Booked. Same time next Monday."); });
+  document.getElementById("otherTime").addEventListener("click", function () { toast("Pick another time. The room gets it."); });
+
+  /* navigation */
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-goto]") : null;
+    if (t) { show(t.dataset.goto); }
+  });
+  chapters.forEach(function (ch) {
+    ch.querySelector(".ch-btn").addEventListener("click", function () {
+      show(ch.dataset.go);
+      if (window.innerWidth <= 980) ch.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  pills.forEach(function (p) {
+    p.addEventListener("click", function () {
+      show(p.dataset.go);
+      if (window.innerWidth <= 980) {
+        phone.parentNode.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        var ch = document.querySelector('.ch[data-go="' + p.dataset.go + '"]');
+        if (ch) ch.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      tabs.forEach(function (b, i) {
-        b.addEventListener("click", function () { go(b.dataset.to); });
-        b.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(b.dataset.to); }
-          else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-            e.preventDefault();
-            go(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length].dataset.to, true);
-          }
-        });
+    });
+  });
+
+  /* scroll spy on desktop only: the chapter in the middle drives the phone */
+  var io = null;
+  function spyOn() {
+    if (io) return;
+    io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) show(en.target.dataset.go);
       });
-      demo.querySelector(".demo-play").addEventListener("click", function () { go("room", true); });
-      go(location.search.indexOf("state=room") > -1 ? "room" : "chat");
-    })();
-  </script>
+    }, { rootMargin: "-46% 0px -46% 0px", threshold: 0 });
+    chapters.forEach(function (ch) { io.observe(ch); });
+  }
+  function spyOff() { if (io) { io.disconnect(); io = null; } }
+  var stageEl = document.querySelector(".stage");
+  function fitPhone() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var maxW = w <= 980 ? w - 76 : 393 * 0.86;
+    var maxH = w <= 980 ? 9999 : h - 190;
+    var ps = Math.min(0.86, maxW / 393, maxH / 852);
+    stageEl.style.setProperty("--ps", Math.max(0.5, ps).toFixed(3));
+  }
+  function onResize() { fitPhone(); if (window.innerWidth > 980) spyOn(); else spyOff(); }
+  window.addEventListener("resize", onResize);
 
-  <script>
-    (function(){
-      var root=document.querySelector('.qb'); if(!root) return;
-      var Q=JSON.parse(document.getElementById('qb-data').textContent), i=0;
-      var q=root.querySelector('.qb-q'), r=root.querySelector('.qb-reader'), t=root.querySelector('.qb-tag'), dots=root.querySelectorAll('.qb-dot');
-      function show(n){ i=n%Q.length; q.textContent=Q[i].q; r.textContent=Q[i].r; t.textContent=Q[i].t;
-        dots.forEach(function(d){ d.classList.toggle('on', +d.dataset.i===i); d.classList.toggle('past', +d.dataset.i<i); }); }
-      root.querySelector('.qb-next').addEventListener('click',function(){ show(i+1); });
-      dots.forEach(function(d){ d.style.cursor='pointer'; d.addEventListener('click',function(){ show(+d.dataset.i); }); });
-      show(0);
-    })();
-  </script>
+  /* drag the screenshot strip like a tray (ObsidianUI-style marquee, no dependency) */
+  var shotsEl = document.querySelector(".shots");
+  if (shotsEl) {
+    var down = false, startX = 0, startLeft = 0, moved = false;
+    shotsEl.addEventListener("pointerdown", function (e) {
+      down = true; moved = false; startX = e.clientX; startLeft = shotsEl.scrollLeft;
+      shotsEl.setPointerCapture(e.pointerId);
+    });
+    shotsEl.addEventListener("pointermove", function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) { moved = true; shotsEl.classList.add("dragging"); }
+      if (moved) shotsEl.scrollLeft = startLeft - dx;
+    });
+    function endDrag(e) {
+      if (!down) return;
+      down = false; shotsEl.classList.remove("dragging");
+      if (e.pointerId !== undefined) { try { shotsEl.releasePointerCapture(e.pointerId); } catch (err) {} }
+    }
+    shotsEl.addEventListener("pointerup", endDrag);
+    shotsEl.addEventListener("pointercancel", endDrag);
+    shotsEl.addEventListener("click", function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  }
+
+  buildTable();
+  renderChips();
+  show("invite");
+  onResize();
+})();
+</script>
 </body>
 </html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>You're invited · Games Room</title>
+  <meta name="description" content="A friend saved you a seat at their games night.">
+  <meta property="og:title" content="You're invited to a games night">
+  <meta property="og:description" content="Tap to join the room on Games Room.">
+  <meta property="og:image" content="https://gamesroom.nateterrence.net/icon.png">
+  <meta name="apple-itunes-app" content="app-id=6801997519">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css?v=94">
+</head>
+<body>
+<main class="invite">
+  <div class="good">
+    <div class="pmark"><i></i></div>
+    <h1>You're invited to a games night</h1>
+    <p class="sub">A friend saved you a seat. This is your code:</p>
+    <div class="slots" id="slots" aria-label="Invite code"></div>
+    <a class="brass" id="open" href="#" style="width:100%">Open in Games Room</a>
+    <ol class="steps">
+      <li><b>1</b>Get Games Room on the App Store. It's free. Your code is copied for you.</li>
+      <li><b>2</b>Open the app and tap Paste. You're in.</li>
+    </ol>
+    <a class="badge" id="store" href="https://apps.apple.com/app/gamesroom/id6801997519" aria-label="Download Games Room on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store" width="156" height="52"></a>
+    <button class="quiet-link" id="copy" type="button">Copy code</button>
+  </div>
+  <div class="bad">
+    <div class="pmark"><i></i></div>
+    <h1>This invite link is broken</h1>
+    <p class="sub">Ask your friend to send it again.</p>
+    <a class="brass" href="/" style="width:100%;margin-top:26px">Go to Games Room</a>
+  </div>
+</main>
+<style>
+  .invite{min-height:100svh;display:flex;align-items:center;justify-content:center;padding:48px 24px calc(48px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;text-align:center}
+  .invite .good,.invite .bad{display:flex;flex-direction:column;align-items:center;gap:0;width:100%}
+  .invite .bad{display:none}
+  body.invalid .good{display:none}
+  body.invalid .bad{display:flex}
+  .invite .pmark{margin-bottom:24px}
+  .invite h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.015em;margin:0}
+  .invite .sub{font:400 16px/1.5 var(--sans);color:var(--t55);margin:12px 0 0}
+  .slots{display:flex;gap:8px;justify-content:center;margin:26px 0 28px}
+  .slots span{width:46px;height:58px;border-radius:12px;background:var(--surface);border:.5px solid rgba(201,164,107,.6);display:grid;place-items:center;font:600 26px var(--mono);color:var(--text)}
+  .steps{list-style:none;padding:0;margin:30px 0 0;display:grid;gap:10px;text-align:left;width:100%}
+  .steps li{display:flex;gap:12px;background:var(--surface);border:.5px solid var(--gold-line);border-radius:14px;padding:14px 16px;font:400 15px/1.45 var(--sans);color:var(--t70)}
+  .steps b{color:var(--gold);font:600 14px var(--mono)}
+  .invite .badge{margin-top:26px}
+  .invite .quiet-link{margin-top:8px}
+</style>
+<script>
+  (function () {
+    var raw = (location.pathname.split("/")[2] || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (raw.length !== 6) { document.body.className = "invalid"; return; }
+    var slots = document.getElementById("slots");
+    raw.split("").forEach(function (c) { var s = document.createElement("span"); s.textContent = c; slots.appendChild(s); });
+    var app = "gamesroom://join/" + raw;
+    document.getElementById("open").href = app;
+    document.getElementById("copy").onclick = function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(raw) : Promise.reject()).then(function () { b.textContent = "Copied " + raw; }, function () { b.textContent = raw; });
+    };
+    // No automatic jump to the app: without the app installed, Safari shows an
+    // "address is invalid" alert. The guest taps instead. Going to the App Store
+    // copies the code first, so after install the app's Paste button finds it.
+    document.getElementById("store").addEventListener("click", function () {
+      if (navigator.clipboard) { navigator.clipboard.writeText(raw).catch(function () {}); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -15,3 +15,6 @@
 /favicon.png
 /icon.png
   Cache-Control: public, max-age=86400
+
+/screens/*
+  Cache-Control: public, max-age=86400

@@ -4,55 +4,53 @@
   <meta charset="utf-8">
   <meta name="apple-itunes-app" content="app-id=6801997519">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Games Room — Privacy</title>
-  <meta name="description" content="No ads, no analytics, no third-party SDKs. Sign in with Apple; we never see your email. Chip-scan photos stay on your device.">
+  <title>Privacy · Games Room</title>
+  <meta name="description" content="No ads, no analytics, no third-party SDKs. How Games Room handles your data.">
+  <meta property="og:title" content="Privacy · Games Room">
+  <meta property="og:description" content="No ads, no analytics, no third-party SDKs. How Games Room handles your data.">
+  <meta property="og:image" content="https://gamesroom.nateterrence.net/icon-120.png">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/icon-120.png">
-  <link rel="stylesheet" href="/style.css?v=93">
+  <link rel="stylesheet" href="/style.css?v=94">
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand">
-        <img class="brand-mark" src="/icon-120.png" alt="" aria-hidden="true">
-        <span class="wordmark">Games Room</span>
-        <div class="pips" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-      </div>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/">Home</a>
-        <a href="/how-it-works">How it works</a>
-        <a href="/features">Features</a>
-        <a href="/play/briefing">Try it</a>
-        <a href="/notifications">Notifications</a>
-        <a href="/privacy" aria-current="page">Privacy</a>
-      </nav>
-    </div>
-  </header>
 
-  <main class="privacy">
-    <section class="privacy-intro">
-      <h1>Trusted by design</h1>
-      <p>No ads. No analytics. No third-party SDKs. Sign in with Apple; we never see your email.</p>
-      <p>Games Room is invite-only. There is no public signup, no marketplace, no feed, no DMs. Private-by-default is a feature, not a limitation.</p>
-      <ul class="check-list">
-        <li><strong>No ads.</strong> Nothing sells your attention.</li>
-        <li><strong>No analytics.</strong> We don't track you.</li>
-        <li><strong>No third-party SDKs.</strong> No ad networks, no crash-reporting middlemen.</li>
-        <li><strong>Sign in with Apple.</strong> We get your identifier, never your email.</li>
-        <li><strong>Chip-scan photos stay on your device.</strong> The scan photo is discarded by default. Only a hash and a vision snapshot are kept, and only to settle a dispute.</li>
-      </ul>
-      <p class="privacy-close">The app gets people to the table, then gets out of the way. It never watches them.</p>
-    </section>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/"><img src="/icon-120.png" alt="" width="30" height="30"><span>Games Room</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/how-it-works">How it works</a>
+      <a href="/features" class="hide-s">Features</a>
+      <a href="/privacy" class="hide-s" aria-current="page">Privacy</a>
+      <a class="get" href="https://apps.apple.com/app/gamesroom/id6801997519">Get the app</a>
+    </nav>
+  </div>
+</header>
 
-    <h2>Privacy Policy</h2>
-    <p class="meta">Last updated: 2026-08-06</p>
+<main>
+
+<div class="page-head">
+  <h1>Trusted by design.</h1>
+  <p class="lede">No ads. No analytics. No third-party SDKs. Sign in with Apple; we never see your email. Games Room is invite-only: no public signup, no marketplace, no feed, no DMs.</p>
+  <ul class="list" style="max-width:46em">
+    <li><b>No ads.</b> Nothing sells your attention.</li>
+    <li><b>No analytics.</b> We do not track you.</li>
+    <li><b>No third-party SDKs.</b> No ad networks, no crash-reporting middlemen.</li>
+    <li><b>Sign in with Apple.</b> We get an identifier, never your email.</li>
+    <li><b>Scan photos stay on your device.</b> The photo is discarded. Only a count is kept.</li>
+  </ul>
+  <p class="sub">The app gets people to the table, then gets out of the way. It never watches them.</p>
+</div>
+<div class="wrap"><div class="policy">
+<h2 id="policy">Privacy Policy</h2>
+    <p>Last updated: 2026-12-21</p>
 
     <h2>What Games Room is</h2>
-    <p>Games Room is a private games-night app for self-hosted tables. A host creates a room with a six-character invite code; members join, the host sets the rhythm (events, packs, seasons), and the room's mascot voices the page with the personality and political ideology you picked at room create.</p>
+    <p>Games Room is a private games-night app for self-hosted tables. A host creates a room with a six-character invite code; members join, the host sets the rhythm (nights, packs, seasons); members claim seats, take chips, play, and cash out at the end of the night.</p>
     <p>We do not run a marketplace, a community, or a public feed. Every room is invite-only. The app's job is to coordinate an in-person night — not to be a social network.</p>
 
     <h2>Data we collect</h2>
-    <div class="table-scroll">
+    <div>
     <table>
       <thead>
         <tr><th>Data</th><th>What it is</th><th>Why we collect it</th><th>Stored where</th></tr>
@@ -88,12 +86,7 @@
           <td>Remind members about events they RSVPed to.</td>
           <td>Local on your device. We do not send push notifications.</td>
         </tr>
-        <tr>
-          <td>Per-room mascot API key</td>
-          <td>The OpenAI-compatible key you set in a room, if you set one.</td>
-          <td>Lets the mascot voice fan out per-event notifications in your voice.</td>
-          <td>Plaintext in <code>public.rooms.mascot_api_key</code> for the rooms that set it. Encryption-at-rest is a deferred item (V0.10+).</td>
-        </tr>
+        
       </tbody>
     </table>
     </div>
@@ -112,16 +105,12 @@
       <li>To render the room you are a member of. Without the per-room membership, the app has no data to show.</li>
       <li>To enforce room-scoped access via Supabase Row Level Security. Every read of a room's data passes an RLS check that derives <code>room_id</code> from <code>events.id</code>. A user who is not a member of a room cannot read any of that room's data.</li>
       <li>To send notifications. Notifications are scheduled locally; they do not pass through any third-party push service.</li>
-      <li>To generate mascot voice. When a room has a <code>mascot_api_key</code> set, the mascot notification body is generated via the configured OpenAI-compatible endpoint. We send the mascot's name, the room name, the event title, the venue, and the host's note — nothing else. No member PII leaves the device. No member display names leave the device. LLM generation falls back to a template on any failure (network error, timeout, invalid key, empty response).</li>
+      <li></li>
     </ul>
 
     <h2>Data we share</h2>
     <p>We do not sell your data. We do not share it with advertisers. We do not share it with analytics vendors.</p>
-    <p>The only data that leaves your device in any operational sense is:</p>
-    <ol>
-      <li><strong>Reads and writes to Supabase</strong>, scoped to the rooms you are a member of (enforced by RLS).</li>
-      <li><strong>Per-room mascot LLM calls</strong>, made only when the room's host has configured a <code>mascot_api_key</code>. The host chooses to make those calls happen by setting the key. Members who do not want their room's mascot to call out to an LLM should ask the host to leave the key unset.</li>
-    </ol>
+    <p>The only data that leaves your device in any operational sense is reads and writes to Supabase, scoped to the rooms you are a member of and enforced by RLS.</p>
 
     <h2>Drowning awards — a specific note</h2>
     <p>The "Drowning" season-end award (migration 039 + 045) surfaces only to the recipient by default. The host cannot see other members' Drowning awards. A member can opt in to sharing their Drowning award with the room; until they opt in, the row is invisible to everyone except them. The opt-in default is <code>false</code> (privacy-respecting).</p>
@@ -160,51 +149,29 @@
     <p>We will update this policy when the data surface changes (a new migration that adds a column with personally identifying implications, a new SDK, a new LLM endpoint). The "Last updated" date at the top of this document reflects the most recent change. Material changes will also be flagged in the V0.x release notes.</p>
 
     <h2>Contact</h2>
-    <p>Email: the address published at <a href="https://gamesroom.nateterrence.net">gamesroom.nateterrence.net</a> (the games-room support page is at <a href="/support">/support</a>).</p>
+    <p>Email: <a href="mailto:support@gamesroom.app">support@gamesroom.app</a>, or see the <a href="/support">support page</a>.</p>
 
     <h2>License</h2>
     <p>This policy text is licensed CC-BY-4.0. You may reuse the structure; please write your own data-handling claims.</p>
-  </main>
+</div>
+</div>
 
-  <footer class="site-footer">
-    <p class="footer-mascot">"Pull up a seat. The night keeps itself."</p>
-    <nav aria-label="Footer">
-      <a href="/">Home</a>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p class="foot-mark">Pull up a seat.<br>The night keeps itself.</p>
+    <div><a class="badge" href="https://apps.apple.com/app/gamesroom/id6801997519" aria-label="Download Games Room on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store" width="156" height="52"></a></div>
+    <nav class="foot-nav" aria-label="Footer">
       <a href="/how-it-works">How it works</a>
       <a href="/features">Features</a>
-      <a href="/play/briefing">Try it</a>
       <a href="/notifications">Notifications</a>
       <a href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
-  </footer>
+    <p class="fine">© 2026 Games Room</p>
+  </div>
+</footer>
 
-  <script>
-    // ── Scroll-triggered reveal ──
-    (function () {
-      var items = document.querySelectorAll(".reveal");
-      if (!("IntersectionObserver" in window)) {
-        items.forEach(function (i) { i.classList.add("is-visible"); });
-        return;
-      }
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); }
-        });
-      }, { threshold: 0.12 });
-      items.forEach(function (i) { io.observe(i); });
-    })();
-
-    // ── Header pips light in sequence, repeating ──
-    (function () {
-      var pips = document.querySelectorAll(".pips span");
-      var i = 0;
-      setInterval(function () {
-        pips.forEach(function (p) { p.classList.remove("lit"); });
-        pips[i].classList.add("lit");
-        i = (i + 1) % pips.length;
-      }, 550);
-    })();
-  </script>
 </body>
 </html>

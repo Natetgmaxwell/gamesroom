@@ -4,63 +4,54 @@
   <meta charset="utf-8">
   <meta name="apple-itunes-app" content="app-id=6801997519">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wrong table — Games Room</title>
-  <meta name="description" content="That page doesn't exist.">
+  <title>Wrong table · Games Room</title>
+  <meta name="description" content="That page does not exist.">
+  <meta property="og:title" content="Wrong table · Games Room">
+  <meta property="og:description" content="That page does not exist.">
+  <meta property="og:image" content="https://gamesroom.nateterrence.net/icon-120.png">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="apple-touch-icon" href="/icon-120.png">
-  <link rel="stylesheet" href="/style.css?v=93">
+  <link rel="stylesheet" href="/style.css?v=94">
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand">
-        <img class="brand-mark" src="/icon-120.png" alt="" aria-hidden="true">
-        <span class="wordmark">Games Room</span>
-        <div class="pips" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-      </div>
-      <nav class="site-nav" aria-label="Primary">
-        <a href="/">Home</a>
-        <a href="/how-it-works">How it works</a>
-        <a href="/features">Features</a>
-        <a href="/play/briefing">Try it</a>
-        <a href="/notifications">Notifications</a>
-        <a href="/privacy">Privacy</a>
-      </nav>
-    </div>
-  </header>
 
-  <main>
-    <section class="shell error">
-      <p class="error-code" aria-hidden="true">404</p>
-      <h1>Wrong table.</h1>
-      <p>That page doesn't exist. <a href="/">Pull up a seat</a> where the night actually happens.</p>
-    </section>
-  </main>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/"><img src="/icon-120.png" alt="" width="30" height="30"><span>Games Room</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/how-it-works">How it works</a>
+      <a href="/features" class="hide-s">Features</a>
+      <a href="/privacy" class="hide-s">Privacy</a>
+      <a class="get" href="https://apps.apple.com/app/gamesroom/id6801997519">Get the app</a>
+    </nav>
+  </div>
+</header>
 
-  <footer class="site-footer">
-    <p class="footer-mascot">"Pull up a seat. The night keeps itself."</p>
-    <nav aria-label="Footer">
-      <a href="/">Home</a>
+<main>
+
+<div class="page-head" style="text-align:center;padding-top:clamp(80px,14vw,180px);margin:0 auto;max-width:760px">
+  <p class="kicker" style="text-align:center">404</p>
+  <h1 style="margin:0 auto">Wrong table.</h1>
+  <p class="lede" style="margin-left:auto;margin-right:auto">That page doesn't exist. Pull up a seat where the night actually happens.</p>
+  <p style="margin-top:36px"><a class="brass" href="/">Go to the room</a></p>
+</div>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p class="foot-mark">Pull up a seat.<br>The night keeps itself.</p>
+    <div><a class="badge" href="https://apps.apple.com/app/gamesroom/id6801997519" aria-label="Download Games Room on the App Store"><img src="/app-store-badge.svg" alt="Download on the App Store" width="156" height="52"></a></div>
+    <nav class="foot-nav" aria-label="Footer">
       <a href="/how-it-works">How it works</a>
       <a href="/features">Features</a>
-      <a href="/play/briefing">Try it</a>
       <a href="/notifications">Notifications</a>
       <a href="/privacy">Privacy</a>
       <a href="/support">Support</a>
     </nav>
-  </footer>
+    <p class="fine">© 2026 Games Room</p>
+  </div>
+</footer>
 
-  <script>
-    // ── Header pips light in sequence, repeating ──
-    (function () {
-      var pips = document.querySelectorAll(".pips span");
-      var i = 0;
-      setInterval(function () {
-        pips.forEach(function (p) { p.classList.remove("lit"); });
-        pips[i].classList.add("lit");
-        i = (i + 1) % pips.length;
-      }, 550);
-    })();
-  </script>
 </body>
 </html>
