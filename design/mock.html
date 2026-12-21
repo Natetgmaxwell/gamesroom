@@ -123,12 +123,6 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 .lane .acts{display:flex;gap:10px}
 .ghost{flex:1;height:46px;border-radius:14px;border:.5px solid rgba(201,164,107,.5);background:rgba(176,141,87,.10);color:var(--accent2);font:600 15px var(--sans);cursor:pointer}
 .ghost:active{transform:scale(.985)}
-.card-ask{background:var(--surface);border:1px solid var(--gold-line);border-radius:16px;padding:16px;margin:0 0 12px}
-.card-ask .ask{font:400 22px/1.15 var(--serif);color:var(--text);margin:0}
-.card-ask .why{font:400 14px var(--sans);color:var(--t55);margin:6px 0 14px}
-.card-ask .acts{display:flex;gap:10px}
-.card-ask .yes{flex:1;height:46px;border-radius:14px;border:0;background:linear-gradient(180deg,#d5b07a 0%,#b4905a 55%,#9e7e4c 100%);color:#1a130a;font:600 15px var(--sans);cursor:pointer}
-.card-ask .no{flex:0 0 38%;height:46px;border-radius:14px;border:.5px solid var(--hair);background:none;color:var(--t55);font:400 15px var(--sans);cursor:pointer}
 .fine{font:400 12.5px/1.45 var(--sans);color:var(--t40);margin:16px 4px 0}
 
 /* ── Live night ───────────────────────────────────────── */
@@ -351,11 +345,6 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
     <h1 class="large-title">Carwoola Crew</h1>
     <div class="scroll">
       <div class="night">
-        <div class="card-ask">
-          <p class="ask">Sam asked for a seat</p>
-          <p class="why">Alex invited them · 3 of 6 in</p>
-          <div class="acts"><button class="yes" onclick="toast('Sam is in')">Let Sam in</button><button class="no" onclick="toast('Not now')">Not now</button></div>
-        </div>
         <h2>Friday Night Hold'em</h2>
         <p class="when"><b>In 6 days</b> · Fri 25 Dec, 7:30pm</p>
         <p class="venue">The dining room</p>
@@ -711,19 +700,18 @@ body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padd
 
       <div class="lane">
         <div class="lt">Send a code</div>
-        <div class="lh">Anyone with this code can ask for a seat. 2 of your 3 codes left.</div>
+        <div class="lh">2 of your 3 codes left.</div>
         <div class="codebox"><b>K7M2QP</b><small>code</small></div>
         <div class="acts"><button class="ghost" onclick="toast('Share sheet')">Share</button><button class="ghost" onclick="toast('QR code')">Show QR</button></div>
       </div>
 
       <div class="lane">
         <div class="lt">Ask someone you know</div>
-        <div class="lh">Pick a person from your other rooms. The code only works for them.</div>
+        <div class="lh">The code only works for them.</div>
         <button class="frow" style="border:0;padding:13px 0;background:none"><span class="ic">A</span><span class="tx">Alex<span class="sub">In Carwoola Crew</span></span><span class="chev" style="stroke:var(--t28);width:7px;height:13px;fill:none;stroke-width:2.2"><path d="M1 1l5 5.5L1 12"/></svg></button>
         <div class="acts"><button class="ghost" onclick="toast('Code made for Alex')">Ask Alex</button></div>
       </div>
 
-      <p class="fine">A code never lets someone in on its own. When they use it, the host sees a card on the room page: <b>Sam asked for a seat</b> — Let Sam in, or Not now.</p>
     </div>
   </section>
 

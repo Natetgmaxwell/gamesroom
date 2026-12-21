@@ -66,12 +66,6 @@ struct InviteSheet: View {
 
                     codeLane
                     if !people.isEmpty { peopleLane }
-
-                    Text("Anyone with a code is in, straight away. The host can remove someone from the room at any time.")
-                        .font(Theme.Typography.footnote)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                        .padding(.top, 14)
-                        .padding(.horizontal, 4)
                 }
                 .padding(.horizontal, Theme.Layout.edgePadding)
                 .padding(.top, 4)
@@ -173,11 +167,9 @@ struct InviteSheet: View {
 
     private var quotaLine: String {
         if quota <= 0 { return "The host has turned invites off for members." }
-        guard let left = quotaLeft else {
-            return "Anyone with this code joins the room. \(quota) per member this season."
-        }
-        if left <= 0 { return "No codes left this season. Ask the host to invite more." }
-        return "\(left) of \(quota) \(quota == 1 ? "code" : "codes") left. Anyone with it joins the room."
+        guard let left = quotaLeft else { return "\(quota) codes a season." }
+        if left <= 0 { return "No codes left. Ask the host to invite more." }
+        return "\(left) of \(quota) \(quota == 1 ? "code" : "codes") left."
     }
 
     // MARK: - Lane 2: someone from your other rooms
@@ -185,7 +177,7 @@ struct InviteSheet: View {
     private var peopleLane: some View {
         VStack(alignment: .leading, spacing: 0) {
             laneTitle("Ask someone you know",
-                      sub: "Pick a person from your other rooms. The code only works for them.")
+                      sub: "The code only works for them.")
 
             VStack(spacing: 0) {
                 ForEach(people, id: \.id) { person in
