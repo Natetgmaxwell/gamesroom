@@ -677,12 +677,6 @@ struct RoomPage: View {
             // primary per screen, the secondary is plain grey text.
             Button(action: openJoinRoom) {
                 Text("Enter a join code")
-                    .font(Theme.Typography.body.weight(.semibold))
-                    .foregroundStyle(Theme.Palette.background)
-                    .frame(maxWidth: 320)
-                    .padding(.vertical, 14)
-                    .background(Theme.Palette.accent)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(PrimaryButtonStyle())
 
