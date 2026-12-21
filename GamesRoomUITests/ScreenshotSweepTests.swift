@@ -1,11 +1,8 @@
-//
-//  ScreenshotSweepTests.swift
-//
-// 16-state design-audit sweep (see
-//
-//
+//  ScreenshotSweepTests.swift — design-audit sweep
+
 
 import XCTest
+import UIKit
 
 final class ScreenshotSweepTests: XCTestCase {
 
@@ -20,6 +17,10 @@ final class ScreenshotSweepTests: XCTestCase {
     private func launchSweep(arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-screenshots-bypass-auth"] + arguments
+        // App Store iPad captures use the single-column layout.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            app.launchArguments += ["-screenshots-ipad-column"]
+        }
         app.launch()
         return app
     }
@@ -47,15 +48,6 @@ final class ScreenshotSweepTests: XCTestCase {
     }
 
     /// One screen of upward scroll, as a coordinate drag.
-    ///
-    /// v1.2.2 S6 T4 — NOT `app.swipeUp()`. On this simulator build
-    /// that call does not move a scroll view at all: measured on the
-    /// room page, the title sat at the same y across six
-    /// `app.swipeUp()` calls, and `04b-upcoming-scrolled-end` came
-    /// out pixel-identical to `04-room-page-…`, while the same
-    /// gesture as an explicit coordinate drag moved the page ~420pt
-    /// per pass. Both helpers below drag instead. The drag starts
-    /// mid-page and ends high, clear of the floating tab bar at the
     /// bottom and the room toolbar at the top.
     private func scrollUp(_ app: XCUIApplication) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
