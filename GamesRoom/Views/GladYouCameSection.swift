@@ -105,8 +105,19 @@ struct GladYouCameSection: View {
                         .frame(maxWidth: .infinity)
                 }
                 if anyoneLeft {
-                    SecondaryTextAction(title: GladYouCame.prompt) { showingSheet = true }
-                        .accessibilityIdentifier("glad-prompt")
+                    // NYE — the question is an action, so it looks like
+                    // one: left-aligned with the line above (was a
+                    // centred grey caption floating under the block).
+                    Button { showingSheet = true } label: {
+                        Text(GladYouCame.prompt)
+                            .font(Theme.Typography.caption.weight(.semibold))
+                            .foregroundStyle(Theme.Palette.labelText)
+                            .padding(.vertical, 6)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("glad-prompt")
                 }
             }
         }

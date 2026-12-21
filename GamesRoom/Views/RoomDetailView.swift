@@ -2234,13 +2234,14 @@ private struct UnconsumedMemberNotesSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(text: "Notes for next time")
-                .padding(.bottom, Theme.Layout.roomHeaderGap)
-            // A note's two lines belong together (`cardLineGap`, as
-            // they were before); the notes themselves are groups, so
-            // they sit `cardGroupGap` apart, and "Done reading" takes
-            // the same step off the last note rather than the ad-hoc
-            // 10 this block used before.
+            // NYE — "Done reading" is the heading's trailing action
+            // (the InlineAction grammar), not a caption under the text.
+            HStack(alignment: .firstTextBaseline) {
+                SectionTitle(text: "Notes for next time")
+                Spacer(minLength: 12)
+                InlineAction(title: "Done reading") { onDone(capturedIds) }
+            }
+            .padding(.bottom, Theme.Layout.roomHeaderGap)
             VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
                 ForEach(notes, id: \.id) { note in
                     VStack(alignment: .leading, spacing: Theme.Layout.cardLineGap) {
@@ -2252,14 +2253,6 @@ private struct UnconsumedMemberNotesSection: View {
                             .foregroundStyle(Theme.Palette.primaryText)
                     }
                 }
-                // v1.2 S2 — "Done reading" is a plain tertiary text
-                // action; it still marks the notes consumed.
-                Button(action: { onDone(capturedIds) }) {
-                    Text("Done reading")
-                        .font(Theme.Typography.caption)
-                        .foregroundStyle(Theme.Palette.secondaryText)
-                }
-                .buttonStyle(.plain)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

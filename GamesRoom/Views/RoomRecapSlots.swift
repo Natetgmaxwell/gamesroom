@@ -80,9 +80,26 @@ struct CeremonialCard: View {
         return { showingCallSheet = true }
     }
 
+    /// No star yet: the block's own header row (eyebrow + trailing
+    /// action), so the call has a home instead of floating as a
+    /// centred caption between two sections.
     private var makeACallButton: some View {
-        SecondaryTextAction(title: "Make a call") { showingCallSheet = true }
-            .accessibilityIdentifier("make-a-call")
+        VStack(alignment: .leading, spacing: 0) {
+            Rectangle()
+                .fill(Theme.Palette.hairline)
+                .frame(height: 0.5)
+                .padding(.bottom, 14)
+            HStack(alignment: .firstTextBaseline) {
+                Text("TONIGHT'S STAR")
+                    .font(Theme.Typography.footnote.weight(.semibold))
+                    .tracking(1.6)
+                    .foregroundStyle(Theme.Palette.gold)
+                    .accessibilityLabel(Text("Tonight's Star"))
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 12)
+                InlineAction(title: "Make a call", identifier: "make-a-call") { showingCallSheet = true }
+            }
+        }
     }
 
     /// V0.84 C5 — the one-line drop renders for a member once the
@@ -324,13 +341,7 @@ struct TonightStarSection: View {
                     .accessibilityAddTraits(.isHeader)
                 if let onMakeACall {
                     Spacer(minLength: 12)
-                    Button(action: onMakeACall, label: {
-                        Text("Make a call")
-                            .font(Theme.Typography.caption)
-                            .foregroundStyle(Theme.Palette.secondaryText)
-                    })
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("make-a-call")
+                    InlineAction(title: "Make a call", identifier: "make-a-call", action: onMakeACall)
                 }
             }
 

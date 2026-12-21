@@ -294,6 +294,27 @@ enum Theme {
 //
 // The plain grey caption under a primary action. Centred, no chrome,
 // no chevron. 44pt tall so it stays a comfortable tap target.
+/// NYE — the trailing action of a line: sits at the right edge of the
+/// thing it acts on ("Edit" on the when line, "Make a call" on
+/// Tonight's Star, "Release my seat" on You're in, "Done reading" on
+/// Notes). A caption, semibold, warm white — a control, not a footnote.
+struct InlineAction: View {
+    let title: String
+    var identifier: String? = nil
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(Theme.Typography.caption.weight(.semibold))
+                .foregroundStyle(Theme.Palette.labelText)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct SecondaryTextAction: View {
     let title: String
     let action: () -> Void

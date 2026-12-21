@@ -221,7 +221,7 @@ final class ScreenshotSweepTests: XCTestCase {
             witnessTitle.waitForExistence(timeout: 10),
             "WitnessSlot (.tonightEvent) never rendered."
         )
-        // Every night is scored in chips, and the host plays too: with
+        // Every night is scored in chips,
         // no chips yet, the one thing to do is take them.
         let take = app.buttons["Take chips"].firstMatch
         XCTAssertTrue(
@@ -404,7 +404,7 @@ final class ScreenshotSweepTests: XCTestCase {
         let tally = NSPredicate(format: "label MATCHES %@", ".*[0-9]+ (people|person|friends|glad).*")
         XCTAssertEqual(app.staticTexts.matching(tally).count, 0, "The recap shows a glad tally.")
 
-        // Negative: a viewer who held no seat that night (settled-rich
+        // Negative: a viewer who held
         // seeds no seat for the caller) gets no caption.
         app.terminate()
         let unseated = launchSweep(arguments: ["-screenshots-state=settled-rich"])
@@ -458,12 +458,15 @@ final class ScreenshotSweepTests: XCTestCase {
         )
 
         snap(app, "08-claim-seat-card")
+        claim.tap()
+        XCTAssertTrue(app.buttons["Release my seat"].waitForExistence(timeout: 5), "No Release action")
+        snap(app, "08b-claimed-seat")
     }
 
     // MARK: - 09 Settling early asks first
 
     func test_09_settle_early_asks_first() throws {
-        // Settling with Sam's chips still on the table is the one move
+        // Settling with Sam's chips still on
         // that strands someone, so it names him and asks.
         let app = launchSweep(arguments: ["-screenshots-state=night-chips"])
 
@@ -528,7 +531,7 @@ final class ScreenshotSweepTests: XCTestCase {
         openRoom(app, named: "Carwoola Crew")
 
         // The host has no chips yet, so the card's one button takes
-        // them, straight to the withdraw sheet (no picker in between).
+        // them, straight to the withdraw
         let take = app.buttons["Take chips"].firstMatch
         XCTAssertTrue(
             take.waitForExistence(timeout: 10),
@@ -754,7 +757,7 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        // v1.2.2 S6 T4 — the "Who's coming" list is gone from the event
+        // v1.2.2 S6 T4 — the "Who's
         //
         // Query by identifier over any element type: the cell is a
         let samSeat = app.descendants(matching: .any)["seat-Sam"].firstMatch
@@ -796,7 +799,7 @@ final class ScreenshotSweepTests: XCTestCase {
 
         openRoom(app, named: "Carwoola Crew")
 
-        // NYE — Members lives in Room settings now (it left the page).
+        // NYE — Members lives in Room
         let gear = app.buttons["Room settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: 10), "Room-settings gear missing.")
         gear.tap()

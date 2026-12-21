@@ -287,14 +287,20 @@ struct BriefingSlot: View {
 
             case .claimed:
                 VStack(alignment: .leading, spacing: Theme.Layout.cardGroupGap) {
-                    // v1.2.2 S6 T2 — icon and its own label belong together,
-                    // so they sit `cardLineGap` apart (was an ad-hoc 6).
+                    // NYE — the state line owns its own leave: check,
+                    // "You're in.", and the quiet release at the far
+                    // right of the same line (was a centred caption
+                    // floating under the block).
                     HStack(spacing: Theme.Layout.cardLineGap) {
                         Image(systemName: Theme.Icon.checkmarkCircleFill)
                             .foregroundStyle(Theme.Palette.accent)
                         Text("You're in.")
                             .font(Theme.Typography.body.weight(.semibold))
-                            .foregroundStyle(Theme.Palette.accent)
+                            .foregroundStyle(Theme.Palette.primaryText)
+                        Spacer(minLength: 12)
+                        if let onRelease {
+                            InlineAction(title: "Release my seat", action: onRelease)
+                        }
                     }
                     // V0.106 — the one optional ask (spec §3): Currently
                     if event.playedAt > Date() {
@@ -317,10 +323,6 @@ struct BriefingSlot: View {
                             .buttonStyle(PrimaryButtonStyle())
                             .accessibilityLabel(Text("Check in and reclaim the \(deposit.amount) pts seat deposit"))
                         }
-                    }
-                    // 2026-08-10 feedback round — a claimed seat is
-                    if let onRelease {
-                        TrailingTextAction(title: "Release my seat", action: onRelease)
                     }
                 }
 
