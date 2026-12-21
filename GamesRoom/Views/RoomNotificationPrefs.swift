@@ -49,15 +49,17 @@ struct ClaimReminderAskRow: View {
     let onTap: () -> Void
 
     var body: some View {
+        // NYE — a control, not a caption: the claimed state has no
+        // full-width button, so the reminder ask wears the quiet brass
+        // outline and sits under the seat block.
         Button {
             onTap()
         } label: {
             Text("Remind me the morning of")
-                .font(Theme.Typography.caption)
-                .foregroundStyle(Theme.Palette.primaryText.opacity(0.55))
-                .frame(maxWidth: .infinity, alignment: .center)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GhostButtonStyle())
+        .padding(.top, 4)
+        .accessibilityIdentifier("remind-me-morning-of")
     }
 }
 
