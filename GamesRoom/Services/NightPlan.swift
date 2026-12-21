@@ -166,39 +166,6 @@ struct NightPlan: Equatable {
     }
 }
 
-// MARK: - Recap above the next night (S1.7)
-
-extension NightPlan {
-    /// The settled night that renders as its own section above the
-    /// next night's card: settled inside the recap window, and the
-    /// active event is a different night that has not been settled
-    /// (the next one is on the books, or under way). When the active
-    /// event IS the settled night, the recap is the page's slot and
-    /// this returns nil.
-    static func recapAboveNextNight(
-        recent: Event?,
-        active: Event?,
-        now: Date,
-        autoCloseHours: Int = NightPhaseResolver.defaultAutoCloseHours
-    ) -> Event? {
-        guard let recent,
-              NightPhaseResolver.phase(
-                for: recent, autoCloseHours: autoCloseHours, now: now
-              ) == .recap else { return nil }
-        guard let active, active.id != recent.id else { return nil }
-        // The recap sits above a night that is still ahead of it: the
-        // next one on the books, or one under way (including a night
-        // whose window has run out - it still owns the slot).
-        // NYE — only above a night that has not started. Once the
-        // night is on (or stranded), the page is the game: the board,
-        // one button, one quiet line — nothing from last week above it.
-        switch NightPhaseResolver.phase(for: active, autoCloseHours: autoCloseHours, now: now) {
-        case .upcoming: return recent
-        case .live, .stranded, .none, .recap, .past, .cancelled: return nil
-        }
-    }
-}
-
 // MARK: - Season awards window (S1.7)
 
 /// Which closed season's awards every member sees: the most recently

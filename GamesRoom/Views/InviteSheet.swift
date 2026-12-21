@@ -77,6 +77,7 @@ struct InviteSheet: View {
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
+            .scrollIndicators(.hidden)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .sheet(isPresented: $showQR) {

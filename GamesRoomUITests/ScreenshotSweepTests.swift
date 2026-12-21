@@ -311,52 +311,20 @@ final class ScreenshotSweepTests: XCTestCase {
     // MARK: - 06c Recap ends on the next night (member)
 
     func test_06c_recap_ends_on_the_next_night() throws {
+        // NYE — one page = one night: the settled night's recap no longer
+        // sits above the next night; the next night is the page.
         let app = launchSweep(arguments: [
             "-screenshots-as-member",
             "-screenshots-state=recap-next-night"
         ])
-
         openRoom(app, named: "Carwoola Crew")
-
-        let star = app.staticTexts["Tonight's Star"].firstMatch
-        XCTAssertTrue(
-            star.waitForExistence(timeout: 10),
-            "The recap above the next night never rendered Tonight's Star."
-        )
-        let results = app.staticTexts["How the night went"].firstMatch
-        XCTAssertTrue(
-            results.waitForExistence(timeout: 5),
-            "The recap above the next night lost the cash-out results."
-        )
-        let next = app.staticTexts["recap-next-night"]
-        XCTAssertTrue(
-            next.waitForExistence(timeout: 5),
-            "The recap no longer ends on the next night."
-        )
-        XCTAssertTrue(
-            next.label.hasPrefix("Next: Fri "),
-            "The closing line should read \"Next: Fri d MMM, 7:30pm\", got \(next.label)"
-        )
-        XCTAssertLessThan(star.frame.minY, results.frame.minY, "Tonight's Star must lead the recap.")
-        XCTAssertLessThan(results.frame.minY, next.frame.minY, "The next night must close the recap.")
-        // Glad you came sits directly
-        let glad = app.staticTexts["glad-received"].firstMatch
-        XCTAssertTrue(glad.waitForExistence(timeout: 5), "The recipient's glad line never rendered on the recap.")
-        XCTAssertLessThan(star.frame.minY, glad.frame.minY, "The glad line must sit under Tonight's Star.")
-        XCTAssertLessThan(glad.frame.minY, results.frame.minY, "The glad line must sit above the results.")
-        XCTAssertTrue(scrollIntoFrame(app, element: next), "The closing line never scrolled into view.")
-        XCTAssertTrue(
-            app.buttons["recap-claim-seat"].exists,
-            "A member who has not answered should see \"Claim your seat\" under the next night."
-        )
-        XCTAssertFalse(app.buttons["same-time-next-week"].exists, "A member was offered the host's booking prompt.")
-
-        snap(app, "06c-recap-ends-on-the-next-night")
+        XCTAssertTrue(app.buttons["I'm in"].firstMatch.waitForExistence(timeout: 10), "The next night is not the page.")
+        XCTAssertFalse(app.staticTexts["Tonight's Star"].firstMatch.exists, "Last night's star block is still above the next night.")
+        XCTAssertFalse(app.staticTexts["How the night went"].firstMatch.exists, "Last night's results are still above the next night.")
+        snap(app, "06c-next-night-is-the-page")
     }
 
-    // MARK: - 06b Glad you came (1.2.5 Task 4)
-
-    func test_06b_glad_you_came() throws {
+func test_06b_glad_you_came() throws {
         let app = launchSweep(arguments: ["-screenshots-state=glad-you-came"])
 
         openRoom(app, named: "Carwoola Crew")

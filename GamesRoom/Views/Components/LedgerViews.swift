@@ -235,6 +235,7 @@ struct NerdsView: View {
             .padding(.horizontal, Theme.Layout.edgePadding)
             .padding(.bottom, 40)
         }
+        .scrollIndicators(.hidden)
         .background(Theme.Palette.ink.ignoresSafeArea())
         .navigationTitle("Stats for nerds")
         .navigationBarTitleDisplayMode(.inline)
@@ -401,6 +402,7 @@ struct LedgerScreen: View {
             .padding(.horizontal, Theme.Layout.edgePadding)
             .padding(.vertical, 12)
         }
+        .scrollIndicators(.hidden)
         .background(Theme.Palette.ink.ignoresSafeArea())
         .navigationTitle("The ledger")
         .navigationBarTitleDisplayMode(.inline)

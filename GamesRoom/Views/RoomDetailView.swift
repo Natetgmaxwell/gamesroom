@@ -73,7 +73,6 @@ struct RoomDetailView: View {
     /// next night's card. The page's chip reads follow the active
     /// night, so once the next night is booked the recap reads its
     /// own night's rows here. Keyed by the recapped night.
-    @State private var recapChips: (eventId: UUID, hands: [WorkingHand], transactions: [EventTransaction])?
     /// S1.7 — flips when the awards are dismissed so SwiftUI
     /// re-renders (UserDefaults isn't observed).
     @State private var seasonAwardsDismissedFlip: Bool = false
@@ -593,12 +592,6 @@ struct RoomDetailView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                // The night just settled, while the next is on the books.
-                if let recap = recapAboveNextNight {
-                    recapCard(event: recap)
-                        .frame(maxWidth: .infinity)
-                }
-
                 // THE NIGHT — the page is one night, one action.
                 activeSlot
                     .frame(maxWidth: .infinity)
@@ -684,6 +677,7 @@ struct RoomDetailView: View {
             .padding(.horizontal, Theme.Layout.edgePadding)
             .padding(.vertical, Theme.Layout.sectionSpacing)
         }
+        .scrollIndicators(.hidden)
         .scrollEdgeEffectStyle(.hard, for: .top)
         .contentMargins(.bottom, 120, for: .scrollContent)
     }
@@ -1133,7 +1127,6 @@ struct RoomDetailView: View {
         async let chapterLoad: () = loadChapterLineIfNeeded(force: force)
         async let transactionsLoad: () = loadEventTransactionsIfNeeded(force: force)
         async let workingHandsLoad: () = loadWorkingHandsIfNeeded(force: force)
-        async let recapChipsLoad: () = loadRecapChipsIfNeeded()
         // V0.84 C2 — Tonight's Star card. Loaded every refresh so
         // a host pick made on another device shows up on next open.
         async let tonightStarLoad: () = loadTonightStarCardIfNeeded(force: force)
@@ -1150,7 +1143,7 @@ struct RoomDetailView: View {
             guard let event = activeEvent else { return }
             await roomService.loadMySeatDeposit(eventId: event.id, force: force)
         }()
-        _ = await (active, board, attestations, briefingLoad, rsvpLoad, membersLoad, seasonLoad, eventsLoad, rsvpGridLoad, packsLoad, chapterLoad, transactionsLoad, workingHandsLoad, recapChipsLoad, tonightStarLoad, notesLoad, arrivalLoad, myDepositLoad)
+        _ = await (active, board, attestations, briefingLoad, rsvpLoad, membersLoad, seasonLoad, eventsLoad, rsvpGridLoad, packsLoad, chapterLoad, transactionsLoad, workingHandsLoad, tonightStarLoad, notesLoad, arrivalLoad, myDepositLoad)
         Perf.event("refresh end")
         // W2.3 — keep the widget/watch snapshot fresh with the
         // current standings. Best-effort write; the stale-empty
@@ -1188,32 +1181,10 @@ struct RoomDetailView: View {
         )
     }
 
-    /// 1.2.5 — the cash-out results for the night recapped above the
-    /// next night's card. Once the next night is booked the page's
-    /// chip reads follow it, and the recap would lose its results.
-    private func loadRecapChipsIfNeeded() async {
-        if roomService.cachedActiveEvent(roomId: room.id) == nil {
-            await roomService.loadActiveEvent(roomId: room.id)
-        }
-        guard let recap = recapAboveNextNight else {
-            recapChips = nil
-            return
-        }
-        async let hands = casinoService.loadWorkingHands(eventId: recap.id)
-        async let transactions = casinoService.getEventTransactions(eventId: recap.id)
-        let (h, t) = await (hands, transactions)
-        recapChips = (recap.id, h, t)
-    }
-
     /// Loads the chapter line for the active event so the
     /// ceremonial card renders the written title + call-forward.
     /// No-op when there's no active event.
     private func loadChapterLineIfNeeded(force: Bool = false) async {
-        // S1.7 — the recap above the next night reads its own line.
-        if let recap = roomService.cachedRecentlySettledEvent(roomId: room.id),
-           recap.id != activeEvent?.id {
-            await roomService.loadEventChapterLine(eventId: recap.id, force: force)
-        }
         guard let event = activeEvent else { return }
         await roomService.loadEventChapterLine(eventId: event.id, force: force)
     }
@@ -1222,10 +1193,6 @@ struct RoomDetailView: View {
     /// the ceremonial-card star section renders. No-op when there's
     /// no active event.
     private func loadTonightStarCardIfNeeded(force: Bool = false) async {
-        if let recap = roomService.cachedRecentlySettledEvent(roomId: room.id),
-           recap.id != activeEvent?.id {
-            await roomService.loadTonightStarCard(eventId: recap.id, force: force)
-        }
         guard let event = activeEvent else { return }
         await roomService.loadTonightStarCard(eventId: event.id, force: force)
     }
@@ -1877,20 +1844,7 @@ struct RoomDetailView: View {
         }
     }
 
-    /// S1.7 (TARS) — the settled night that renders as its own section
-    /// above the next night's card. nil when the active event is the
-    /// settled night itself (`.justSettled` renders it as the slot).
-    private var recapAboveNextNight: Event? {
-        NightPlan.recapAboveNextNight(
-            recent: roomService.cachedRecentlySettledEvent(roomId: room.id),
-            active: activeEvent,
-            now: Date(),
-            autoCloseHours: liveRoom.autoCloseHours
-        )
-    }
-
-    /// The settled night's recap card. Shared by `.justSettled` and
-    /// the recap section above the next night.
+    /// The settled night's recap card — the page's slot in `.justSettled`.
     private func recapCard(event: Event) -> some View {
         CeremonialCard(
             event: event,
@@ -1931,21 +1885,9 @@ struct RoomDetailView: View {
         )
     }
 
-    /// How the night went. The chip reads are loaded for the page's
-    /// active night; when the recap IS that night it carries them, and
-    /// when the recap sits above the next night it reads its own rows
-    /// (`recapChips`).
+    /// How the night went — the recap is only ever the page's own night.
     private func recapResults(for event: Event) -> TonightScore? {
-        if event.id == activeEvent?.id { return tonightScore(for: event) }
-        guard let chips = recapChips, chips.eventId == event.id else { return nil }
-        let members = roomService.cachedMembers(roomId: room.id)
-        let names = Dictionary(members.map { ($0.userId, $0.displayName) }, uniquingKeysWith: { a, _ in a })
-        return TonightScore.tally(
-            hands: chips.hands,
-            transactions: chips.transactions,
-            players: [],
-            names: names
-        )
+        tonightScore(for: event)
     }
 
     /// 1.2.5 — the recap's last line. The next night when one is on the

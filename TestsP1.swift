@@ -484,27 +484,8 @@ private func runP1NightPlanPhaseTests(_ runner: TestRunner) {
         let plan = NightPlan.plan(for: input(isHost: false, phase: .upcoming))
         runner.assertNil(plan.primary)
     }
-
-    runner.run("P1: the recap sits above the next night and not above itself") {
-        let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let settled = Event(
-            id: UUID(), roomId: UUID(), name: "Last night",
-            playedAt: now.addingTimeInterval(-10_800), createdAt: now.addingTimeInterval(-86_400)
-        ).withSettledAt(now.addingTimeInterval(-3_600))
-        var next = Event(
-            id: UUID(), roomId: UUID(), name: "Next week",
-            playedAt: now.addingTimeInterval(7 * 86_400), createdAt: now
-        )
-        runner.assertTrue(
-            NightPlan.recapAboveNextNight(recent: settled, active: next, now: now)?.id == settled.id,
-            "recap above the next night"
-        )
-        runner.assertNil(NightPlan.recapAboveNextNight(recent: settled, active: settled, now: now))
-        next = settled.withSettledAt(nil)
-        runner.assertNil(NightPlan.recapAboveNextNight(recent: settled, active: next, now: now),
-                         "an older settled night is not the slot's night")
-    }
 }
+
 
 
 // MARK: - DepositMode / SeatPhase / SeatAvailability (audit 02 C1, C2; 03 C3)

@@ -16,12 +16,6 @@
 //  views, or networking are touched.
 //
 //  Keys (each drives one capture in the audit matrix):
-//    briefing           `.upcoming` two days out with three claimed
-//                       seats, Sam brought by Alex at tier 2, and a
-//                       board that gives Sam zero nights — the
-//                       brought-by caption's full line
-//                       ("with Alex · first night · into Bouldering").
-//    tonight-live       `.tonightEvent` witness hero; Question Box
 //                       disabled so the V0.106 opener turn cannot
 //                       cover the slot with the reader card.
 //    score-live         Live single-winner night (Monopoly Deal) so
@@ -438,15 +432,20 @@ extension InMemoryRoomStore {
         case "recap-next-night", "glad-you-came":
             let settled = Event(id: carwoolaEvent.id, roomId: carwoola.id, name: carwoolaEvent.name, playedAt: Date().addingTimeInterval(-10_800), createdAt: carwoolaEvent.createdAt, venue: carwoolaEvent.venue, hostNote: carwoolaEvent.hostNote, maxSeats: carwoolaEvent.maxSeats, settledAt: Date().addingTimeInterval(-1_800), sessionId: carwoolaEvent.sessionId, packSlug: carwoolaEvent.packSlug)
             let next = Event(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000a7")!, roomId: carwoola.id, name: EventDefaultName.name(for: sweepNextFridayEvening()), playedAt: sweepNextFridayEvening(), createdAt: Date().addingTimeInterval(-1_500), venue: carwoolaEvent.venue, hostNote: nil, maxSeats: 6, settledAt: nil, sessionId: nil, packSlug: "casino")
-            events[carwoola.id] = [settled, next]
-            briefings[next.id] = BriefingSummary(
-                eventId: next.id,
-                roomId: carwoola.id,
-                seatsTotal: 6,
-                seatsClaimed: 0,
-                seatsDeclined: 0,
-                seatsUnclaimed: 6
-            )
+            // NYE — the recap no longer sits above the next night, so
+            // `glad-you-came` is the settled night as the page (its own
+            // slot) and `recap-next-night` is the next night as the page.
+            events[carwoola.id] = key == "glad-you-came" ? [settled] : [settled, next]
+            if key != "glad-you-came" {
+                briefings[next.id] = BriefingSummary(
+                    eventId: next.id,
+                    roomId: carwoola.id,
+                    seatsTotal: 6,
+                    seatsClaimed: 0,
+                    seatsDeclined: 0,
+                    seatsUnclaimed: 6
+                )
+            }
             let host = carwoola.createdBy
             SweepChipSeeds.shared.set(
                 eventId: settled.id,

@@ -267,23 +267,6 @@ func runS1SectionTests(_ runner: TestRunner) {
         )
     }
 
-    runner.run("S1.7: the recap sits above the next night for 24h") {
-        let settled = event(settledHoursAgo: 2)
-        let next = event(settledHoursAgo: nil, startsInHours: 7 * 24)
-        runner.assertEqual(NightPlan.recapAboveNextNight(recent: settled, active: next, now: nightBase)?.id, settled.id)
-        let stale = event(settledHoursAgo: 25)
-        runner.assertNil(NightPlan.recapAboveNextNight(recent: stale, active: next, now: nightBase))
-        // NYE — never above a night that is on: the live page is the game.
-        let live = event(settledHoursAgo: nil, startsInHours: -1)
-        runner.assertNil(NightPlan.recapAboveNextNight(recent: settled, active: live, now: nightBase),
-                         "no recap above a live night")
-    }
-
-    runner.run("S1.7: no recap section when the settled night is the page's own slot") {
-        let settled = event(settledHoursAgo: 2)
-        runner.assertNil(NightPlan.recapAboveNextNight(recent: settled, active: settled, now: nightBase))
-        runner.assertNil(NightPlan.recapAboveNextNight(recent: settled, active: nil, now: nightBase))
-    }
 }
 
 // MARK: - S1.8 sweep seeds
