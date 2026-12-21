@@ -22,7 +22,7 @@ No feed, no DMs, no streaks. The ledger is the durable social layer: real tables
 | `GamesRoom/` | The iOS app (SwiftUI) |
 | `GamesRoomWatch/`, `GamesRoomWidgets/` | The Watch app and home-screen widgets |
 | `Supabase/` | The backend: Postgres migrations, SECURITY DEFINER RPCs, row-level security policies, scheduled jobs |
-| `GamesRoomUITests/` | The screenshot sweep that pins 23 named app states on every release |
+| `GamesRoomUITests/` | The screenshot sweep that pins 24 named app states on every release |
 | `docs/STATE-MACHINES.md` | Every state machine in the app, named once, with its owner file and its test |
 | `website/` | The marketing site |
 
