@@ -68,6 +68,11 @@ struct InviteSheet: View {
                     codeLane
                     if !people.isEmpty { peopleLane }
                 }
+                // NYE — full width from the first frame. Without this
+                // the column is only as wide as its widest line while
+                // the code loads, then stretches when Share/Copy land:
+                // the opening morph Nathan saw.
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, Theme.Layout.edgePadding)
                 .padding(.top, 4)
                 .padding(.bottom, 28)
@@ -108,6 +113,7 @@ struct InviteSheet: View {
                 .font(SerifDisplay.font(26, weight: 560))
                 .foregroundStyle(Theme.Palette.primaryText)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)
         .padding(.bottom, 18)
     }
@@ -181,9 +187,11 @@ struct InviteSheet: View {
                 .padding(.vertical, 10)
             }
             }
+            .frame(maxWidth: .infinity)
             .frame(height: 196)
             .animation(.easeOut(duration: 0.22), value: code)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 16)
         .overlay(alignment: .top) { hairline }
         .overlay(alignment: .bottom) { hairline }
@@ -237,6 +245,7 @@ struct InviteSheet: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 16)
         .overlay(alignment: .bottom) { hairline }
     }
@@ -253,6 +262,7 @@ struct InviteSheet: View {
                 .foregroundStyle(Theme.Palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 4)
         .padding(.bottom, 12)
     }
