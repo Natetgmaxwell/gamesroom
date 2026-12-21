@@ -16,8 +16,11 @@ jobs:
         run: ./build-and-run-tests.sh
 
       - name: Generate the Xcode project
+        # Config.xcconfig carries the backend keys and is not committed;
+        # xcodegen only needs the file to exist.
         run: |
           brew install xcodegen
+          printf '// CI placeholder — the real Config.xcconfig is not committed\n' > GamesRoom/Config.xcconfig
           xcodegen generate
 
       - name: Xcode project verification
