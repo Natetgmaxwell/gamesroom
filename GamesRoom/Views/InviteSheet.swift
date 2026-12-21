@@ -122,6 +122,7 @@ struct InviteSheet: View {
             // so nothing reflows when the code lands; it fades in.
             ZStack {
             if let c = code.code {
+              VStack(spacing: 10) {
                 if let scopedName {
                     Text("This code only works for \(scopedName).")
                         .font(Theme.Typography.caption)
@@ -164,7 +165,8 @@ struct InviteSheet: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("invite-show-qr")
-            } else if let msg = errorMessage ?? code.errorMessage {
+              }
+              } else if let msg = errorMessage ?? code.errorMessage {
                 Text(msg)
                     .font(Theme.Typography.caption)
                     .foregroundStyle(.red.opacity(0.85))
@@ -179,7 +181,7 @@ struct InviteSheet: View {
                 .padding(.vertical, 10)
             }
             }
-            .frame(height: 176)
+            .frame(height: 196)
             .animation(.easeOut(duration: 0.22), value: code)
         }
         .padding(.vertical, 16)
