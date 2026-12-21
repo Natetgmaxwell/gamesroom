@@ -36,6 +36,7 @@ struct InviteSheet: View {
     @State private var scopedTo: UUID?
     @State private var scopedName: String?
     @State private var errorMessage: String?
+    @State private var showQR = false
 
     private var quota: Int { room.memberInviteQuota }
     /// Codes the member has left (unredeemed ones they minted). nil
@@ -71,8 +72,16 @@ struct InviteSheet: View {
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
-            .presentationDetents([.medium, .large])
+            // Full height on purpose: a half sheet has to grow to full
+            // height before it can present the system share sheet, and
+            // that two-step move is the clunky one. One height, one
+            // animation.
             .presentationDragIndicator(.visible)
+            .sheet(isPresented: $showQR) {
+                if let c = code.code {
+                    InviteQRSheet(code: c, roomName: room.name)
+                }
+            }
             .background(Theme.Palette.background)
             .navigationTitle("Invite")
             .navigationBarTitleDisplayMode(.inline)
@@ -145,6 +154,16 @@ struct InviteSheet: View {
                     .buttonStyle(GhostButtonStyle())
                     .accessibilityIdentifier("invite-copy-code")
                 }
+                // NYE — at the party, hold the phone up instead.
+                Button { showQR = true } label: {
+                    Text("Show a QR code")
+                        .font(Theme.Typography.body)
+                        .foregroundStyle(Theme.Palette.labelText)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 12)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("invite-show-qr")
             } else if let msg = errorMessage ?? code.errorMessage {
                 Text(msg)
                     .font(Theme.Typography.caption)
