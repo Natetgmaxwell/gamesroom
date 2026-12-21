@@ -72,10 +72,7 @@ struct InviteSheet: View {
                 .padding(.top, 4)
                 .padding(.bottom, 28)
             }
-            // Full height on purpose: a half sheet has to grow to full
-            // height before it can present the system share sheet, and
-            // that two-step move is the clunky one. One height, one
-            // animation.
+            .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .sheet(isPresented: $showQR) {
                 if let c = code.code {
@@ -121,6 +118,9 @@ struct InviteSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             laneTitle("Send a code", sub: quotaLine)
 
+            // NYE — the block has its final size from the first frame,
+            // so nothing reflows when the code lands; it fades in.
+            ZStack {
             if let c = code.code {
                 if let scopedName {
                     Text("This code only works for \(scopedName).")
@@ -178,6 +178,9 @@ struct InviteSheet: View {
                 }
                 .padding(.vertical, 10)
             }
+            }
+            .frame(height: 176)
+            .animation(.easeOut(duration: 0.22), value: code)
         }
         .padding(.vertical, 16)
         .overlay(alignment: .top) { hairline }
@@ -186,7 +189,7 @@ struct InviteSheet: View {
 
     private var quotaLine: String {
         if quota <= 0 { return "The host has turned invites off for members." }
-        guard let left = quotaLeft else { return "\(quota) codes a season." }
+        guard let left = quotaLeft else { return " " }
         if left <= 0 { return "No codes left. Ask the host to invite more." }
         return "\(left) of \(quota) \(quota == 1 ? "code" : "codes") left."
     }
